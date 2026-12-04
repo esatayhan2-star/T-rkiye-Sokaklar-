@@ -460,7 +460,7 @@ function closePhoto() { photoOn = false; $('photo').style.display = 'none'; if (
 $('phx').onclick = closePhoto; $('phcancel').onclick = closePhoto;
 $('phsave').onclick = () => { const t = $('phtok').value.trim(); if (!t) return; try { localStorage.setItem('mly_token', t); } catch (e) {} openPhoto(); };
 addEventListener('keydown', e => { if (e.key.toLowerCase() == 'f' && e.target.tagName != 'INPUT') { photoOn ? closePhoto() : openPhoto(); } });
-if (INGAME_PHOTO) { const b = $('bph'); b.removeAttribute('href'); b.removeAttribute('target'); b.style.cursor = 'pointer'; b.textContent = '📷 Fotoğraf (F)'; b.onclick = e => { e.preventDefault(); openPhoto(); }; }
+if (INGAME_PHOTO) { const b = $('bph'); b.removeAttribute('href'); b.removeAttribute('target'); b.removeAttribute('rel'); b.style.cursor = 'pointer'; b.textContent = '📷 Fotoğraf (F)'; b.onclick = e => { e.preventDefault(); openPhoto(); }; }
 // ---------- döngü
 let last = performance.now(), loadWait = 0;
 function loop(now) {
@@ -478,7 +478,7 @@ function loop(now) {
     $('sv').textContent = Math.round(Math.abs(P.v) * 3.6); $('nf').style.width = (P.nitro * 100) + '%';
     $('ist').textContent = curName || (P.off ? 'Yol dışı' : NAMES[curCls] || place); $('isn').textContent = place + ' · ' + iMZ(P.z).toFixed(4) + '°K ' + iMX(P.x).toFixed(4) + '°D';
     mini();
-    if (tick % 30 == 0) $('bph').href = 'https://www.mapillary.com/app/?lat=' + iMZ(P.z).toFixed(6) + '&lng=' + iMX(P.x).toFixed(6) + '&z=18';
+    if (!INGAME_PHOTO && tick % 30 == 0) $('bph').href = 'https://www.mapillary.com/app/?lat=' + iMZ(P.z).toFixed(6) + '&lng=' + iMX(P.x).toFixed(6) + '&z=18';
   }
   R.render(S, cam); requestAnimationFrame(loop);
 }
