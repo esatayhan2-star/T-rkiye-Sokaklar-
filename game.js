@@ -426,7 +426,7 @@ addEventListener('resize', () => { if ($('map').style.display == 'flex') drawMap
 // ---------- oyun içi fotoğraf modu (Mapillary) — yalnızca kendi sitemizde (GitHub Pages) çalışır
 const INGAME_PHOTO = !/claude\.ai|claudeusercontent|anthropic/.test(location.hostname) && location.protocol.startsWith('http');
 let mlyViewer = null, mlyLoading = null, photoOn = false;
-const mlyToken = () => { try { return localStorage.getItem('mly_token') || ''; } catch (e) { return ''; } };
+const mlyToken = () => { if (window.MLY_TOKEN && window.MLY_TOKEN.startsWith('MLY|')) return window.MLY_TOKEN; try { return localStorage.getItem('mly_token') || ''; } catch (e) { return ''; } };
 function loadMly() {
   if (mlyLoading) return mlyLoading;
   mlyLoading = new Promise((res, rej) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css'; document.head.appendChild(l);
