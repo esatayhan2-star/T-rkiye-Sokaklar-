@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Türkiye Sokakları</title>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: arcade açık dünya, gündüz, güneşli Türkiye sokakları
+   IDEA: GTA tarzı serbest sürüş; harita gerçek OSM verisi
+   PICTURE: tam ekran 3B şehir, arkadan kamera
+   COLOUR and TYPE: bayrak kırmızısı + sarı vurgular, Saira Condensed italik göstergeler
+   LAYOUT: tam ekran oyun, köşelerde HUD */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:15px/1.4 "Saira Condensed",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#g{position:fixed;inset:0}
+.hud{position:fixed;pointer-events:none;z-index:2}
+#spd{right:22px;bottom:18px;text-align:right}
+#spd .v{font-size:84px;font-weight:800;line-height:.9;font-style:italic;text-shadow:0 3px 10px #000}
+#nb{width:240px;height:14px;border:2px solid #fff;transform:skewX(-20deg);margin:8px 0 0 auto;background:#0008}
+#nf{height:100%;width:50%;background:linear-gradient(90deg,#00c8ff,#9df)}
+#info{top:14px;left:14px;background:#000b;padding:9px 14px;border-radius:10px;max-width:46vw}
+#info b{font-size:24px;color:#ffd23f;font-weight:800;display:block;line-height:1.1}
+#mini{position:fixed;left:14px;bottom:14px;width:190px;height:190px;border-radius:50%;border:3px solid #fff9;background:#cfc8b4;z-index:2}
+#st{top:14px;left:50%;transform:translateX(-50%);background:#000b;padding:5px 14px;border-radius:20px;display:none}
+#menu,#map{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#123d5cee,#000f)}
+#map{display:none;background:#0d1a22;flex-direction:column}
+#mapc{width:100%;flex:1;cursor:crosshair;touch-action:none}
+#maph{padding:8px 14px;width:100%;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#000c}
+.box{width:min(680px,94vw);max-height:94vh;overflow:auto;background:#0d1418;border:1px solid #fff2;border-radius:16px;padding:24px}
+h1{margin:0;font-size:50px;line-height:1;color:#ffd23f;font-style:italic}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0}
+button{font:inherit;font-size:17px;padding:10px 12px;min-height:44px;border-radius:10px;border:1px solid #fff3;background:#18242b;color:#fff;cursor:pointer;text-align:left}
+button:hover,button:focus-visible{background:#e30a17;outline:none}
+.big{background:#e30a17;font-weight:800;font-size:20px}
+.small{font-size:14px;opacity:.8}
+#tb{position:fixed;top:14px;right:14px;display:flex;gap:6px;z-index:3;flex-wrap:wrap;justify-content:flex-end;max-width:50vw}
+#tb button{padding:6px 11px;font-size:15px;min-height:38px}
+#touch{position:fixed;inset:auto 0 215px 0;display:none;justify-content:space-between;padding:0 14px;z-index:3}
+#touch div{display:flex;gap:8px}#touch button{width:70px;height:70px;font-size:26px;text-align:center;background:#000a}
+@media (pointer:coarse){#touch{display:flex}#mini{width:130px;height:130px}#spd .v{font-size:58px}#nb{width:150px}}
+#attr{position:fixed;left:50%;bottom:2px;transform:translateX(-50%);font-size:11px;opacity:.75;z-index:2;white-space:nowrap}
+#prog{height:6px;background:#fff2;border-radius:3px;overflow:hidden;margin-top:6px}#prog i{display:block;height:100%;width:0;background:#ffd23f}
+</style>
+</head>
+<body>
+<div id="g"></div>
+<div class="hud" id="info"><b id="ist">Türkiye</b><span id="isn">&nbsp;</span></div>
+<div class="hud" id="st"></div>
+<div class="hud" id="spd"><div class="v" id="sv">0</div><div>km/s</div><div id="nb"><div id="nf"></div></div></div>
+<canvas id="mini"></canvas>
+<div id="tb"><button id="bm">☰ Menü</button><button id="bmap">🗺 Harita (M)</button><button id="bc">Kamera (C)</button><button id="br">Sıfırla (R)</button><a id="bph" href="https://www.mapillary.com/app/" target="_blank" rel="noopener" style="font:inherit;font-size:15px;padding:6px 11px;min-height:38px;border-radius:10px;background:#e30a17;color:#fff;text-decoration:none;display:inline-flex;align-items:center;font-weight:800">📷 Gerçek fotoğraf</a></div>
+<div id="touch"><div><button data-k="l">◀</button><button data-k="r">▶</button></div><div><button data-k="n">N</button><button data-k="b">▼</button><button data-k="f">▲</button></div></div>
+<div id="attr">Harita verisi © OpenStreetMap katkıcıları (ODbL)</div>
+<div id="map"><div id="maph"><span>Haritada bir yere tıkla: oraya ışınlan. Tekerlek/iki parmak: yakınlaştır, sürükle: kaydır.</span><button id="mapx">Kapat</button></div><canvas id="mapc"></canvas></div>
+<div id="photo" style="position:fixed;inset:0;z-index:6;background:#000;display:none"><div id="mly" style="position:absolute;inset:0"></div>
+<div style="position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:2;flex-wrap:wrap"><button id="phx" style="background:#e30a17;font-weight:800">✕ Sürüşe dön (F)</button><span id="phs" style="background:#000b;padding:6px 12px;border-radius:8px"></span></div>
+<div id="phk" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:3;background:#0d1418"><div class="box"><h1 style="font-size:32px">Fotoğraf modu</h1><p class="small">Gerçek sokak fotoğrafları Mapillary'den gelir. Bir kerelik, ücretsiz Mapillary anahtarını (MLY| ile başlar) gir. Anahtar sadece bu tarayıcıda saklanır.</p><input id="phtok" type="password" placeholder="MLY|…" style="font:inherit;font-size:16px;width:100%;padding:10px;border-radius:8px;border:1px solid #fff3;background:#18242b;color:#fff;margin-bottom:10px"><button id="phsave" class="big">Kaydet ve aç</button> <button id="phcancel">Vazgeç</button></div></div>
+<div style="position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:11px;opacity:.8;z-index:2">Fotoğraf: Mapillary ve katkıcıları (CC BY-SA 4.0)</div></div>
+<div id="menu"><div class="box">
+<h1>Türkiye Sokakları</h1>
+<p class="small">Türkiye'nin gerçek yolları ve binaları (OpenStreetMap). İstediğin şehirde başla ya da haritadan herhangi bir yeri seç; otoyollardan şehirden şehre sürebilirsin.<br>
+W/↑ gaz · S/↓ fren-geri · A/D ←/→ direksiyon · Boşluk el freni · Shift/N nitro · C kamera · M harita · R yola dön</p>
+<div class="btns" id="cities"></div>
+<button class="big" id="bopen">🗺 Haritadan seç</button>
+<div id="prog"><i></i></div><p class="small" id="lst">Veri dizini yükleniyor…</p>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
