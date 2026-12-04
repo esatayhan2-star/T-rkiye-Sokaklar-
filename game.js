@@ -118,6 +118,11 @@ function H(x, z) {
 const hl = (x, z) => H(x + curAx, z + curAz);
 function densify(pts, step) { const o = [pts[0]]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step); for (let k = 1; k <= n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return o; }
 const terrMat = new THREE.MeshLambertMaterial({vertexColors: true});
+const SAND = new THREE.Color('#d9c89a');
+const seaTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#2f78b5'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.25})`; g.fillRect(Math.random() * w, Math.random() * h, 6 + Math.random() * 14, 2); } }); seaTex.repeat.set(30, 30);
+const seaMat = new THREE.MeshLambertMaterial({map: seaTex, polygonOffset: true, polygonOffsetFactor: 1});
+const bridgeMat = new THREE.MeshLambertMaterial({color: '#9aa0a6', side: THREE.DoubleSide});
+const pillarGeo = new THREE.CylinderGeometry(1.2, 1.4, 1, 8); pillarGeo.translate(0, 0.5, 0); pillarGeo.userData.keep = true;
 // ---------- sokak donatıları (game.js içine buildTile'dan önce eklenir)
 const propMat = new THREE.MeshLambertMaterial({vertexColors: true});
 function proto(parts) { // parts: [geo, renk, x, y, z, rx?]
@@ -197,7 +202,7 @@ function buildTile(key, T) {
   const nB = (T.b || []).length, urban = nB > 40; curAx = ax; curAz = az;
   // yollar
   const geo = [[], [], [], []].map(() => ({p: [], u: [], i: []})), walk = {p: [], u: [], i: []};
-  const nodeCount = new Map(), roadsPts = [];
+  const nodeCount = new Map(), roadsPts = [], bridgeP = [];
   for (const r of T.r || []) {
     const pts = densify(decode(r, 5, ox, oy).map(p => [p[0] - ax, p[1] - az]), 12);
     roadsPts.push(pts);
@@ -208,12 +213,20 @@ function buildTile(key, T) {
     let w = WID[cls] || 6; if (lanes >= 3) w = Math.max(w, lanes * 3.4 * (ow ? 1 : 1)); if (lanes >= 2 && ow) w = Math.max(w, lanes * 3.5 + 1);
     const mi = cls == 1 || cls == 2 ? 2 : cls == 9 || cls == 8 || w < 5.5 ? 3 : ow ? 1 : 0;
     const y = 0.16 + (16 - cls) * 0.004, sideW = urban && cls >= 3 && cls <= 8 ? 2.6 : 0;
-    ribbon(geo[mi], pts, w, y, w * 1.6);
+    let bh = null;
+    if (r[4] & 1) { // köprü: uçlar arasında doğrusal yükseklik, denizin üstünde
+      const e0 = hl(pts[0][0], pts[0][1]), e1 = hl(pts[pts.length - 1][0], pts[pts.length - 1][1]), y0 = e0 < 1 ? Math.max(e0, 12) : e0, y1 = e1 < 1 ? Math.max(e1, 12) : e1;
+      let L = 0; const cum = pts.map((q, i) => i ? (L += Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1])) : 0);
+      bh = cum.map(c => { const t = L ? c / L : 0, h = y0 + (y1 - y0) * t; return Math.max(h, hl(pts[0][0], pts[0][1]) < 1 && t > 0 && t < 1 ? 8 : -1e9); });
+      for (let i = 0; i < pts.length; i += 4) { const g = hl(pts[i][0], pts[i][1]); if (bh[i] - g > 4) bridgeP.push([pts[i][0], pts[i][1], g, bh[i]]); }
+    }
+    ribbon(geo[mi], pts, w, y, w * 1.6, bh);
+    if (bh) { const side = {p: [], u: [], i: []}; ribbon(side, pts, w + 0.6, -0.9, 10, bh); addMesh(grp, side, bridgeMat); }
     if (sideW) ribbon(walk, pts, w + sideW * 2, 0.12, 4);
     const name = r[1] >= 0 ? T.n[r[1]] : '';
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i];
-      const s = [a[0] + ax, a[1] + az, b[0] + ax, b[1] + az, w, name, cls, ow];
+      const s = [a[0] + ax, a[1] + az, b[0] + ax, b[1] + az, w, name, cls, ow, bh ? bh[i - 1] : null, bh ? bh[i] : null];
       tile.segs.push(s); gadd(segGrid, s[0], s[1], s[2], s[3], s, tile.keysS);
     }
     tile.roads.push({pts: pts.map(p => [p[0] + ax, p[1] + az]), w, cls, ow, name});
@@ -225,11 +238,12 @@ function buildTile(key, T) {
   { // arazi: 48x48 ızgara, karo boyunca
     const [tx, ty] = key.split('_').map(Number), n = 2 ** 14, x1 = (((tx + 1) / n) - 0.5) * TWOPI_RE - ax, z1 = (((ty + 1) / n) - 0.5) * TWOPI_RE - az, N = 48;
     const pos = [], col = [], idx = [], base = new THREE.Color(urban ? '#8d8a83' : '#7f8652'), alt = new THREE.Color(urban ? '#85827b' : '#8c8a58');
-    for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = x1 * i / N, z = z1 * j / N, h = hl(x, z); pos.push(x, h - 0.15, z);
-      const c = base.clone().lerp(alt, hash(i + tx, j + ty)); if (!urban && h > 1800) c.lerp(new THREE.Color('#9a9488'), Math.min(1, (h - 1800) / 800)); col.push(c.r, c.g, c.b); }
+    let minH = 1e9; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = x1 * i / N, z = z1 * j / N, h = hl(x, z); pos.push(x, h - 0.15, z); minH = Math.min(minH, h);
+      const c = base.clone().lerp(alt, hash(i + tx, j + ty)); if (!urban && h > 1800) c.lerp(new THREE.Color('#9a9488'), Math.min(1, (h - 1800) / 800)); if (h < 2.5) c.lerp(SAND, Math.min(1, (2.5 - h) / 2)); col.push(c.r, c.g, c.b); }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; idx.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
     grp.add(new THREE.Mesh(g, terrMat));
+    if (minH < 0.3) { const wg = new THREE.PlaneGeometry(Math.abs(x1), Math.abs(z1), 1, 1); wg.rotateX(-Math.PI / 2); wg.translate(x1 / 2, 0.02, z1 / 2); const wm = new THREE.Mesh(wg, seaMat); grp.add(wm); }
   }
   // alanlar + ağaçlar
   const ap = [], ac = [], trees = [];
@@ -369,11 +383,12 @@ function buildTile(key, T) {
       if (kind == 'pigeon') for (let j = 0; j < 6; j++) add('pigeon', x + (hash(i, j) - 0.5) * 3, z + (hash(j, i) - 0.5) * 3, hash(j, j + i) * 6, 1, 0.12);
       else add(kind, x, z, hash(i, 3) * 6, 1, 0.12); } }
   for (const k in L) instance(grp, PROTO[k], L[k], k == 'jersey' ? jcol : k == 'cat' ? L[k].map((_, i) => ['#e0a060', '#ffffff', '#5a5a5a', '#d9a86c'][i % 4]).map(c => c) : null);
+  if (bridgeP.length) { const im = new THREE.InstancedMesh(pillarGeo, bridgeMat, bridgeP.length), m4 = new THREE.Matrix4(); bridgeP.forEach((b, i) => { const lo = Math.min(b[2], -2); m4.makeScale(1, b[3] - lo - 0.8, 1); m4.setPosition(b[0], lo, b[1]); im.setMatrixAt(i, m4); }); grp.add(im); }
   if (domes.length) { const im = new THREE.InstancedMesh(domeGeo, domeMat, domes.length), m4 = new THREE.Matrix4(); domes.forEach((d, i) => { m4.makeScale(d[3], d[3], d[3]); m4.setPosition(d[0], d[1] - 0.2, d[2]); im.setMatrixAt(i, m4); }); grp.add(im); }
   S.add(grp); tiles.set(key, tile);
 }
 function pip(p, x, z) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if ((zi > z) != (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; }
-function ribbon(G, pts, w, y, vs) {
+function ribbon(G, pts, w, y, vs, bh) {
   let d = 0;
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
@@ -381,7 +396,7 @@ function ribbon(G, pts, w, y, vs) {
     let sc = 1; if (i > 0 && i < pts.length - 1) { const d1x = p[0] - a[0], d1z = p[1] - a[1], l1 = Math.hypot(d1x, d1z) || 1; const cos = (d1x / l1) * dx + (d1z / l1) * dz; sc = 1 / Math.max(0.5, Math.sqrt((1 + cos) / 2)); }
     if (i) d += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]);
     const nx = -dz * w / 2 * sc, nz = dx * w / 2 * sc, o = G.p.length / 3;
-    G.p.push(p[0] + nx, y + hl(p[0] + nx, p[1] + nz), p[1] + nz, p[0] - nx, y + hl(p[0] - nx, p[1] - nz), p[1] - nz); G.u.push(0, d / vs, 1, d / vs);
+    G.p.push(p[0] + nx, y + (bh ? bh[i] : hl(p[0] + nx, p[1] + nz)), p[1] + nz, p[0] - nx, y + (bh ? bh[i] : hl(p[0] - nx, p[1] - nz)), p[1] - nz); G.u.push(0, d / vs, 1, d / vs);
     if (i) G.i.push(o - 2, o, o - 1, o - 1, o, o + 1);
   }
 }
@@ -476,6 +491,7 @@ function nearRoad(x, z, rad = 1) {
       const d = Math.hypot(x - s[0] - t * dx, z - s[1] - t * dz) - s[4] / 2; if (d < best) { best = d; seg = s; } } }
   return [best, seg];
 }
+function GH(x, z) { const h = H(x, z); const [d, sg] = nearRoad(x, z, 1); if (sg && sg[8] != null && d < 1.5) { const dx = sg[2] - sg[0], dz = sg[3] - sg[1], l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - sg[0]) * dx + (z - sg[1]) * dz) / l2)); return sg[8] + (sg[9] - sg[8]) * t; } return h; }
 function inBuilding(x, z) { const a = bldGrid.get(gkey(x, z)); if (!a) return false; for (const p of a) if (pip(p, x, z)) return true; return false; }
 let spawnPending = false;
 function snapToRoad() {
@@ -532,7 +548,7 @@ function step(dt) {
   if (!(hb && Math.abs(P.v) < 1)) P.v -= 9.81 * Math.sin(P.pitch) * dt * 0.8; else P.v = 0;
   const mh = P.h - P.slip;
   const nx = P.x + Math.sin(mh) * P.v * dt, nz = P.z - Math.cos(mh) * P.v * dt;
-  if (inBuilding(nx, nz) && nearRoad(nx, nz)[0] > 0) { P.v *= -0.3; shake = 0.6; } else { P.x = nx; P.z = nz; }
+  if ((inBuilding(nx, nz) || H(nx, nz) < -0.5) && nearRoad(nx, nz)[0] > 0) { P.v *= -0.3; shake = 0.6; } else { P.x = nx; P.z = nz; }
   if (seg && !P.off) { curName = seg[5]; curCls = seg[6]; } else if (P.off) { curName = ''; curCls = 0; }
   return n;
 }
@@ -608,21 +624,26 @@ async function openPhoto() {
   try {
     await loadMly(); let best = null;
     for (const d of [0.0004, 0.0012, 0.003]) {
-      const r = await fetch(`https://graph.mapillary.com/images?access_token=${encodeURIComponent(tok)}&fields=id,computed_geometry,computed_compass_angle&bbox=${lon - d},${lat - d},${lon + d},${lat + d}&limit=30`);
+      const r = await fetch(`https://graph.mapillary.com/images?access_token=${encodeURIComponent(tok)}&fields=id,computed_geometry,computed_compass_angle,captured_at,is_pano,camera_type&bbox=${lon - d},${lat - d},${lon + d},${lat + d}&limit=30`);
       const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
       let bd = 1e9; for (const im of j.data || []) { const c = im.computed_geometry && im.computed_geometry.coordinates; if (!c) continue;
-        let da = Math.abs((((im.computed_compass_angle || 0) - P.h * 180 / Math.PI) % 360 + 540) % 360 - 180) / 180; const dd = Math.hypot((c[0] - lon) * 85000, (c[1] - lat) * 111000) + da * 25; if (dd < bd) { bd = dd; best = im; } }
+        const wx = MX(c[0]), wz = MZ(c[1]), rd = nearRoad(wx, wz, 1)[0], dist = Math.hypot(wx - P.x, wz - P.z);
+        if (rd > 6) continue; // yolda çekilmemiş (avlu, bina içi, park) fotoğrafları atla
+        const hasA = im.computed_compass_angle != null, da = hasA ? Math.abs((((im.computed_compass_angle - P.h * 180 / Math.PI) % 360) + 540) % 360 - 180) / 180 : 0.6;
+        const age = im.captured_at ? (Date.now() - im.captured_at) / 3.15e10 : 8;
+        const sc = dist + (im.is_pano ? da * 8 : da * 40) + Math.max(0, rd) * 4 + Math.min(age, 12) * 2.5 + (im.camera_type == 'fisheye' ? 15 : 0);
+        if (sc < bd) { bd = sc; best = im; } }
       if (best) break;
     }
     if (!photoOn) return;
-    if (!best) { $('phs').textContent = 'Bu noktanın yakınında fotoğraf yok. Ana caddelerde dene.'; return; }
+    if (!best) { $('phs').textContent = 'Bu sokağın fotoğrafı henüz yok. Sağdaki tuşla sen ekleyebilirsin.'; return; }
     $('phs').textContent = 'Oklarla sokakta ilerle';
     if (!mlyViewer) { mlyViewer = new mapillary.Viewer({accessToken: tok, container: 'mly', imageId: best.id, component: {cover: false}}); addEventListener('resize', () => mlyViewer && mlyViewer.resize()); }
     else { mlyViewer.resize(); await mlyViewer.moveTo(best.id); }
   } catch (e) { $('phs').textContent = 'Hata: ' + e.message + (/token|OAuth|auth/i.test(e.message) ? ' (anahtarı kontrol et)' : ''); if (/token|OAuth|auth/i.test(e.message)) { try { localStorage.removeItem('mly_token'); } catch (x) {} } }
 }
 function closePhoto() { photoOn = false; $('photo').style.display = 'none'; if (place && !spawnPending) running = true; }
-$('phx').onclick = closePhoto; $('phcancel').onclick = closePhoto;
+$('phx').onclick = closePhoto; $('phadd').onclick = () => $('phhelp').style.display = 'flex'; $('phhx').onclick = () => $('phhelp').style.display = 'none'; $('phcancel').onclick = closePhoto;
 $('phsave').onclick = () => { const t = $('phtok').value.trim(); if (!t) return; try { localStorage.setItem('mly_token', t); } catch (e) {} openPhoto(); };
 addEventListener('keydown', e => { if (e.key.toLowerCase() == 'f' && e.target.tagName != 'INPUT') { photoOn ? closePhoto() : openPhoto(); } });
 if (INGAME_PHOTO) { const b = $('bph'); b.removeAttribute('href'); b.removeAttribute('target'); b.removeAttribute('rel'); b.style.cursor = 'pointer'; b.textContent = '📷 Fotoğraf (F)'; b.onclick = e => { e.preventDefault(); openPhoto(); }; }
@@ -636,7 +657,7 @@ function loop(now) {
       if ((missing == 0 && wantKeys.every(([x, y]) => tiles.has(x + '_' + y))) || loadWait > 20) { spawnPending = false; loadWait = 0; if (!snapToRoad()) { $('st').textContent = 'Burada yol yok, haritadan başka bir yer seç.'; setTimeout(() => $('st').style.display = 'none', 3000); } else $('st').style.display = 'none'; running = true; } }
     else if (missing) { $('st').style.display = 'block'; $('st').textContent = 'Bölge yükleniyor…'; } else $('st').style.display = 'none';
     if (running) { n = step(dt); if (tick % 20 == 0) { updateTiles(); rebase(); } if (tick % 40 == 0) spawnTraffic(); stepTraffic(dt); tick++; }
-    P.y = H(P.x, P.z) + 0.15; lastH = P.y; { const fx = Math.sin(P.h), fz = -Math.cos(P.h); P.pitch += (Math.atan2(H(P.x + fx * 2, P.z + fz * 2) - H(P.x - fx * 2, P.z - fz * 2), 4) - P.pitch) * 0.3; }
+    P.y = GH(P.x, P.z) + 0.15; lastH = H(P.x, P.z); { const fx = Math.sin(P.h), fz = -Math.cos(P.h); P.pitch += (Math.atan2(GH(P.x + fx * 2, P.z + fz * 2) - GH(P.x - fx * 2, P.z - fz * 2), 4) - P.pitch) * 0.3; }
     car.position.set(P.x - OX, P.y, P.z - OZ); car.rotation.order = 'YXZ'; car.rotation.x = P.pitch; car.rotation.y = -(P.h - P.slip); car.rotation.z = -P.steer * Math.min(1, Math.abs(P.v) / 40) * 0.06;
     camUpdate(dt, n); sun.position.set(P.x - OX + 300, 500, P.z - OZ + 150); sun.target.position.set(P.x - OX, 0, P.z - OZ); sun.target.updateMatrixWorld();
     ground.position.set(P.x - OX, P.y - 40, P.z - OZ);

@@ -54,7 +54,8 @@ button:hover,button:focus-visible{background:#e30a17;outline:none}
 <div id="attr">Harita verisi © OpenStreetMap katkıcıları (ODbL)</div>
 <div id="map"><div id="maph"><span>Haritada bir yere tıkla: oraya ışınlan. Tekerlek/iki parmak: yakınlaştır, sürükle: kaydır.</span><button id="mapx">Kapat</button></div><canvas id="mapc"></canvas></div>
 <div id="photo" style="position:fixed;inset:0;z-index:6;background:#000;display:none"><div id="mly" style="position:absolute;inset:0"></div>
-<div style="position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:2;flex-wrap:wrap"><button id="phx" style="background:#e30a17;font-weight:800">✕ Sürüşe dön (F)</button><span id="phs" style="background:#000b;padding:6px 12px;border-radius:8px"></span></div>
+<div style="position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:2;flex-wrap:wrap"><button id="phx" style="background:#e30a17;font-weight:800">✕ Sürüşe dön (F)</button><span id="phs" style="background:#000b;padding:6px 12px;border-radius:8px"></span><button id="phadd" style="margin-left:auto;background:#18242b">📸 Bu sokağı ben çekeyim</button></div>
+<div id="phhelp" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:4;background:#000c"><div class="box"><h1 style="font-size:30px">Eksik sokağı sen ekle</h1><p>Fotoğrafı olmayan ya da eski fotoğrafı olan sokakları sen çekebilirsin. Çektiğin fotoğraflar birkaç gün içinde oyunda herkese görünür.</p><ol><li>Telefonuna ücretsiz <b>Mapillary</b> uygulamasını indir (App Store / Google Play).</li><li>Uygulamaya giriş yap, telefonu arabada ya da elinde yola doğru tut, <b>kayıt</b> tuşuna bas ve sokakta yürü/sür.</li><li>Bitince <b>Yükle</b> de. Mapillary yüzleri ve plakaları yapay zekayla otomatik bulanıklaştırır, uygunsuz fotoğrafları eler.</li><li>Fotoğraflar işlendikten sonra bu oyunda 📷 tuşuyla o sokakta görünür.</li></ol><p class="small">Fotoğraflar CC BY-SA lisansıyla herkese açık olur. İnsanların ve evlerin içini çekme.</p><button id="phhx" class="big">Tamam</button> <a id="phapp" href="https://www.mapillary.com/mobile-apps" target="_blank" rel="noopener" style="color:#ffd23f">Uygulamayı indir →</a></div></div>
 <div id="phk" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:3;background:#0d1418"><div class="box"><h1 style="font-size:32px">Fotoğraf modu</h1><p class="small">Gerçek sokak fotoğrafları Mapillary'den gelir. Bir kerelik, ücretsiz Mapillary anahtarını (MLY| ile başlar) gir. Anahtar sadece bu tarayıcıda saklanır.</p><input id="phtok" type="password" placeholder="MLY|…" style="font:inherit;font-size:16px;width:100%;padding:10px;border-radius:8px;border:1px solid #fff3;background:#18242b;color:#fff;margin-bottom:10px"><button id="phsave" class="big">Kaydet ve aç</button> <button id="phcancel">Vazgeç</button></div></div>
 <div style="position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:11px;opacity:.8;z-index:2">Fotoğraf: Mapillary ve katkıcıları (CC BY-SA 4.0)</div></div>
 <div id="menu"><div class="box">
@@ -66,7 +67,7 @@ W/↑ gaz · S/↓ fren-geri · A/D ←/→ direksiyon · Boşluk el freni · Sh
 <div id="prog"><i></i></div><p class="small" id="lst">Veri dizini yükleniyor…</p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="config.js?v=5"></script>
-<script src="game.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>
