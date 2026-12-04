@@ -481,8 +481,14 @@ addEventListener('keydown', e => { const k = e.key.toLowerCase(); K[k] = 1; if (
   if (k == 'm') toggleMap(); if (k == 'c') P.cam = (P.cam + 1) % 3; if (k == 'r') snapToRoad(); if (k == 'escape') { closeMap(); openMenu(); } });
 addEventListener('keyup', e => K[e.key.toLowerCase()] = 0);
 addEventListener('blur', () => { for (const k in K) K[k] = 0; });
-for (const b of document.querySelectorAll('#touch button')) { const k = 't' + b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); K[k] = 1; }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => K[k] = 0); }
-$('bc').onclick = () => P.cam = (P.cam + 1) % 3; $('bm').onclick = openMenu; $('bmap').onclick = toggleMap; $('br').onclick = snapToRoad; $('bopen').onclick = () => { openMap(); };
+for (const b of document.querySelectorAll('#touch button')) { const k = 't' + b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); K[k] = 1; if (navigator.vibrate) navigator.vibrate(8); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => K[k] = 0); b.addEventListener('contextmenu', e => e.preventDefault()); }
+{ const st = $('steer'), kn = $('knob'); let sid = null, sx = 0;
+  const upd = x => { const r = st.getBoundingClientRect(), half = r.width / 2 - 40; const v = Math.max(-1, Math.min(1, (x - (r.left + r.width / 2)) / half)); K.ts = v; kn.style.transform = `translateX(${v * half}px)`; };
+  st.addEventListener('pointerdown', e => { e.preventDefault(); st.setPointerCapture(e.pointerId); sid = e.pointerId; upd(e.clientX); });
+  st.addEventListener('pointermove', e => { if (e.pointerId === sid) upd(e.clientX); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) st.addEventListener(ev, e => { if (e.pointerId !== sid) return; sid = null; K.ts = 0; kn.style.transform = ''; }); }
+$('mini').addEventListener('click', () => { if (place) openMap(); });
+$('bc').onclick = () => P.cam = (P.cam + 1) % 3; $('bm').onclick = openMenu; $('br').onclick = snapToRoad; $('bopen').onclick = () => { openMap(); };
 // ---------- yol sorguları
 function nearRoad(x, z, rad = 1) {
   let best = 1e9, seg = null; const i0 = Math.floor(x / GC), j0 = Math.floor(z / GC);
@@ -535,7 +541,7 @@ function step(dt) {
   if (P.v > vmax) P.v -= Math.min(P.v - vmax, (P.off ? 25 : 9) * dt);
   P.v = Math.max(-14, P.v);
   P.nitro = Math.max(0, Math.min(1, P.nitro + (n ? -0.24 : 0.04) * dt));
-  const tgt = (r ? 1 : 0) - (l ? 1 : 0); P.steer += (tgt - P.steer) * Math.min(1, dt * 7);
+  const ana = Math.abs(K.ts || 0) > 0.05 ? Math.sign(K.ts) * Math.pow(Math.abs(K.ts), 1.4) : 0; const tgt = ana || ((r ? 1 : 0) - (l ? 1 : 0)); P.steer += (tgt - P.steer) * Math.min(1, dt * (ana ? 10 : 7));
   const sp = Math.abs(P.v);
   const grip = hb ? 1.7 : 1;
   P.h += P.steer * Math.min(1, sp / 5) * (1.7 - Math.min(1.05, sp / 65)) * grip * Math.sign(P.v || 1) * dt;
@@ -552,8 +558,16 @@ function step(dt) {
   if (seg && !P.off) { curName = seg[5]; curCls = seg[6]; } else if (P.off) { curName = ''; curCls = 0; }
   return n;
 }
+const LOOK = {yaw: 0, drag: null, idle: 0};
+{ const cv = R.domElement; cv.style.touchAction = 'none';
+  cv.addEventListener('pointerdown', e => { if (!place) return; cv.setPointerCapture(e.pointerId); LOOK.drag = [e.pointerId, e.clientX]; LOOK.idle = 0; });
+  cv.addEventListener('pointermove', e => { if (!LOOK.drag || LOOK.drag[0] !== e.pointerId) return; LOOK.yaw -= (e.clientX - LOOK.drag[1]) * 0.008; LOOK.drag[1] = e.clientX; LOOK.idle = 0; });
+  for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, e => { if (LOOK.drag && LOOK.drag[0] === e.pointerId) LOOK.drag = null; });
+  cv.addEventListener('dblclick', () => LOOK.yaw = 0);
+  addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k == 'q') { LOOK.yaw += 0.15; LOOK.idle = 0; } if (k == 'e') { LOOK.yaw -= 0.15; LOOK.idle = 0; } if (k == 'v') LOOK.yaw = 0; }); }
 function camUpdate(dt, n) {
-  const fx = Math.sin(P.h), fz = -Math.cos(P.h), sp = Math.abs(P.v), lx = P.x - OX, lz = P.z - OZ;
+  if (!LOOK.drag && LOOK.idle++ > 150 && Math.abs(P.v) > 3) LOOK.yaw *= 0.95;
+  const fx = Math.sin(P.h + LOOK.yaw), fz = -Math.cos(P.h + LOOK.yaw), sp = Math.abs(P.v), lx = P.x - OX, lz = P.z - OZ;
   const cfg = [[9, 3.6], [16, 7.5], [0.3, 1.25]][P.cam];
   if (P.cam == 2) cam.position.set(lx + fx * 0.3, P.y + cfg[1], lz + fz * 0.3);
   else { const k = Math.min(1, dt * 5); cam.position.x += (lx - fx * cfg[0] - cam.position.x) * k; cam.position.z += (lz - fz * cfg[0] - cam.position.z) * k; cam.position.y += (Math.max(P.y + cfg[1], H(cam.position.x + OX, cam.position.z + OZ) + 1.5) - cam.position.y) * k; }
@@ -579,7 +593,7 @@ function loadOverview() {
   if (ovLoading || !INDEX) return; ovLoading = true;
   loadBin('data/ov.txt').then(all => { for (const k in all) { const j = all[k]; const roads = j.map(([cls, name, q]) => { const pts = []; let x = 0, y = 0; for (let i = 0; i < q.length; i += 2) { x += q[i]; y += q[i + 1]; pts.push([x / 1e5, y / 1e5]); } return {cls, pts}; }); OV.set(k, roads); } drawMap(); }).catch(() => { ovLoading = false; });
 }
-function openMap() { $('menu').style.display = 'none'; running = false; $('map').style.display = 'flex'; loadOverview(); if (place) { mapView.cx = iMX(P.x); mapView.cy = iMZ(P.z); mapView.s = Math.max(mapView.s, 400); } requestAnimationFrame(drawMap); }
+function openMap() { $('menu').style.display = 'none'; running = false; $('map').style.display = 'flex'; loadOverview(); if (place) { mapView.cx = iMX(P.x); mapView.cy = iMZ(P.z); mapView.s = 9000; } pick = null; $('mgo').style.display = 'none'; requestAnimationFrame(drawMap); }
 function closeMap() { $('map').style.display = 'none'; if (!place) $('menu').style.display = 'flex'; else if (!spawnPending) running = true; }
 function toggleMap() { $('map').style.display == 'flex' ? closeMap() : openMap(); }
 $('mapx').onclick = closeMap;
@@ -592,17 +606,25 @@ function drawMap() {
     for (const roads of OV.values()) for (const r of roads) { if (r.cls != cls) continue; r.pts.forEach((p, i) => { const [x, y] = mproj(p[0], p[1], W, H); i ? g.lineTo(x, y) : g.moveTo(x, y); }); } g.stroke(); }
   g.font = '800 15px Saira Condensed'; g.textAlign = 'center';
   for (const [n, [la, lo]] of Object.entries(CITIES)) { if (n.includes('·') && !n.endsWith('Taksim') && !n.endsWith('Kızılay') && !n.endsWith('Alsancak')) continue; const [x, y] = mproj(lo, la, W, H); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); g.fillText(n.split(' ·')[0], x, y - 8); }
+  if (mapView.s > 2500) { g.strokeStyle = '#8fa4ae'; g.lineWidth = 1.2; g.beginPath(); for (const t of tiles.values()) for (const sg of t.segs) { const [x0, y0] = mproj(iMX(sg[0]), iMZ(sg[1]), W, H), [x1, y1] = mproj(iMX(sg[2]), iMZ(sg[3]), W, H); g.moveTo(x0, y0); g.lineTo(x1, y1); } g.stroke(); }
+  if (pick) { const [x, y] = mproj(pick[1], pick[0], W, H); g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(x, y); g.arc(x, y - 16, 9, Math.PI * 0.8, Math.PI * 2.2); g.closePath(); g.fill(); }
   if (place) { const [x, y] = mproj(iMX(P.x), iMZ(P.z), W, H); g.fillStyle = '#e30a17'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.stroke(); }
   if (!OV.size) { g.fillStyle = '#fff'; g.fillText('Yol ağı yükleniyor…', W / 2, H / 2); }
 }
 let drag = null, moved = 0; const ptrs = new Map();
 mc.addEventListener('pointerdown', e => { mc.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; moved = 0; });
 mc.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-  if (ptrs.size == 2) { const [a, b] = [...ptrs.values()]; const others = [...ptrs.entries()].find(([k]) => k != e.pointerId)[1]; const d0 = Math.hypot(prev[0] - others[0], prev[1] - others[1]), d1 = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0 > 0) mapView.s *= d1 / d0; moved += 10; }
-  else { const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; moved += Math.abs(dx) + Math.abs(dy); mapView.cx -= dx / mapView.s; mapView.cy += dy / mapView.s / 1.3; }
+  if (ptrs.size == 2) { const [a, b] = [...ptrs.values()]; const others = [...ptrs.entries()].find(([k]) => k != e.pointerId)[1]; const d0 = Math.hypot(prev[0] - others[0], prev[1] - others[1]), d1 = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0 > 0) mapView.s = Math.max(20, Math.min(60000, mapView.s * Math.pow(d1 / d0, 0.8))); moved += 10; pinched = true; }
+  else if (!pinched) { const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; moved += Math.abs(dx) + Math.abs(dy); mapView.cx -= dx / mapView.s; mapView.cy += dy / mapView.s / 1.3; }
   drawMap(); });
-mc.addEventListener('pointerup', e => { ptrs.delete(e.pointerId); if (moved < 6 && ptrs.size == 0) { const r = mc.getBoundingClientRect(), W = r.width, H = r.height; const lon = mapView.cx + (e.clientX - r.left - W / 2) / mapView.s, lat = mapView.cy - (e.clientY - r.top - H / 2) / mapView.s / 1.3; teleport(lat, lon); } });
-mc.addEventListener('wheel', e => { e.preventDefault(); const f = Math.exp(-e.deltaY * 0.0015); const r = mc.getBoundingClientRect(); const mx = (e.clientX - r.left - r.width / 2) / mapView.s, my = (e.clientY - r.top - r.height / 2) / mapView.s / 1.3; mapView.cx += mx * (1 - 1 / f); mapView.cy -= my * (1 - 1 / f); mapView.s = Math.max(20, Math.min(20000, mapView.s * f)); drawMap(); }, {passive: false});
+let pinched = false, pick = null;
+mc.addEventListener('pointerup', e => { ptrs.delete(e.pointerId); if (ptrs.size) return; if (moved < 12 && !pinched) { const r = mc.getBoundingClientRect(), W = r.width, H = r.height; pick = [mapView.cy - (e.clientY - r.top - H / 2) / mapView.s / 1.3, mapView.cx + (e.clientX - r.left - W / 2) / mapView.s]; $('mgo').style.display = 'flex'; drawMap(); } pinched = false; });
+mc.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); pinched = false; });
+$('mgoy').onclick = () => { if (!pick) return; const p = pick; pick = null; $('mgo').style.display = 'none'; teleport(p[0], p[1]); };
+$('mgon').onclick = () => { pick = null; $('mgo').style.display = 'none'; drawMap(); };
+const mzoom = f => { mapView.s = Math.max(20, Math.min(60000, mapView.s * f)); drawMap(); };
+$('mzi').onclick = () => mzoom(2); $('mzo').onclick = () => mzoom(0.5); $('mme').onclick = () => { if (place) { mapView.cx = iMX(P.x); mapView.cy = iMZ(P.z); mapView.s = Math.max(mapView.s, 8000); drawMap(); } };
+mc.addEventListener('wheel', e => { e.preventDefault(); const f = Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.0012); const r = mc.getBoundingClientRect(); const mx = (e.clientX - r.left - r.width / 2) / mapView.s, my = (e.clientY - r.top - r.height / 2) / mapView.s / 1.3; mapView.cx += mx * (1 - 1 / f); mapView.cy -= my * (1 - 1 / f); mapView.s = Math.max(20, Math.min(60000, mapView.s * f)); drawMap(); }, {passive: false});
 addEventListener('resize', () => { if ($('map').style.display == 'flex') drawMap(); });
 // ---------- oyun içi fotoğraf modu (Mapillary) — yalnızca kendi sitemizde (GitHub Pages) çalışır
 const INGAME_PHOTO = !/claude\.ai|claudeusercontent|anthropic/.test(location.hostname) && location.protocol.startsWith('http');
@@ -646,7 +668,7 @@ function closePhoto() { photoOn = false; $('photo').style.display = 'none'; if (
 $('phx').onclick = closePhoto; $('phadd').onclick = () => $('phhelp').style.display = 'flex'; $('phhx').onclick = () => $('phhelp').style.display = 'none'; $('phcancel').onclick = closePhoto;
 $('phsave').onclick = () => { const t = $('phtok').value.trim(); if (!t) return; try { localStorage.setItem('mly_token', t); } catch (e) {} openPhoto(); };
 addEventListener('keydown', e => { if (e.key.toLowerCase() == 'f' && e.target.tagName != 'INPUT') { photoOn ? closePhoto() : openPhoto(); } });
-if (INGAME_PHOTO) { const b = $('bph'); b.removeAttribute('href'); b.removeAttribute('target'); b.removeAttribute('rel'); b.style.cursor = 'pointer'; b.textContent = '📷 Fotoğraf (F)'; b.onclick = e => { e.preventDefault(); openPhoto(); }; }
+if (INGAME_PHOTO) { const b = $('bph'); b.removeAttribute('href'); b.removeAttribute('target'); b.removeAttribute('rel'); b.style.cursor = 'pointer'; b.textContent = MOBILE ? '📷' : '📷 Fotoğraf (F)'; b.onclick = e => { e.preventDefault(); openPhoto(); }; }
 // ---------- döngü
 let last = performance.now(), loadWait = 0;
 function loop(now) {

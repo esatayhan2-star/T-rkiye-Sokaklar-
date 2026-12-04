@@ -36,9 +36,17 @@ button:hover,button:focus-visible{background:#e30a17;outline:none}
 .small{font-size:14px;opacity:.8}
 #tb{position:fixed;top:14px;right:14px;display:flex;gap:6px;z-index:3;flex-wrap:wrap;justify-content:flex-end;max-width:50vw}
 #tb button{padding:6px 11px;font-size:15px;min-height:38px}
-#touch{position:fixed;inset:auto 0 215px 0;display:none;justify-content:space-between;padding:0 14px;z-index:3}
-#touch div{display:flex;gap:8px}#touch button{width:70px;height:70px;font-size:26px;text-align:center;background:#000a}
-@media (pointer:coarse){#touch{display:flex}#mini{width:130px;height:130px}#spd .v{font-size:58px}#nb{width:150px}}
+#touch{position:fixed;left:0;right:0;bottom:0;height:46vh;display:none;justify-content:space-between;align-items:flex-end;padding:0 12px 14px;z-index:3;pointer-events:none}
+#steer{pointer-events:auto;touch-action:none;position:relative;width:min(44vw,260px);height:110px;border-radius:55px;background:#0006;border:2px solid #fff4;margin-bottom:120px}
+#steer span{position:absolute;inset:auto 0 6px 0;text-align:center;font-size:12px;opacity:.6}
+#knob{position:absolute;top:15px;left:50%;width:80px;height:80px;margin-left:-40px;border-radius:50%;background:#fffc;box-shadow:0 2px 8px #0008}
+.ped{display:flex;gap:8px;align-items:flex-end;pointer-events:auto}
+.ped button{touch-action:none;width:62px;height:62px;font-size:22px;text-align:center;background:#000a;padding:0;border-radius:14px}
+.ped .pf{width:76px;height:110px;background:#1d7f3acc}.ped .pb{height:80px;background:#9b1c1ccc}.ped .pn{background:#0a6fa8cc}
+#mini{cursor:pointer}
+@media (pointer:coarse){#touch{display:flex}#mini{width:110px;height:110px;left:auto;right:12px;bottom:auto;top:58px}#spd{right:auto;left:10px;bottom:auto;top:70px;text-align:left;font-size:12px}#spd .v{font-size:36px}#nb{width:90px;height:10px;margin:4px 0 0}#tb #bph{font-size:19px!important}
+ #tb{gap:4px;top:8px;right:8px}#tb button,#tb a{font-size:0!important;padding:0!important;width:40px;min-height:40px!important;height:40px;justify-content:center}#tb button::first-letter,#tb a::first-letter{font-size:19px}
+ #info{top:8px;left:8px;padding:5px 10px;max-width:55vw}#info b{font-size:17px}#info span{font-size:12px}#attr{font-size:9px}}
 #attr{position:fixed;left:50%;bottom:2px;transform:translateX(-50%);font-size:11px;opacity:.75;z-index:2;white-space:nowrap}
 #prog{height:6px;background:#fff2;border-radius:3px;overflow:hidden;margin-top:6px}#prog i{display:block;height:100%;width:0;background:#ffd23f}
 </style>
@@ -49,10 +57,10 @@ button:hover,button:focus-visible{background:#e30a17;outline:none}
 <div class="hud" id="st"></div>
 <div class="hud" id="spd"><div class="v" id="sv">0</div><div>km/s</div><div id="nb"><div id="nf"></div></div></div>
 <canvas id="mini"></canvas>
-<div id="tb"><button id="bm">☰ Menü</button><button id="bmap">🗺 Harita (M)</button><button id="bc">Kamera (C)</button><button id="br">Sıfırla (R)</button><a id="bph" style="font:inherit;font-size:15px;padding:6px 11px;min-height:38px;border-radius:10px;background:#e30a17;color:#fff;text-decoration:none;display:inline-flex;align-items:center;font-weight:800">📷 Gerçek fotoğraf</a></div>
-<div id="touch"><div><button data-k="l">◀</button><button data-k="r">▶</button></div><div><button data-k="n">N</button><button data-k="b">▼</button><button data-k="f">▲</button></div></div>
+<div id="tb"><button id="bm">☰ Menü</button><button id="bc">🎥 Kamera (C)</button><button id="br">↺ Sıfırla (R)</button><a id="bph" style="font:inherit;font-size:15px;padding:6px 11px;min-height:38px;border-radius:10px;background:#e30a17;color:#fff;text-decoration:none;display:inline-flex;align-items:center;font-weight:800">📷 Gerçek fotoğraf</a></div>
+<div id="touch"><div id="steer"><div id="knob"></div><span>◀ direksiyon ▶</span></div><div class="ped"><button data-k="n" class="pn">N</button><button data-k="b" class="pb">▼</button><button data-k="f" class="pf">▲</button></div></div>
 <div id="attr">Harita verisi © OpenStreetMap katkıcıları (ODbL)</div>
-<div id="map"><div id="maph"><span>Haritada bir yere tıkla: oraya ışınlan. Tekerlek/iki parmak: yakınlaştır, sürükle: kaydır.</span><button id="mapx">Kapat</button></div><canvas id="mapc"></canvas></div>
+<div id="map"><div id="maph"><span class="small">Bir yere dokun, sonra “Buraya git”. Sürükle: kaydır · iki parmak / tekerlek: yakınlaştır</span><span style="display:flex;gap:6px"><button id="mzi">＋</button><button id="mzo">－</button><button id="mme">◎ Konumum</button><button id="mapx">Kapat</button></span></div><div id="mgo" style="display:none;position:absolute;left:50%;bottom:24px;transform:translateX(-50%);gap:8px;z-index:2"><button id="mgoy" class="big">Buraya git</button><button id="mgon">Vazgeç</button></div><canvas id="mapc"></canvas></div>
 <div id="photo" style="position:fixed;inset:0;z-index:6;background:#000;display:none"><div id="mly" style="position:absolute;inset:0"></div>
 <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:2;flex-wrap:wrap"><button id="phx" style="background:#e30a17;font-weight:800">✕ Sürüşe dön (F)</button><span id="phs" style="background:#000b;padding:6px 12px;border-radius:8px"></span><button id="phadd" style="margin-left:auto;background:#18242b">📸 Bu sokağı ben çekeyim</button></div>
 <div id="phhelp" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:4;background:#000c"><div class="box"><h1 style="font-size:30px">Eksik sokağı sen ekle</h1><p>Fotoğrafı olmayan ya da eski fotoğrafı olan sokakları sen çekebilirsin. Çektiğin fotoğraflar birkaç gün içinde oyunda herkese görünür.</p><ol><li>Telefonuna ücretsiz <b>Mapillary</b> uygulamasını indir (App Store / Google Play).</li><li>Uygulamaya giriş yap, telefonu arabada ya da elinde yola doğru tut, <b>kayıt</b> tuşuna bas ve sokakta yürü/sür.</li><li>Bitince <b>Yükle</b> de. Mapillary yüzleri ve plakaları yapay zekayla otomatik bulanıklaştırır, uygunsuz fotoğrafları eler.</li><li>Fotoğraflar işlendikten sonra bu oyunda 📷 tuşuyla o sokakta görünür.</li></ol><p class="small">Fotoğraflar CC BY-SA lisansıyla herkese açık olur. İnsanların ve evlerin içini çekme.</p><button id="phhx" class="big">Tamam</button> <a id="phapp" href="https://www.mapillary.com/mobile-apps" target="_blank" rel="noopener" style="color:#ffd23f">Uygulamayı indir →</a></div></div>
@@ -61,13 +69,13 @@ button:hover,button:focus-visible{background:#e30a17;outline:none}
 <div id="menu"><div class="box">
 <h1>Türkiye Sokakları</h1>
 <p class="small">Türkiye'nin gerçek yolları ve binaları (OpenStreetMap). İstediğin şehirde başla ya da haritadan herhangi bir yeri seç; otoyollardan şehirden şehre sürebilirsin.<br>
-W/↑ gaz · S/↓ fren-geri · A/D ←/→ direksiyon · Boşluk el freni · Shift/N nitro · C kamera · M harita · R yola dön</p>
+Fare/parmakla ekranı sürükle: 360° bak (Q/E, çift tık: düz) · W/↑ gaz · S/↓ fren-geri · A/D ←/→ direksiyon · Boşluk el freni · Shift/N nitro · C kamera · M harita · R yola dön</p>
 <div class="btns" id="cities"></div>
 <button class="big" id="bopen">🗺 Haritadan seç</button>
 <div id="prog"><i></i></div><p class="small" id="lst">Veri dizini yükleniyor…</p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="config.js?v=6"></script>
-<script src="game.js?v=6"></script>
+<script src="config.js?v=8"></script>
+<script src="game.js?v=8"></script>
 </body>
 </html>
