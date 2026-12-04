@@ -435,7 +435,7 @@ function loadMly() {
 }
 async function openPhoto() {
   if (!place) return;
-  if (!INGAME_PHOTO) { window.open($('bph').href, '_blank'); return; }
+  if (!INGAME_PHOTO) { location.href = 'https://esatayhan2-star.github.io/T-rkiye-Sokaklar-/'; return; }
   photoOn = true; running = false; $('photo').style.display = 'block';
   const tok = mlyToken(); if (!tok) { $('phk').style.display = 'flex'; $('phtok').value = ''; setTimeout(() => { $('phtok').value = ''; $('phtok').focus(); }, 50); return; }
   $('phk').style.display = 'none'; $('phs').textContent = 'En yakın fotoğraf aranıyor…';
