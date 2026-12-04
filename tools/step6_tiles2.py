@@ -57,7 +57,7 @@ shards = sorted(glob.glob(SH + '/*.txt'))
 for si, sf in enumerate(shards):
     z10x, z10y = map(int, os.path.basename(sf)[:-4].split('_'))
     bundles = defaultdict(dict)
-    tiles = defaultdict(lambda: {'n': [], 'r': [], 'b': [], 'a': [], 'l': [], '_p': defaultdict(list), '_n': {}})
+    tiles = defaultdict(lambda: {'n': [], 'r': [], 'b': [], 'a': [], 'l': [], 'm': [], '_p': defaultdict(list), '_n': {}})
     with open(sf, encoding='utf-8') as f:
         for line in f:
             p = line.rstrip('\n').split('\t')
@@ -84,7 +84,14 @@ for si, sf in enumerate(shards):
                 pts = [tuple(map(int, c.split(','))) for c in p[5].split(';')]
                 T['b'].append([h * 16 + int(p[4])] + enc(pts, ox, oy))
             elif p[0] == 'P':
-                T['_p'][int(p[3])].append(tuple(map(int, p[4].split(','))))
+                c = int(p[3]); xy = tuple(map(int, p[4].split(',')))
+                if len(p) > 5 and p[5]:
+                    ni = T['_n'].get(p[5])
+                    if ni is None:
+                        ni = T['_n'][p[5]] = len(T['n']); T['n'].append(p[5])
+                    T['m'].append([c, ni] + enc([xy], ox, oy))
+                else:
+                    T['_p'][c].append(xy)
             elif p[0] == 'L':
                 pts = [tuple(map(int, c.split(','))) for c in p[4].split(';')]
                 T['l'].append([int(p[3])] + enc(pts, ox, oy))
@@ -95,7 +102,7 @@ for si, sf in enumerate(shards):
         del T['_n']
         P = T.pop('_p')
         T['p'] = [[c] + enc(sorted(set(v)), *T['o']) for c, v in sorted(P.items())]
-        for k in ('n', 'r', 'b', 'a', 'l', 'p'):
+        for k in ('n', 'r', 'b', 'a', 'l', 'p', 'm'):
             if not T[k]:
                 del T[k]
         bundles[(tx >> 2, ty >> 2)][f'{tx}_{ty}'] = T

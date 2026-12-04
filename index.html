@@ -37,9 +37,9 @@ button:hover,button:focus-visible{background:#e30a17;outline:none}
 #tb{position:fixed;top:14px;right:14px;display:flex;gap:6px;z-index:3;flex-wrap:wrap;justify-content:flex-end;max-width:50vw}
 #tb button{padding:6px 11px;font-size:15px;min-height:38px}
 #touch{position:fixed;left:0;right:0;bottom:0;height:46vh;display:none;justify-content:space-between;align-items:flex-end;padding:0 12px 14px;z-index:3;pointer-events:none}
-#steer{pointer-events:auto;touch-action:none;position:relative;width:min(44vw,260px);height:110px;border-radius:55px;background:#0006;border:2px solid #fff4;margin-bottom:120px}
+#steer{pointer-events:auto;touch-action:none;position:relative;width:52vw;height:150px;border-radius:24px;background:#0004;border:2px dashed #fff3;margin-bottom:60px}
 #steer span{position:absolute;inset:auto 0 6px 0;text-align:center;font-size:12px;opacity:.6}
-#knob{position:absolute;top:15px;left:50%;width:80px;height:80px;margin-left:-40px;border-radius:50%;background:#fffc;box-shadow:0 2px 8px #0008}
+#knob{position:absolute;top:35px;left:50%;width:80px;height:80px;margin-left:-40px;border-radius:50%;background:#fffc;box-shadow:0 2px 8px #0008}
 .ped{display:flex;gap:8px;align-items:flex-end;pointer-events:auto}
 .ped button{touch-action:none;width:62px;height:62px;font-size:22px;text-align:center;background:#000a;padding:0;border-radius:14px}
 .ped .pf{width:76px;height:110px;background:#1d7f3acc}.ped .pb{height:80px;background:#9b1c1ccc}.ped .pn{background:#0a6fa8cc}
@@ -58,7 +58,7 @@ button:hover,button:focus-visible{background:#e30a17;outline:none}
 <div class="hud" id="spd"><div class="v" id="sv">0</div><div>km/s</div><div id="nb"><div id="nf"></div></div></div>
 <canvas id="mini"></canvas>
 <div id="tb"><button id="bm">☰ Menü</button><button id="bc">🎥 Kamera (C)</button><button id="br">↺ Sıfırla (R)</button><a id="bph" style="font:inherit;font-size:15px;padding:6px 11px;min-height:38px;border-radius:10px;background:#e30a17;color:#fff;text-decoration:none;display:inline-flex;align-items:center;font-weight:800">📷 Gerçek fotoğraf</a></div>
-<div id="touch"><div id="steer"><div id="knob"></div><span>◀ direksiyon ▶</span></div><div class="ped"><button data-k="n" class="pn">N</button><button data-k="b" class="pb">▼</button><button data-k="f" class="pf">▲</button></div></div>
+<div id="touch"><div id="steer"><div id="knob"></div><span>parmağını koy, sağa-sola kaydır</span></div><div class="ped"><button data-k="n" class="pn">N</button><button data-k="b" class="pb">▼</button><button data-k="f" class="pf">▲</button></div></div>
 <div id="attr">Harita verisi © OpenStreetMap katkıcıları (ODbL)</div>
 <div id="map"><div id="maph"><span class="small">Bir yere dokun, sonra “Buraya git”. Sürükle: kaydır · iki parmak / tekerlek: yakınlaştır</span><span style="display:flex;gap:6px"><button id="mzi">＋</button><button id="mzo">－</button><button id="mme">◎ Konumum</button><button id="mapx">Kapat</button></span></div><div id="mgo" style="display:none;position:absolute;left:50%;bottom:24px;transform:translateX(-50%);gap:8px;z-index:2"><button id="mgoy" class="big">Buraya git</button><button id="mgon">Vazgeç</button></div><canvas id="mapc"></canvas></div>
 <div id="photo" style="position:fixed;inset:0;z-index:6;background:#000;display:none"><div id="mly" style="position:absolute;inset:0"></div>
@@ -69,13 +69,13 @@ button:hover,button:focus-visible{background:#e30a17;outline:none}
 <div id="menu"><div class="box">
 <h1>Türkiye Sokakları</h1>
 <p class="small">Türkiye'nin gerçek yolları ve binaları (OpenStreetMap). İstediğin şehirde başla ya da haritadan herhangi bir yeri seç; otoyollardan şehirden şehre sürebilirsin.<br>
-Fare/parmakla ekranı sürükle: 360° bak (Q/E, çift tık: düz) · W/↑ gaz · S/↓ fren-geri · A/D ←/→ direksiyon · Boşluk el freni · Shift/N nitro · C kamera · M harita · R yola dön</p>
+Ekranı sürükle: her yöne bak (Q/E; çift dokun: düz bak) · W/↑ gaz · S/↓ fren-geri · A/D ←/→ direksiyon · Boşluk el freni · Shift/N nitro · C kamera · M harita · R yola dön</p>
 <div class="btns" id="cities"></div>
 <button class="big" id="bopen">🗺 Haritadan seç</button>
 <div id="prog"><i></i></div><p class="small" id="lst">Veri dizini yükleniyor…</p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="config.js?v=9"></script>
-<script src="game.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="game.js?v=10"></script>
 </body>
 </html>

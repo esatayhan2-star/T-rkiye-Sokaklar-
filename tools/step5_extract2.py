@@ -87,7 +87,21 @@ def pcat(t):
     if t.get('advertising') in ('billboard', 'column', 'board', 'poster_box'):
         return 27
     if t.get('historic') in ('monument', 'memorial') or t.get('tourism') == 'artwork':
-        return 28
+        txt = ' '.join(t.get(k, '') for k in ('name', 'description', 'inscription', 'subject', 'artwork_subject')).lower()
+        m = t.get('memorial') or t.get('artwork_type') or ''
+        if 'atlı' in txt or 'equestrian' in txt or 'equestrian' in m:
+            return 36
+        if m == 'bust' or 'büst' in txt:
+            return 34
+        if m in ('obelisk', 'column') or 'anıt' in txt and t.get('historic') == 'monument' and m not in ('statue',):
+            return 35
+        if m in ('plaque', 'stone', 'stele', 'stolperstein', 'blue_plaque'):
+            return 37
+        if m == 'statue' or 'heykel' in txt or 'statue' in m:
+            return 28
+        return 38
+    if t.get('historic') == 'memorial':
+        return 37
     if a == 'fountain' or a == 'drinking_water':
         return 29
     if a == 'bench' or t.get('leisure') == 'picnic_table':
@@ -117,7 +131,8 @@ class H(osmium.SimpleHandler):
             return
         lon, lat = nd.location.lon, nd.location.lat
         tx, ty = tile(lon, lat, 14)
-        out(tx, ty, f"P\t{tx}\t{ty}\t{c}\t{int(round(lon*1e6))},{int(round(lat*1e6))}\n")
+        nm = clean(t.get('name') or t.get('subject') or '') if c in (28, 34, 35, 36, 38) else ''
+        out(tx, ty, f"P\t{tx}\t{ty}\t{c}\t{int(round(lon*1e6))},{int(round(lat*1e6))}\t{nm}\n")
         self.n[3] += 1
 
     def way(self, w):

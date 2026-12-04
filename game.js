@@ -127,8 +127,8 @@ const pillarGeo = new THREE.CylinderGeometry(1.2, 1.4, 1, 8); pillarGeo.translat
 const propMat = new THREE.MeshLambertMaterial({vertexColors: true});
 function proto(parts) { // parts: [geo, renk, x, y, z, rx?]
   const P = [], N = [], C = [];
-  for (const [g0, c, x, y, z, rx] of parts) {
-    const g = g0.index ? g0.toNonIndexed() : g0; if (rx) g.rotateX(rx); g.translate(x, y, z);
+  for (const [g0, c, x, y, z, rx, rz] of parts) {
+    const g = g0.index ? g0.toNonIndexed() : g0.clone(); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z);
     const col = new THREE.Color(c), p = g.attributes.position.array, n = g.attributes.normal.array;
     for (let i = 0; i < p.length; i++) { P.push(p[i]); N.push(n[i]); }
     for (let i = 0; i < p.length / 3; i++) C.push(col.r, col.g, col.b);
@@ -136,6 +136,18 @@ function proto(parts) { // parts: [geo, renk, x, y, z, rx?]
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return g;
 }
 const BX = (w, h, d) => new THREE.BoxGeometry(w, h, d), CY = (r1, r2, h, s) => new THREE.CylinderGeometry(r1, r2, h, s || 8), SP = (r) => new THREE.SphereGeometry(r, 8, 6), CO = (r, h, s) => new THREE.ConeGeometry(r, h, s || 8);
+function ped(w, h, c, c2) { return [[BX(w + .8, .35, w + .8), c2, 0, .18, 0], [BX(w + .3, .3, w + .3), c2, 0, .5, 0], [BX(w, h - 1, w), c, 0, .65 + (h - 1) / 2, 0], [BX(w + .3, .35, w + .3), c2, 0, h - .18, 0], [BX(w * .55, .7, .04), '#4a3c28', 0, h * .55, w / 2 + .02]]; }
+function man(y, c, x = 0, z = 0, k = 1) { // ayakta insan figürü, ~2.4m * k
+  const s = 1.2 * k; return [[CY(.11 * s, .1 * s, .85 * s), c, x - .13 * s, y + .43 * s, z], [CY(.11 * s, .1 * s, .85 * s), c, x + .13 * s, y + .43 * s, z], [BX(.36 * s, .12 * s, .2 * s), c, x - .13 * s, y + .05 * s, z + .05 * s], [BX(.36 * s, .12 * s, .2 * s), c, x + .13 * s, y + .05 * s, z + .05 * s],
+    [CY(.24 * s, .3 * s, .75 * s, 10), c, x, y + 1.0 * s, z], [CY(.22 * s, .26 * s, .3 * s, 10), c, x, y + 1.5 * s, z], [CY(.3 * s, .26 * s, .12 * s, 10), c, x, y + 1.62 * s, z],
+    [CY(.075 * s, .065 * s, .72 * s), c, x - .34 * s, y + 1.3 * s, z, 0, .08], [CY(.075 * s, .065 * s, .72 * s), c, x + .34 * s, y + 1.3 * s, z, 0, -.08], [SP(.07 * s), c, x - .37 * s, y + .93 * s, z], [SP(.07 * s), c, x + .37 * s, y + .93 * s, z],
+    [CY(.06 * s, .07 * s, .12 * s), c, x, y + 1.74 * s, z], [SP(.13 * s), c, x, y + 1.9 * s, z], [CY(.14 * s, .13 * s, .06 * s), c, x, y + 2.0 * s, z]]; }
+function horse(y, c) { // atlı heykel: at + binici
+  return [[CY(.42, .45, 2.1, 10), c, 0, y + 1.55, 0, 0, Math.PI / 2], [SP(.47), c, 1.0, y + 1.55, 0], [SP(.5), c, -1.0, y + 1.55, 0],
+    [CY(.07, .1, 1.45), c, .85, y + .72, .22, 0, -.15], [CY(.07, .1, 1.45), c, .85, y + .82, -.22, 0, .5], [CY(.07, .1, 1.45), c, -.9, y + .72, .22], [CY(.07, .1, 1.45), c, -.9, y + .72, -.22],
+    [CY(.2, .3, 1.1, 8), c, 1.5, y + 2.2, 0, 0, -.7], [BX(.75, .28, .26), c, 2.0, y + 2.6, 0, 0, -.5], [BX(.16, .7, .06), c, 1.5, y + 2.35, 0, 0, -.7], [CY(.06, .12, 1.1), c, -1.55, y + 1.1, 0, 0, -.25],
+    [CY(.2, .26, .75, 10), c, -.1, y + 2.4, 0], [CY(.08, .08, .8), c, 0, y + 1.75, .36, 0, .3], [CY(.08, .08, .8), c, 0, y + 1.75, -.36, 0, .3], [CY(.06, .06, .65), c, .25, y + 2.45, .3, 0, -1.0], [CY(.06, .06, .65), c, .2, y + 2.4, -.3, 0, -.7],
+    [SP(.15), c, -.1, y + 2.98, 0], [CY(.17, .16, .07), c, -.1, y + 3.1, 0]]; }
 const PROTO = {
   lamp: proto([[CY(.07, .11, 7), '#5d6166', 0, 3.5, 0], [BX(1.6, .08, .08), '#5d6166', .75, 7, 0], [BX(.55, .14, .28), '#e9e6d8', 1.45, 6.9, 0]]),
   signal: proto([[CY(.08, .08, 3.4), '#3a3d40', 0, 1.7, 0], [BX(.36, 1.05, .3), '#1d1f21', 0, 3.75, 0], [SP(.11), '#e23b2e', 0, 4.08, .16], [SP(.11), '#f0b400', 0, 3.75, .16], [SP(.11), '#2fb54a', 0, 3.42, .16]]),
@@ -145,7 +157,14 @@ const PROTO = {
   sign: proto([[CY(.04, .04, 2.3), '#9aa0a5', 0, 1.15, 0], [CY(.34, .34, .04, 16), '#d01f25', 0, 2.55, .03, Math.PI / 2], [CY(.26, .26, .05, 16), '#ffffff', 0, 2.55, .04, Math.PI / 2]]),
   board: proto([[BX(.25, 4.5, .25), '#6d7277', -2.2, 2.25, 0], [BX(.25, 4.5, .25), '#6d7277', 2.2, 2.25, 0], [BX(6.4, 3.2, .3), '#f4f4f4', 0, 5.6, 0]]),
   boardFace: proto([[BX(6, 2.8, .05), '#ffffff', 0, 5.6, .18]]),
-  monument: proto([[BX(3.4, .6, 3.4), '#b9b2a4', 0, .3, 0], [BX(2.2, 2.4, 2.2), '#cfc8b8', 0, 1.8, 0], [CY(.32, .55, 1.6), '#5a4a32', 0, 3.8, 0], [CY(.42, .34, 1.1), '#5a4a32', 0, 5.1, 0], [CY(.12, .1, 1.1), '#5a4a32', -.5, 5, 0], [CY(.12, .1, 1.1), '#5a4a32', .5, 5, 0], [CY(.14, .16, .25), '#5a4a32', 0, 5.75, 0], [SP(.3), '#5a4a32', 0, 6.05, 0], [CY(.34, .3, .2), '#5a4a32', 0, 6.3, 0]]),
+  monument: proto([...ped(3.2, 2.6, '#cfc8b8', '#b9b2a4'), ...man(2.6, '#4a3c28')]),
+  bust: proto([[BX(1.1, .25, 1.1), '#b9b2a4', 0, .12, 0], [BX(.75, 1.5, .75), '#cfc8b8', 0, 1, 0], [BX(.9, .12, .9), '#b9b2a4', 0, 1.8, 0], [CY(.42, .5, .55, 10), '#4a3c28', 0, 2.13, 0], [CY(.1, .12, .18), '#4a3c28', 0, 2.48, 0], [SP(.24), '#4a3c28', 0, 2.72, 0], [BX(.2, .12, .5), '#4a3c28', 0, 2.0, .2]]),
+  obelisk: proto([[BX(4, .4, 4), '#b9b2a4', 0, .2, 0], [BX(3, .4, 3), '#b9b2a4', 0, .6, 0], [BX(2, 1.4, 2), '#cfc8b8', 0, 1.5, 0], [CY(.55, .85, 9, 4), '#e8e2d4', 0, 6.7, 0, 0, 0], [CO(.62, 1.2, 4), '#e8e2d4', 0, 11.8, 0], [BX(1.2, .8, .05), '#4a3c28', 0, 1.6, 1.01]]),
+  horse: proto([...ped(4.2, 3.2, '#cfc8b8', '#b9b2a4'), ...horse(3.2, '#4a3c28')]),
+  plaque: proto([[BX(1.4, .25, .7), '#b9b2a4', 0, .12, 0], [BX(1, 1.2, .25), '#8d8576', 0, .85, 0], [BX(.7, .45, .03), '#4a3c28', 0, 1, .14]]),
+  memorial: proto([[BX(7, .4, 4), '#b9b2a4', 0, .2, 0], [BX(6, 3.2, .8), '#cfc8b8', 0, 2, -.8], [BX(6.4, .3, 1), '#b9b2a4', 0, 3.75, -.8], ...man(.4, '#4a3c28', -1.3, .4), ...man(.4, '#4a3c28', 1.3, .4), ...man(.4, '#4a3c28', 0, .6, 1.1)]),
+  cumhuriyet: proto([[BX(14, .6, 14), '#b9b2a4', 0, .3, 0], [BX(11, .8, 11), '#cfc8b8', 0, 1, 0], ...[[-1, 0], [1, 0], [0, -1], [0, 1]].flatMap(([a, b]) => [[BX(a ? 1.2 : 7, 7, b ? 1.2 : 7), '#d9d3c4', a * 3, 4.9, b * 3]]), [BX(7.4, 1, 7.4), '#cfc8b8', 0, 8.9, 0], [BX(5, .5, 5), '#b9b2a4', 0, 9.6, 0],
+    ...man(1.4, '#4a3c28', 0, 4.4, 1.3), ...man(1.4, '#4a3c28', -1.4, 4.4), ...man(1.4, '#4a3c28', 1.4, 4.4), ...man(1.4, '#4a3c28', 0, -4.4), ...man(1.4, '#4a3c28', -1.4, -4.4, .95), ...man(1.4, '#4a3c28', 1.4, -4.4, .95), ...man(1.4, '#4a3c28', 4.4, 0), ...man(1.4, '#4a3c28', -4.4, 0)]),
   fountain: proto([[CY(2, 2.1, .6, 16), '#c9c2b2', 0, .3, 0], [CY(1.8, 1.8, .05, 16), '#4fa3d9', 0, .58, 0], [CY(.25, .35, 1.6), '#c9c2b2', 0, .8, 0], [CY(.7, .3, .25, 12), '#c9c2b2', 0, 1.65, 0]]),
   bench: proto([[BX(1.7, .07, .45), '#8a5d34', 0, .45, 0], [BX(1.7, .4, .06), '#8a5d34', 0, .75, -.21], [BX(.07, .45, .45), '#3c3f42', -.75, .22, 0], [BX(.07, .45, .45), '#3c3f42', .75, .22, 0]]),
   bin: proto([[CY(.26, .22, .9), '#3e7d4a', 0, .45, 0], [CY(.28, .28, .06), '#2b2d2f', 0, .92, 0]]),
@@ -187,6 +206,11 @@ function getPlateMat(name) {
 const zebraMat = new THREE.MeshLambertMaterial({color: '#f4f4f4', polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -4});
 const domeGeo = new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2); domeGeo.userData.keep = true;
 const domeMat = new THREE.MeshLambertMaterial({color: '#8996a0'});
+const nameTex = new Map();
+function getNameMat(name) { let m = nameTex.get(name); if (m) return m;
+  const t = ctex(512, 128, (g, w, h) => { g.fillStyle = '#5b4a30'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a75a'; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#f1d98c';
+    let fs = 60; g.font = `700 ${fs}px Georgia,serif`; while (g.measureText(name).width > w - 40 && fs > 22) { fs -= 4; g.font = `700 ${fs}px Georgia,serif`; } g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, h / 2 + 2); });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; m = new THREE.MeshLambertMaterial({map: t, side: THREE.DoubleSide}); if (nameTex.size > 200) nameTex.clear(); nameTex.set(name, m); return m; }
 const signGeo = new THREE.PlaneGeometry(1, 1), plateGeo = new THREE.PlaneGeometry(1.1, 0.28);
 for (const g of [signGeo, plateGeo, ...Object.values(PROTO)]) g.userData.keep = true;
 function instance(grp, geo, list, colors) { // list: [x,y,z,rotY,scale]
@@ -332,7 +356,17 @@ function buildTile(key, T) {
   for (const q of PTS[26] || []) add('stop', q[0], q[1], ang(q[0], q[1]));
   for (const q of PTS[32] || []) add('sign', q[0], q[1], ang(q[0], q[1]));
   for (const q of PTS[27] || []) add('board', q[0], q[1], ang(q[0], q[1]) + Math.PI / 2);
-  for (const q of PTS[28] || []) add('monument', q[0], q[1], hash(q[0] | 0, 3) * 6);
+  const ROT = q => ang(q[0], q[1]) + Math.PI / 2;
+  const special = (lat, lon) => { const x = MX(lon) - ax, z = MZ(lat) - az; return [x, z]; };
+  const TAKSIM = special(41.03695, 28.98515);
+  const MNM = {28: 'monument', 34: 'bust', 35: 'obelisk', 36: 'horse', 37: 'plaque', 38: 'memorial'}, MH = {28: 1.3, 34: .9, 35: 1.5, 36: 1.8, 37: 0, 38: 2};
+  const MW = {28: [3.2, 0], 34: [.75, 0], 35: [2, 0], 36: [4.2, 0], 38: [6, -0.4]};
+  for (const c in MNM) for (const q of PTS[c] || []) { if (Math.hypot(q[0] - TAKSIM[0], q[1] - TAKSIM[1]) < 40) continue; add(MNM[c], q[0], q[1], ROT(q)); }
+  for (const m of T.m || []) { const c = m[0], q = decode(m, 2, ox, oy)[0]; if (!q || !MNM[c]) continue; const x = q[0] - ax, z = q[1] - az, r = ROT([x, z]);
+    if (Math.hypot(x - TAKSIM[0], z - TAKSIM[1]) < 40) continue; add(MNM[c], x, z, r);
+    const nm = T.n[m[1]]; if (!nm || !MW[c]) continue; const d = MW[c][0] / 2 + 0.03 + MW[c][1], pl = new THREE.Mesh(plateGeo, getNameMat(nm));
+    pl.position.set(x + Math.sin(r) * d, hl(x, z) + MH[c], z + Math.cos(r) * d); pl.rotation.y = r; pl.scale.setScalar(c == 34 ? 0.6 : 1.4); grp.add(pl); }
+  { const [x, z] = TAKSIM, ts = TWOPI_RE / 16384; if (x >= 0 && z >= 0 && x < ts && z < ts) add('cumhuriyet', x, z, 0.2); }
   for (const q of PTS[29] || []) add('fountain', q[0], q[1]);
   for (const q of PTS[30] || []) add('bench', q[0], q[1], ang(q[0], q[1]));
   for (const q of PTS[31] || []) add('bin', q[0], q[1]);
@@ -483,10 +517,10 @@ addEventListener('keyup', e => K[e.key.toLowerCase()] = 0);
 addEventListener('blur', () => { for (const k in K) K[k] = 0; });
 for (const b of document.querySelectorAll('#touch button')) { const k = 't' + b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); K[k] = 1; if (navigator.vibrate) navigator.vibrate(8); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => K[k] = 0); b.addEventListener('contextmenu', e => e.preventDefault()); }
 { const st = $('steer'), kn = $('knob'); let sid = null, sx = 0;
-  const upd = x => { const r = st.getBoundingClientRect(), half = r.width / 2 - 40; const v = Math.max(-1, Math.min(1, (x - (r.left + r.width / 2)) / half)); K.ts = v; kn.style.transform = `translateX(${v * half}px)`; };
-  st.addEventListener('pointerdown', e => { e.preventDefault(); st.setPointerCapture(e.pointerId); sid = e.pointerId; upd(e.clientX); });
+  let cx0 = 0; const upd = x => { const half = 70; const v = Math.max(-1, Math.min(1, (x - cx0) / half)); K.ts = v; kn.style.transform = `translateX(${v * half}px)`; };
+  st.addEventListener('pointerdown', e => { e.preventDefault(); st.setPointerCapture(e.pointerId); sid = e.pointerId; const r = st.getBoundingClientRect(); cx0 = Math.max(r.left + 75, Math.min(r.right - 75, e.clientX)); kn.style.left = (cx0 - r.left) + 'px'; upd(e.clientX); });
   st.addEventListener('pointermove', e => { if (e.pointerId === sid) upd(e.clientX); });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) st.addEventListener(ev, e => { if (e.pointerId !== sid) return; sid = null; K.ts = 0; kn.style.transform = ''; }); }
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) st.addEventListener(ev, e => { if (e.pointerId !== sid) return; sid = null; K.ts = 0; kn.style.transform = ''; kn.style.left = '50%'; }); }
 $('mini').addEventListener('click', () => { if (place) openMap(); });
 $('bc').onclick = () => P.cam = (P.cam + 1) % 3; $('bm').onclick = openMenu; $('br').onclick = snapToRoad; $('bopen').onclick = () => { openMap(); };
 // ---------- yol sorguları
@@ -541,7 +575,7 @@ function step(dt) {
   if (P.v > vmax) P.v -= Math.min(P.v - vmax, (P.off ? 25 : 9) * dt);
   P.v = Math.max(-14, P.v);
   P.nitro = Math.max(0, Math.min(1, P.nitro + (n ? -0.24 : 0.04) * dt));
-  const ana = Math.abs(K.ts || 0) > 0.05 ? Math.sign(K.ts) * Math.pow(Math.abs(K.ts), 1.4) : 0; const tgt = ana || ((r ? 1 : 0) - (l ? 1 : 0)); P.steer += (tgt - P.steer) * Math.min(1, dt * (ana ? 10 : 7));
+  const ana = Math.abs(K.ts || 0) > 0.05 ? Math.sign(K.ts) * Math.pow(Math.abs(K.ts), 1.4) : 0; const tgt = (ana || ((r ? 1 : 0) - (l ? 1 : 0))) / (1 + Math.abs(P.v) / 70); P.steer += (tgt - P.steer) * Math.min(1, dt * (ana ? 10 : 7));
   const sp = Math.abs(P.v);
   const grip = hb ? 1.7 : 1;
   P.h += P.steer * Math.min(1, sp / 5) * (1.7 - Math.min(1.05, sp / 65)) * grip * Math.sign(P.v || 1) * dt;
@@ -558,21 +592,20 @@ function step(dt) {
   if (seg && !P.off) { curName = seg[5]; curCls = seg[6]; } else if (P.off) { curName = ''; curCls = 0; }
   return n;
 }
-const LOOK = {yaw: 0, drag: null, idle: 0};
+const LOOK = {yaw: 0, pitch: 0, drag: null, idle: 0};
 { const cv = R.domElement; cv.style.touchAction = 'none';
-  cv.addEventListener('pointerdown', e => { if (!place) return; cv.setPointerCapture(e.pointerId); LOOK.drag = [e.pointerId, e.clientX]; LOOK.idle = 0; });
-  cv.addEventListener('pointermove', e => { if (!LOOK.drag || LOOK.drag[0] !== e.pointerId) return; LOOK.yaw -= (e.clientX - LOOK.drag[1]) * 0.008; LOOK.drag[1] = e.clientX; LOOK.idle = 0; });
+  cv.addEventListener('pointerdown', e => { if (!place) return; cv.setPointerCapture(e.pointerId); LOOK.drag = [e.pointerId, e.clientX, e.clientY]; LOOK.idle = 0; });
+  cv.addEventListener('pointermove', e => { if (!LOOK.drag || LOOK.drag[0] !== e.pointerId) return; LOOK.yaw -= (e.clientX - LOOK.drag[1]) / innerWidth * Math.PI * 2; LOOK.pitch = Math.max(-0.5, Math.min(0.9, LOOK.pitch + (e.clientY - LOOK.drag[2]) / innerHeight * 2)); LOOK.drag[1] = e.clientX; LOOK.drag[2] = e.clientY; LOOK.idle = 0; });
   for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, e => { if (LOOK.drag && LOOK.drag[0] === e.pointerId) LOOK.drag = null; });
-  cv.addEventListener('dblclick', () => LOOK.yaw = 0);
+  cv.addEventListener('dblclick', () => { LOOK.yaw = 0; LOOK.pitch = 0; }); let lt = 0; cv.addEventListener('pointerup', () => { const n = performance.now(); if (n - lt < 300) { LOOK.yaw = 0; LOOK.pitch = 0; } lt = n; });
   addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k == 'q') { LOOK.yaw += 0.15; LOOK.idle = 0; } if (k == 'e') { LOOK.yaw -= 0.15; LOOK.idle = 0; } if (k == 'v') LOOK.yaw = 0; }); }
 function camUpdate(dt, n) {
-  if (!LOOK.drag && LOOK.idle++ > 150 && Math.abs(P.v) > 3) LOOK.yaw *= 0.95;
   const fx = Math.sin(P.h + LOOK.yaw), fz = -Math.cos(P.h + LOOK.yaw), sp = Math.abs(P.v), lx = P.x - OX, lz = P.z - OZ;
   const cfg = [[9, 3.6], [16, 7.5], [0.3, 1.25]][P.cam];
   if (P.cam == 2) cam.position.set(lx + fx * 0.3, P.y + cfg[1], lz + fz * 0.3);
-  else { const k = Math.min(1, dt * 5); cam.position.x += (lx - fx * cfg[0] - cam.position.x) * k; cam.position.z += (lz - fz * cfg[0] - cam.position.z) * k; cam.position.y += (Math.max(P.y + cfg[1], H(cam.position.x + OX, cam.position.z + OZ) + 1.5) - cam.position.y) * k; }
+  else { const k = LOOK.drag ? 1 : Math.min(1, dt * 5), cp = Math.cos(LOOK.pitch); cam.position.x += (lx - fx * cfg[0] * cp - cam.position.x) * k; cam.position.z += (lz - fz * cfg[0] * cp - cam.position.z) * k; cam.position.y += (Math.max(P.y + cfg[1] + Math.sin(LOOK.pitch) * cfg[0], H(cam.position.x + OX, cam.position.z + OZ) + 1.5) - cam.position.y) * k; }
   if (shake > 0) { cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake * 0.5; shake = Math.max(0, shake - dt * 2); }
-  cam.lookAt(lx + fx * 8, P.y + 1.3 + Math.sin(P.pitch) * 8, lz + fz * 8);
+  cam.lookAt(lx + fx * 8, P.y + 1.3 + Math.sin(P.pitch) * 8 - (P.cam == 2 ? Math.sin(LOOK.pitch) * 8 : 0), lz + fz * 8);
   const fov = 60 + sp * 0.16 + (n ? 12 : 0); cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix();
 }
 // ---------- mini harita
