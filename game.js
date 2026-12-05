@@ -96,20 +96,41 @@ const trunkGeo = new THREE.CylinderGeometry(0.25, 0.35, 3, 5); trunkGeo.translat
 [crownGeo, trunkGeo].forEach(g => g.userData.keep = true);
 const AREA_COL = {c: '#5e7448', r: '#9b9d9a', w: '#3f8fd2', p: '#76b34f', f: '#4a8a3d', n: '#3d6e36', m: '#45803a', g: '#cdb874'};
 // ---------- veri
-async function loadBin(url) { // gzip + base64 metin olarak saklanan JSON
-  const r = await fetch(url); if (!r.ok) throw r.status; const b64 = (await r.text()).trim();
+// harita dosyaları cihazda saklanır (Cache API): bir kez inen bölge bir daha internetten beklenmez
+const CN = 'ts-harita', HAS_CACHE = typeof caches != 'undefined';
+const fkey = fid => 'data/p/' + fid + '.txt?s=' + (INDEX && INDEX.sz[fid] || 0);
+async function fetchFile(fid, keepText = true) {
+  const url = 'data/p/' + fid + '.txt';
+  if (HAS_CACHE) { try { const c = await caches.open(CN), hit = await c.match(fkey(fid)); if (hit) return keepText ? hit.text() : ''; const r = await fetch(url); if (!r.ok) throw r.status; const t = await r.text(); await c.put(fkey(fid), new Response(t)).catch(() => {}); return t; } catch (e) { if (typeof e == 'number') throw e; } }
+  const r = await fetch(url); if (!r.ok) throw r.status; return r.text();
+}
+const prefetching = new Set(), prefQueue = [];
+function prefetch(fid) { if (!HAS_CACHE || pending.has(fid) || prefetching.has(fid) || prefQueue.includes(fid)) return; prefQueue.push(fid); pumpPrefetch(); }
+function pumpPrefetch() { while (prefetching.size < 2 && prefQueue.length) { const fid = prefQueue.shift(); prefetching.add(fid); fetchFile(fid, false).catch(() => {}).finally(() => { prefetching.delete(fid); pumpPrefetch(); }); } }
+async function loadBin(fid) { // gzip + base64 metin olarak saklanan JSON
+  const b64 = (await fetchFile(fid)).trim();
   const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 }
 let INDEX = null; const bundles = new Map(), pending = new Map();
 fetch('data/index.json').then(r => { if (!r.ok) throw new Error('dizin ' + r.status); return r.json(); }).then(j => { INDEX = j; $('lst').textContent = 'Hazır: ' + Object.keys(j.sz).length + ' harita dosyası (' + Math.round(Object.values(j.sz).reduce((a, b) => a + b, 0) / 1e6) + ' MB). Türkiye\'nin tamamı.'; $('prog').firstChild.style.width = '100%'; })
   .catch(e => showErr('Veri dizini yüklenemedi: ' + e.message));
+async function downloadAll(btn) {
+  if (!INDEX || !HAS_CACHE) { btn.textContent = 'Bu tarayıcı desteklemiyor'; return; }
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+  const c = await caches.open(CN), keep = new Set(Object.keys(INDEX.sz).map(fkey));
+  for (const r of await c.keys()) { const u = new URL(r.url); if (!keep.has(u.pathname.replace(/^.*?data\//, 'data/') + u.search)) c.delete(r); } // eski sürüm dosyalarını sil
+  const ids = Object.keys(INDEX.sz), tot = ids.reduce((a, f) => a + INDEX.sz[f], 0); let done = 0, i = 0, fail = 0;
+  const work = async () => { while (i < ids.length) { const f = ids[i++]; try { await fetchFile(f, false); } catch (e) { fail++; } done += INDEX.sz[f]; btn.textContent = '⬇ İndiriliyor… %' + Math.floor(done / tot * 100); } };
+  await Promise.all([work(), work(), work()]);
+  btn.textContent = fail ? '⚠ ' + fail + ' dosya inemedi, tekrar dene' : '✔ Türkiye haritası cihazda — bölgeler artık anında açılır'; btn.disabled = !fail;
+}
 function getBundle(k) {
   if (bundles.has(k)) return bundles.get(k);
   if (!INDEX) return null;
   if (!(k in INDEX.t)) { bundles.set(k, {}); return bundles.get(k); }
   const fid = INDEX.t[k];
-  if (!pending.has(fid)) pending.set(fid, loadBin('data/p/' + fid + '.txt')
+  if (!pending.has(fid)) pending.set(fid, loadBin(fid)
     .then(j => { for (const kk in j) { const e = j[kk]._e; if (e) for (let i = 1; i < e.length; i++) e[i] += e[i - 1]; bundles.set(kk, j[kk]); } pending.delete(fid); })
     .catch(() => { setTimeout(() => pending.delete(fid), 8000); }));
   return null;
@@ -587,7 +608,15 @@ function updateTiles() {
   want.sort((a, b) => Math.hypot(a[0] - tx, a[1] - ty) - Math.hypot(b[0] - tx, b[1] - ty));
   wantKeys = want;
   for (const k of [...tiles.keys()]) { const [x, y] = k.split('_').map(Number); if (Math.abs(x - tx) > 2 || Math.abs(y - ty) > 2) dropTile(k); }
-  for (const k of [...bundles.keys()]) { const [x, y] = k.split('_').map(Number); if (Math.abs(x - (tx >> 2)) > 2 || Math.abs(y - (ty >> 2)) > 2) bundles.delete(k); }
+  for (const k of [...bundles.keys()]) { const [x, y] = k.split('_').map(Number); if (Math.abs(x - (tx >> 2)) > 3 || Math.abs(y - (ty >> 2)) > 3) bundles.delete(k); }
+  if (INDEX) { // gidilen yöne doğru 4 karo (≈10 km) ilerisini ve çevreyi şimdiden indir
+    const fx = Math.sin(P.h), fz = Math.cos(P.h), seen = new Set();
+    const ask = (x, y) => { const k = (x >> 2) + '_' + (y >> 2); if (seen.has(k)) return; seen.add(k); if (bundles.has(k) || !(k in INDEX.t)) return; prefetch(INDEX.t[k]); };
+    for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) ask(tx + dx, ty + dy);
+    for (let d = 1; d <= 5; d++) for (let s = -1; s <= 1; s++) ask(Math.round(tx + fx * d * 2 + s * fz), Math.round(ty - fz * d * 2 + s * fx));
+    // yakın çevrenin karoları hazırsa belleğe de aç
+    for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) getBundle(((tx + dx) >> 2) + '_' + ((ty + dy) >> 2));
+  }
 }
 function buildStep() { // her karede en fazla bir karo kur
   let missing = 0;
@@ -661,7 +690,7 @@ for (const b of document.querySelectorAll('#touch button')) { const k = 't' + b.
   st.addEventListener('pointermove', e => { if (e.pointerId === sid) upd(e.clientX); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) st.addEventListener(ev, e => { if (e.pointerId !== sid) return; sid = null; K.ts = 0; kn.style.transform = ''; kn.style.left = '50%'; }); }
 $('mini').addEventListener('click', () => { if (place) openMap(); });
-$('bc').onclick = () => P.cam = (P.cam + 1) % 3; $('bm').onclick = openMenu; $('br').onclick = snapToRoad; $('bopen').onclick = () => { openMap(); };
+$('bc').onclick = () => P.cam = (P.cam + 1) % 3; $('bm').onclick = openMenu; $('br').onclick = snapToRoad; $('bdl').onclick = e => downloadAll(e.currentTarget); $('bopen').onclick = () => { openMap(); };
 // ---------- yol sorguları
 function nearRoad(x, z, rad = 1) {
   let best = 1e9, seg = null; const i0 = Math.floor(x / GC), j0 = Math.floor(z / GC);
@@ -850,8 +879,8 @@ function loop(now) {
   if (place) {
     const missing = buildStep();
     if (spawnPending) { $('st').style.display = 'block'; $('st').textContent = 'Harita yükleniyor…'; loadWait += dt;
-      if ((missing == 0 && wantKeys.every(([x, y]) => tiles.has(x + '_' + y))) || loadWait > 20) { spawnPending = false; loadWait = 0; if (!snapToRoad()) { $('st').textContent = 'Burada yol yok, haritadan başka bir yer seç.'; setTimeout(() => $('st').style.display = 'none', 3000); } else $('st').style.display = 'none'; running = true; } }
-    else if (missing) { $('st').style.display = 'block'; $('st').textContent = 'Bölge yükleniyor…'; } else $('st').style.display = 'none';
+      if ((wantKeys.length && tiles.has(wantKeys[0][0] + '_' + wantKeys[0][1]) && tiles.get(wantKeys[0][0] + '_' + wantKeys[0][1]).segs.length) || (missing == 0 && wantKeys.every(([x, y]) => tiles.has(x + '_' + y))) || loadWait > 20) { spawnPending = false; loadWait = 0; if (!snapToRoad()) { $('st').textContent = 'Burada yol yok, haritadan başka bir yer seç.'; setTimeout(() => $('st').style.display = 'none', 3000); } else $('st').style.display = 'none'; running = true; } }
+    else if (missing && !tiles.has(wantKeys[0][0] + '_' + wantKeys[0][1])) { $('st').style.display = 'block'; $('st').textContent = 'Bölge yükleniyor…'; } else $('st').style.display = 'none';
     if (running) { n = step(dt); if (tick % 20 == 0) { updateTiles(); rebase(); } if (tick % 40 == 0) spawnTraffic(); stepTraffic(dt); tick++; }
     P.y = GH(P.x, P.z) + 0.15; lastH = H(P.x, P.z); { const fx = Math.sin(P.h), fz = -Math.cos(P.h); P.pitch += (Math.atan2(GH(P.x + fx * 2, P.z + fz * 2) - GH(P.x - fx * 2, P.z - fz * 2), 4) - P.pitch) * 0.3; }
     car.position.set(P.x - OX, P.y, P.z - OZ); car.rotation.order = 'YXZ'; car.rotation.x = P.pitch; car.rotation.y = -(P.h - P.slip); car.rotation.z = -P.steer * Math.min(1, Math.abs(P.v) / 40) * 0.06;

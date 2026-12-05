@@ -17,7 +17,7 @@ files=[];idx={}
 for g,items in groups.items():
     items.sort();cur=[];sz=0
     for k,s in items:
-        if cur and sz+s>6_000_000: files.append(cur);cur=[];sz=0
+        if cur and sz+s>2_000_000: files.append(cur);cur=[];sz=0
         cur.append(k);sz+=s
     if cur: files.append(cur)
 def prio(keys):
