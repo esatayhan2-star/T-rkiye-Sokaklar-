@@ -375,7 +375,7 @@ function handMosque(m, ax, az, MQ, minarets, polys) {
 function buildTile(key, T) {
   const [ox, oy] = T.o, ax = MX(ox / 1e6), az = MZ(oy / 1e6);
   const grp = new THREE.Group(); grp.userData.ax = ax; grp.userData.az = az; grp.position.set(ax - OX, 0, az - OZ);
-  const tile = {grp, segs: [], blds: [], keysS: [], keysB: [], keysJ: [], roads: []};
+  const tile = {grp, segs: [], blds: [], keysS: [], keysB: [], keysJ: [], roads: [], mosq: []};
   const nB = (T.b || []).length, urban = nB > 40; curAx = ax; curAz = az;
   // yollar
   const geo = [[], [], [], []].map(() => ({p: [], u: [], i: []})), walk = {p: [], u: [], i: []}, kerb = {p: [], u: [], i: []}, med = {p: [], u: [], i: []}, medG = {p: [], u: [], i: []}, trees = [], walkJobs = [];
@@ -678,12 +678,13 @@ function buildTile(key, T) {
   for (let i = minarets.length - 1; i >= 0; i--) { const m = minarets[i]; if (!m[4] && HX.some(e => Math.hypot(m[0] - e[0], m[1] - e[1]) < e[2] * 1.3)) minarets.splice(i, 1); }
   if (CEM.length) for (let i = minarets.length - 1; i >= 0; i--) if (cemNear(minarets[i][0] + ax, minarets[i][1] + az, 35)) minarets.splice(i, 1);
   for (const m of minarets) add(m[3] == 3 ? 'minaret3' : m[3] == 2 ? 'minaret2' : 'minaret', m[0], m[1], 0, m[2] || 1, -0.5);
+  for (const m of minarets) tile.mosq.push([m[0] + ax, m[1] + az]); // ezan sesi kaynakları
   if (MQ.length) { const g = proto(MQ); grp.add(new THREE.Mesh(g, propMat)); }
   for (const m of T.m || []) if ((m[0] == 45 || m[0] == 46) && T.n[m[1]]) { const q = decode(m, 2, ox, oy)[0]; if (!q) continue; const e = toEdge(q[0] - ax, q[1] - az, 1.5);
     add('msign', e[0], e[1], e[2] + Math.PI / 2); for (const sd of [1, -1]) { const pl = new THREE.Mesh(signGeo, relSign(T.n[m[1]], m[0])); pl.scale.set(3.5, .82, 1); pl.position.set(e[0], hl(e[0], e[1]) + 2.6, e[1]); pl.rotation.y = e[2] + Math.PI / 2 + (sd < 0 ? Math.PI : 0); pl.translateZ(.07); grp.add(pl); } }
   const cemDone = new Set();
   for (const m of T.m || []) if ((m[0] == 12 || m[0] == 47) && T.n[m[1]]) { const q = decode(m, 2, ox, oy)[0]; if (!q) continue; const e = toEdge(q[0] - ax, q[1] - az, 1.5), nm0 = T.n[m[1]];
-    const cm = m[0] == 47 || /cem\s*-?\s*ev/i.test(nm0) ? (cemNear(q[0], q[1], 60) || {n: nm0}) : cemNear(q[0], q[1], 30); if (cm) cemDone.add(cm);
+    const cm = m[0] == 47 || /cem\s*-?\s*ev/i.test(nm0) ? (cemNear(q[0], q[1], 60) || {n: nm0}) : cemNear(q[0], q[1], 30); if (cm) cemDone.add(cm); else tile.mosq.push([q[0], q[1]]);
     const nm = cm ? (/cem\s*-?\s*ev/i.test(nm0) ? nm0 : /cem\s*-?\s*ev/i.test(cm.n || '') ? cm.n : nm0 + ' Cemevi') : /cami|mescid/i.test(nm0) ? nm0 : nm0 + ' Camii';
     add('msign', e[0], e[1], e[2] + Math.PI / 2); for (const sd of [0.07, -0.07]) { const pl = new THREE.Mesh(signGeo, cm ? cemSign(nm) : mosqueSign(nm)); pl.scale.set(3.5, .82, 1); pl.position.set(e[0], hl(e[0], e[1]) + 2.6, e[1]); pl.rotation.y = e[2] + Math.PI / 2 + (sd < 0 ? Math.PI : 0); pl.translateZ(.07); grp.add(pl); } }
   // OSM'de cami etiketi taşımayan cemevleri için de tabela
@@ -1083,7 +1084,14 @@ function snapToRoad() {
 }
 // ---------- akış
 let running = false, place = '', shake = 0;
-function openMenu() { running = false; $('menu').style.display = 'flex'; }
+function openMenu() { running = false; $('menu').style.display = 'flex'; ezanMenu(); }
+function ezanMenu() { // menüde ezan ayarı ve bugünün gerçek vakitleri (oyuncunun konumuna göre)
+  if (!window.Ezan || !$('ezvol')) return; $('ezvol').value = Ezan.vol; $('ezv').textContent = Ezan.vol ? '%' + Ezan.vol : 'kapalı';
+  if (!place) { $('ezvt').textContent = ''; return; }
+  const L = new Date(Date.now() + 3 * 3600e3), v = Ezan.vakitler(iMZ(P.z), iMX(P.x), L.getUTCFullYear(), L.getUTCMonth() + 1, L.getUTCDate());
+  $('ezvt').textContent = 'Bugün ' + place + ': ' + Object.entries(v.ezan).map(([k, m]) => Ezan.NAMES[k] + ' ' + Ezan.fmt(m)).join(' · ') + (v.ramazan ? ' · Ramazan (sabah ezanı imsakta)' : '');
+}
+if ($('ezvol')) $('ezvol').oninput = e => { Ezan.setVol(+e.target.value); Ezan.unlock(); ezanMenu(); };
 $('cities').innerHTML = Object.keys(CITIES).map(c => `<button data-c="${c}">${c}</button>`).join('');
 $('cities').onclick = e => { const b = e.target.closest('button'); if (b) teleport(...CITIES[b.dataset.c], b.dataset.c); };
 function teleport(lat, lon, name) {
@@ -1271,6 +1279,7 @@ function loop(now) {
     mini();
     if (!INGAME_PHOTO && tick % 30 == 0) $('bph').href = 'https://www.mapillary.com/app/?lat=' + iMZ(P.z).toFixed(6) + '&lng=' + iMX(P.x).toFixed(6) + '&z=18';
   }
+  if (place && window.Ezan) Ezan.update(dt, {lat: iMZ(P.z), lon: iMX(P.x), cam, OX, OZ, tiles});
   R.render(S, cam); requestAnimationFrame(loop);
 }
 cam.position.set(0, 50, 100); cam.lookAt(0, 0, 0);
