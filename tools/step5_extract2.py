@@ -49,7 +49,7 @@ def area_kind(t):
     if le in ('park', 'garden', 'pitch', 'golf_course') or l in ('grass', 'recreation_ground', 'cemetery', 'meadow', 'village_green'):
         return 'p'
     if n == 'wood' or l == 'forest':
-        return 'f'
+        return 'n' if t.get('leaf_type') == 'needleleaved' else ('m' if t.get('leaf_type') == 'mixed' else 'f')
     if l in ('farmland', 'orchard', 'vineyard'):
         return 'g'
     return None
@@ -68,7 +68,16 @@ LKIND = {'jersey_barrier':1,'guard_rail':2,'wall':3,'retaining_wall':3,'fence':4
 
 def pcat(t):
     if t.get('natural') == 'tree':
+        tx = ' '.join(t.get(k, '') for k in ('genus', 'species', 'taxon', 'species:tr', 'taxon:tr', 'name', 'leaf_type')).lower()
+        if any(w in tx for w in ('palm', 'phoenix', 'washingtonia', 'trachycarpus', 'chamaerops', 'hurma')):
+            return 40
+        if any(w in tx for w in ('cupressus', 'servi', 'selvi', 'thuja', 'mazı')):
+            return 42
+        if 'needleleaved' in tx or any(w in tx for w in ('pinus', 'cedrus', 'abies', 'picea', 'çam', 'sedir', 'göknar', 'ladin', 'juniperus', 'ardıç')):
+            return 39
         return 20
+    if t.get('amenity') == 'atm':
+        return 41
     if t.get('amenity') == 'place_of_worship' and t.get('religion') == 'muslim':
         return 12
     if t.get('man_made') == 'minaret' or t.get('building') == 'minaret':
@@ -185,7 +194,7 @@ class H(osmium.SimpleHandler):
                     bk = 5
                 lv = t.get('building:levels', '')
                 c = pcat(t)
-                if c and c != 20:
+                if c and c not in (20, 39, 40, 42):
                     out(tx, ty, f"P\t{tx}\t{ty}\t{c}\t{int(round(cx*1e6))},{int(round(cy*1e6))}\n")
                 out(tx, ty, f"B\t{tx}\t{ty}\t{h}\t{bk}\t{';'.join(f'{a},{b}' for a, b in pts[:-1])}\n")
                 self.n[1] += 1
