@@ -52,7 +52,7 @@ function build(m, imgs) {
   const zc = med([...Array(40)].map((_, i) => { const q = ext(S, s.al, Math.round(S.h * (.4 + i * .005))); return q ? (q[0] + q[1]) / 2 : NaN; }));
   // yan görünüş hangi yöne bakıyor: ayak ucu (en alt satırlar) bilekten hangi yöne taşıyor
   let toe = 0; { const a = ext(S, s.al, Math.round(S.h * .985)), k = ext(S, s.al, Math.round(S.h * .9)); if (a && k) toe = (a[1] - k[1]) - (k[0] - a[0]); }
-  const sd = toe >= 0 ? 1 : -1;
+  const sd = m.yon || (toe >= 0 ? 1 : -1); // yan fotoğrafın baktığı yön: people.json 'yon' (1 sağa, -1 sola) yoksa ayak ucundan tahmin
   // kafa oranı (çocuk / yetişkin): üst %30'da en dar boyun satırı
   let top = 0; while (top < HP && !runsAt(f.al, F.w, top).length) top++;
   let neckY = top, nw = 1e9, headW = 0;
@@ -98,7 +98,7 @@ function build(m, imgs) {
       if (kind == 'leg') { zm = Math.max(-.05, Math.min(.06, zm)); zf = Math.min(zf, .14); zb = Math.min(zb, .1); }
     } else { zf = zb = hw * .92; }
     const pts = [];
-    for (let k = 0; k <= NS; k++) { const th = k / NS * PI * 2, sn = Math.sin(th), cs = Math.cos(th), e = .78;
+    for (let k = 0; k <= NS; k++) { const th = k / NS * PI * 2, sn = Math.sin(th), cs = Math.cos(th), e = R.y < neckY ? 1.15 : .82; // kafa yuvarlak (köşede ön ve yan yüz yan yana düşmesin)
       const px = cx + hw * Math.sign(sn) * Math.pow(Math.abs(sn), e), pz = zm + (cs > 0 ? zf : zb) * Math.sign(cs) * Math.pow(Math.abs(cs), e);
       pts.push([px, Y(R.y), pz, th]); }
     return {pts, cx, zm, y: Y(R.y)};
@@ -161,12 +161,14 @@ function build(m, imgs) {
         vec2 Vh = normalize(vViewL.xz + vec2(1e-5)); vec3 Nn = normalize(vNrmL);
         vec3 wv = pow(vec3(max(Vh.y, 0.0), abs(Vh.x), max(-Vh.y, 0.0)), vec3(12.0));
         vec3 vis = vec3(smoothstep(0.0, 0.55, Nn.z), smoothstep(0.2, 0.7, abs(Nn.x)), smoothstep(0.0, 0.55, -Nn.z));
-        vec3 w = wv * vis + vWt * 0.03; w /= (w.x + w.y + w.z);
+        // yüzey yönü ağır basar: her nokta kendisine bakan fotoğraftan boyanır (çapraz açıda çift yüz olmasın); bakış yönü yalnız eşitliği bozar
+        vec3 wn = pow(vec3(max(Nn.z, 0.0), abs(Nn.x), max(-Nn.z, 0.0)), vec3(6.0));
+        vec3 w = wn * (0.25 + wv) * vis + vWt * 0.02; w /= (w.x + w.y + w.z);
         vec4 texelColor = texture2D(map, vUv) * w.x + texture2D(tS, vUvS) * w.y + texture2D(tB, vUvB) * w.z;
         texelColor = mapTexelToLinear(texelColor); diffuseColor *= texelColor;`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= texelColor.rgb;');
   };
-  mat.customProgramCacheKey = () => 'photoPerson2';
+  mat.customProgramCacheKey = () => 'photoPerson3';
   const mats = mat;
   const geos = {};
   for (const k in parts) { const A = parts[k], g = new T.BufferGeometry();
@@ -209,7 +211,7 @@ function make(tp) {
     if (tp.geos['shin' + sd]) { const x = mesh('shin' + sd); x.position.set(-tp.lx[sd], -tp.kneeY, 0); knee.add(x); }
     if (tp.geos['arm' + sd]) { const sh = new T.Group(); sh.position.set(tp.ax[sd], tp.shY, 0); root.add(sh); J['sh' + sd] = sh; const x = mesh('arm' + sd); x.position.set(-tp.ax[sd], -tp.shY, 0); sh.add(x); }
   }
-  const h = {g: G, root, J, photo: true, tp, ph: Math.random() * 10, t: 0, kid: tp.H < 1.45, old: false, H: tp.H, look: 0};
+  const h = {g: G, root, J, photo: true, tp, ph: Math.random() * 10, t: 0, kid: tp.H < 1.45, old: tp.m && tp.m.yas == 'yasli', prof: tp.m && tp.m.profil, H: tp.H, look: 0};
   pose(h, 0, 0); return h;
 }
 function pose(h, dt, v) {
