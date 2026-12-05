@@ -869,6 +869,7 @@ function stepTraffic(dt) {
   }
 }
 // ---------- insanlar: oyuncu yaya modu (G: in / bin) ve kaldırımlarda yürüyen insanlar
+Human.loadFaces('faces/');
 const ME = Human.make({fem: false, old: false, style: 'jacket', hairStyle: 'short', glasses: false, phone: false, backpack: false, bag: false, beard: false, watch: true, h: 1.78, jacket: '#1d2026', top: '#e9e6df', pants: '#2f4a72', shoes: ['#f4f4f2', '#d8d8d4']});
 ME.g.visible = false; S.add(ME.g);
 let onFoot = false; const PK = {x: 0, z: 0, h: 0, y: 0, pitch: 0}; // inilen (park edilmiş) araba
@@ -923,7 +924,7 @@ function spawnPed() {
     const a = r.pts[i], b = r.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, off = side * (r.w / 2 + r.sw * .55);
     const x = a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * off, z = a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * off;
     if (inBuilding(x, z) || Math.hypot(x - P.x, z - P.z) < 20) continue;
-    const h = Human.make(); S.add(h.g); const ii = dir > 0 ? i : i + 1;
+    const fm = Math.random() < .5, face = Human.pickFace({fem: fm}), h = Human.make(face ? {face} : {fem: fm}); S.add(h.g); const ii = dir > 0 ? i : i + 1;
     peds.push({h, r, i: ii, dir, t: dir > 0 ? t : 1 - t, side, v: h.old ? .85 + Math.random() * .25 : 1.1 + Math.random() * .5, x, z, hd: 0, ox: 0, oz: 0, wait: Math.random() < .15 ? 4 + Math.random() * 10 : 0});
     const par = peds[peds.length - 1]; if (!h.kid && !h.old && Math.random() < .28) { const k = Human.make({age: 'kid'}); S.add(k.g); peds.push({h: k, follow: par, x, z, hd: 0, ox: 0, oz: 0, v: 0, wait: 0}); } return;
   }

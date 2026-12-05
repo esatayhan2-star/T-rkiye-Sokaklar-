@@ -64,12 +64,37 @@ const FLORAL = (() => { const c = document.createElement('canvas'); c.width = c.
     g.fillStyle = col; for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; g.beginPath(); g.arc(x + Math.cos(a) * r * .7, y + Math.sin(a) * r * .7, r * .55, 0, 7); g.fill(); } g.fillStyle = '#e8d070'; g.beginPath(); g.arc(x, y, r * .3, 0, 7); g.fill();
     g.strokeStyle = '#3a5a3a'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + r * 2.2, y + r); g.stroke(); }
   const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(3, 2); return new T.MeshLambertMaterial({map: t}); })();
+// ---------- fotoğraf yüzler: kullanıcının yapay zekâ ile ürettiği yüz sayfalarından kesilen başlar.
+// Fotoğrafın kendi siluetine göre (her satırın sol-sağ sınırı) kabartmalı bir baş örülür: önde fotoğraf, arkada saç rengi.
+const FACES = [];
+function photoHead(img, HM = .275) {
+  const W = img.naturalWidth, Hp = img.naturalHeight, cv = document.createElement('canvas'); cv.width = W; cv.height = Hp; const g = cv.getContext('2d'); g.drawImage(img, 0, 0); const A = g.getImageData(0, 0, W, Hp).data;
+  const NX = 26, NY = 34, rowsE = [];
+  for (let j = 0; j <= NY; j++) { const py = Math.min(Hp - 1, Math.round(j / NY * (Hp - 1))); let xl = -1, xr = -1; for (let x = 0; x < W; x++) if (A[(py * W + x) * 4 + 3] > 120) { if (xl < 0) xl = x; xr = x; } rowsE.push(xl < 0 ? null : [xl, xr + 1, py]); }
+  const mk = back => { const P = [], U = [], I = [], idx = [];
+    for (let j = 0; j <= NY; j++) { const r = rowsE[j]; idx.push([]); if (!r) continue; const [xl, xr, py] = r, hw = (xr - xl) / 2 / Hp * HM;
+      const v = py / Hp, depth = hw * (v < .2 ? .9 + v * .5 : 1) * (back ? 1.25 : 1.12);
+      for (let i = 0; i <= NX; i++) { const px = xl + (xr - xl) * i / NX, t = (i / NX) * 2 - 1, ct = Math.sqrt(Math.max(0, 1 - t * t));
+        let z = (back ? 1 : -1) * depth * ct; if (!back) { const nx = (px - W / 2) / Hp * HM; z -= .03 * Math.exp(-((nx / .018) ** 2) - (((v - .6) / .07) ** 2)); z -= .008 * Math.exp(-((nx / .03) ** 2) - (((v - .78) / .05) ** 2)); }
+        idx[j].push(P.length / 3); P.push((px - W / 2) / Hp * HM, (1 - v) * HM, z + .01); U.push(px / W, 1 - py / Hp); } }
+    for (let j = 0; j < NY; j++) { if (!idx[j].length || !idx[j + 1].length) continue; for (let i = 0; i < NX; i++) { const a = idx[j][i], b = idx[j][i + 1], c = idx[j + 1][i], d = idx[j + 1][i + 1]; if (back) I.push(a, b, c, b, d, c); else I.push(a, c, b, b, c, d); } }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); geo.setIndex(I); geo.computeVertexNormals(); return geo; };
+  return [mk(false), mk(true)];
+}
+async function loadFaces(base) {
+  let list = []; try { list = await (await fetch(base + 'faces.json', {cache: 'no-cache'})).json(); } catch (e) { return; }
+  for (const m of list) { const img = new Image(); img.onload = () => { try { const [fg, bg] = photoHead(img); const tex = new T.Texture(img); tex.needsUpdate = true; tex.anisotropy = 4;
+    const gray = (() => { const c = new T.Color(m.hair), hsl = {}; c.getHSL(hsl); return hsl.s < .14 && hsl.l > .42; })();
+    FACES.push(Object.assign(m, {fg, bg, fmat: new T.MeshLambertMaterial({map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .5, side: T.DoubleSide}), bmat: new T.MeshLambertMaterial({color: new T.Color(m.hair).multiplyScalar(.85)}), gray})); } catch (e) {} }; img.src = base + m.f; }
+}
+function pickFace(o = {}) { const c = FACES.filter(f => (o.fem == null || (f.sex == 'k') == o.fem) && (o.age == null || (o.age == 'old') == (f.age == 'yasli' || f.gray)) && ((o.age == 'kid') == (f.age == 'cocuk'))); return c.length ? c[Math.floor(Math.random() * c.length)] : null; }
 function make(o = {}) {
   const rnd = o.rnd || Math.random;
+  if (o.face) { o = Object.assign({}, o); o.fem = o.face.sex == 'k'; o.hijab = false; o.beard = false; o.glasses = false; if (o.face.age == 'yasli' || o.face.gray) o.age = 'old'; if (o.face.age == 'cocuk') o.age = 'kid'; if (!o.age) o.age = 'adult'; }
   const fem = o.fem != null ? o.fem : rnd() < .5;
   const age = o.age || (o.old ? 'old' : o.old === false ? 'adult' : rnd() < .13 ? 'kid' : rnd() < .17 ? 'old' : 'adult'), kid = age == 'kid', old = age == 'old';
   const H = o.h || (kid ? 1.12 + rnd() * .3 : fem ? 1.58 + rnd() * .12 : 1.68 + rnd() * .14), s = H / 1.75;
-  const skin = o.skin || pick(SKIN, rnd), skinD = new T.Color(skin).multiplyScalar(.82).getStyle(), lip = new T.Color(skin).lerp(new T.Color(fem ? '#a8464e' : '#8a4a44'), fem ? .55 : .4).getStyle();
+  const skin = o.skin || (o.face ? new T.Color(o.face.skin).lerp(new T.Color('#c08a68'), .15).getStyle() : pick(SKIN, rnd)), skinD = new T.Color(skin).multiplyScalar(.82).getStyle(), lip = new T.Color(skin).lerp(new T.Color(fem ? '#a8464e' : '#8a4a44'), fem ? .55 : .4).getStyle();
   const hair = o.hair || (old ? pick(['#8e8a85', '#a9a6a1', '#c8c6c2', '#6e6a66'], rnd) : pick(HAIR, rnd)), eye = o.eye || pick(EYES, rnd);
   const hijab = o.hijab != null ? o.hijab : fem && !kid && rnd() < .36;
   const style = o.style || (kid ? pick(fem ? ['knit', 'hoodie', 'tshirt', 'puffer'] : ['hoodie', 'hoodie', 'tshirt', 'puffer'], rnd)
@@ -81,7 +106,7 @@ function make(o = {}) {
   const legs = o.pants || (style == 'suit' ? jack : old ? pick(['#3a2a22', '#4a4038', '#2a2a2e', '#5a5048'], rnd) : cargo ? pick(['#1d1d1f', '#4a5040', '#6a6050'], rnd) : wide ? pick(['#8aa0bc', '#7a92b0', '#9ab0c8', '#4a6894'], rnd) : rnd() < .6 ? pick(JEANS, rnd) : pick(PANTS, rnd));
   const [shoe, sole] = o.shoes || (style == 'suit' || old ? ['#151515', '#151515'] : kid || rnd() < .4 ? ['#f4f4f2', '#e2e2de'] : pick(SHOES, rnd));
   const scarf = pick(SCARF, rnd);
-  const beard = !fem && !kid && (o.beard != null ? o.beard : rnd() < (old ? .15 : .4)), mous = !fem && !kid && !beard && rnd() < (old ? .7 : .25);
+  const beard = !fem && !kid && (o.beard != null ? o.beard : rnd() < (old ? .15 : .4)), mous = !o.face && !fem && !kid && !beard && rnd() < (old ? .7 : .25);
   const hairStyle = o.hairStyle || (fem ? (old ? pick(['bun', 'bun', 'bob'], rnd) : pick(['long', 'wavy', 'pony', 'wavy', 'bun', 'bob'], rnd)) : old ? pick(['side', 'bald', 'short'], rnd) : pick(['short', 'curly', 'fade', 'curly', 'side'], rnd));
   const sleeve = style == 'tshirt' ? .5 : 1; // üst kol kumaş oranı
   const torsoCol = ['jacket', 'puffer', 'coat', 'hoodie', 'suit', 'cardigan'].includes(style) ? jack : top, armCol = torsoCol, dress = style == 'dress';
@@ -121,8 +146,8 @@ function make(o = {}) {
     node('ankle' + L, kn, 0, -.42, 0, ft);
   }
   // ---- gövde
-  const torsoP = fem ? [[0, .118], [.15, .118], [.5, .14], [.74, .15], [.83, .135], [.91, .095], [1, .05]] : [[0, .128], [.2, .134], [.5, .158], [.74, .172], [.83, .155], [.91, .1], [1, .05]];
-  const tParts = [[lathe(.47, torsoP, 0, 1, bulk, 16), tCol, {p: [0, .47, 0], s: [1.13, 1, .64]}]];
+  const torsoP = fem ? [[0, .118], [.15, .118], [.5, .14], [.72, .15], [.8, .14], [.87, .1], [.94, .06], [1, .045]] : [[0, .128], [.2, .134], [.5, .158], [.72, .172], [.8, .162], [.87, .115], [.94, .065], [1, .048]];
+  const tParts = [[lathe(.46, torsoP, 0, .999, bulk, 16), tCol, {p: [0, .46, 0], s: [1.13, 1, .64]}]];
   if (fem && !kid) for (const sd of [-1, 1]) tParts.push([SPH(.046, 12, 8), tCol, {p: [sd * .045, .33, -.056 * bulk], s: [1.05, .8, .62]}]);
   
   tParts.push([SPH(.11, 10, 8), torsoCol, {p: [0, .3, .045], s: [1.35 * bulk, .9, .5]}]); // kürek kemikleri
@@ -198,7 +223,8 @@ function make(o = {}) {
   if (J.earring) for (const sd of [-1, 1]) hp.push([new T.TorusGeometry(.011, .0018, 4, 12), '#d4b04a', {p: [sd * .1, .07, -.005], r: [0, PI / 2, 0]}]);
   if (hairStyle == 'wavy' && !hijab) for (let i = 0; i < 9; i++) { const a = PI * .15 + i / 8 * PI * .7, x = Math.cos(a) * .1, z = Math.sin(a) * .09 + .01; hp.push([lathe(.36 + (i % 3) * .03, [[0, .03], [.3, .036], [.6, .028], [.85, .033], [1, .018]], 0, 1, 1, 8), hair, {p: [x * 1.05, .1, z], r: [-.15 * Math.sign(z), 0, -x * 1.2]}]); }
   if (hairStyle == 'curly') for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2; hp.push([SPH(.028, 6, 5), hair, {p: [Math.cos(a) * .08, .17 + (i % 3) * .015, Math.sin(a) * .075 + .01]}]); }
-  const head = node('head', neck, 0, .115, 0, merge(hp)); if (kid) head.scale.setScalar(1.22);
+  let head; if (o.face) { head = node('head', neck, 0, .115, 0, null); const ph = new T.Group(); ph.position.set(0, -.005, .005); ph.add(new T.Mesh(o.face.fg, o.face.fmat), new T.Mesh(o.face.bg, o.face.bmat)); head.add(ph); }
+  else head = node('head', neck, 0, .115, 0, merge(hp)); if (kid) head.scale.setScalar(1.22);
   // ---- kollar
   const uaP = [[0, .056], [.3, .052], [.65, .044], [1, .04]], faP = [[0, .042], [.3, .041], [.8, .03], [1, .027]];
   const longSleeve = sleeve >= 1 && style != 'tshirt';
@@ -252,5 +278,5 @@ function pose(h, dt, v) {
   if (h.cane) { J.shR.rotation.x = .18 + sn * .1; J.shR.rotation.z = .12; J.elR.rotation.x = .35; J.wrR.rotation.x = -.15; }
   if (h.phone && run < .3) { J.shR.rotation.x = .35; J.shR.rotation.z = .12; J.elR.rotation.x = 1.45; J.wrR.rotation.x = .1; J.wrR.rotation.y = -.4; }
 }
-window.Human = {make, pose, MAT, merge, lathe, FLORAL};
+window.Human = {make, pose, MAT, merge, lathe, FLORAL, loadFaces, pickFace, FACES};
 })();
