@@ -2,7 +2,7 @@
 import json, time, urllib.request, urllib.parse, os, math, sys, glob
 B = sys.argv[1] if len(sys.argv) > 1 else ''; LA0 = float(sys.argv[2]) if len(sys.argv) > 2 else 35.8; LA1 = float(sys.argv[3]) if len(sys.argv) > 3 else 42.2
 LO0 = float(sys.argv[4]) if len(sys.argv) > 4 else 25.6; LO1 = float(sys.argv[5]) if len(sys.argv) > 5 else 44.9
-UA = 'TurkiyeSokaklariMap/0.1 (game map indexing)'
+UA = 'geo-photo-indexer/0.1'
 OUT = f'/home/user/osm/wm/photos{B}.jsonl'; DONE = f'/home/user/osm/wm/done{B}.txt'
 done = set()
 for f in glob.glob('/home/user/osm/wm/done*.txt'): done |= set(open(f).read().split())
