@@ -70,6 +70,40 @@ BKIND = {'house':1,'detached':1,'semidetached_house':1,'terrace':1,'bungalow':1,
 LKIND = {'jersey_barrier':1,'guard_rail':2,'wall':3,'retaining_wall':3,'fence':4,'hedge':6}
 
 
+ROOF = {'flat': 0, 'dome': 1, 'onion': 2, 'cone': 3, 'pyramidal': 3, 'conical': 3, 'gabled': 4, 'hipped': 4, 'round': 1, 'half-dome': 5}
+
+
+def num(v):
+    try:
+        return float(str(v).replace('m', '').replace(',', '.').strip())
+    except (ValueError, TypeError):
+        return None
+
+
+def part_line(t, pts):  # 3D bina parçası: alt yükseklik, üst yükseklik, çatı tipi, çatı yüksekliği, renk
+    h = num(t.get('height'))
+    lv = num(t.get('building:levels'))
+    if h is None and lv is not None:
+        h = lv * 3.2
+    mh = num(t.get('min_height'))
+    if mh is None:
+        ml = num(t.get('building:min_level'))
+        mh = ml * 3.2 if ml is not None else 0
+    rs = ROOF.get(t.get('roof:shape'), 0)
+    if t.get('building') == 'minaret' or t.get('building:part') == 'minaret' or t.get('man_made') == 'minaret':
+        rs = 3 if rs == 0 else rs
+        h = h or 30
+    if h is None:
+        return None
+    rh = num(t.get('roof:height')) or 0
+    col = (t.get('building:colour') or t.get('colour') or '').replace('\t', '')
+    rcol = (t.get('roof:colour') or '').replace('\t', '')
+    cx = sum(p[0] for p in pts) / len(pts) / 1e6
+    cy = sum(p[1] for p in pts) / len(pts) / 1e6
+    tx, ty = tile(cx, cy, 14)
+    return tx, ty, f"Q\t{tx}\t{ty}\t{round(mh,1)}\t{round(h,1)}\t{rs}\t{round(rh,1)}\t{col}\t{rcol}\t{';'.join(f'{a},{b}' for a, b in pts)}\n"
+
+
 def pcat(t):
     if t.get('natural') == 'tree':
         tx = ' '.join(t.get(k, '') for k in ('genus', 'species', 'taxon', 'species:tr', 'taxon:tr', 'name', 'leaf_type')).lower()
@@ -84,6 +118,10 @@ def pcat(t):
         return 41
     if t.get('amenity') == 'place_of_worship' and t.get('religion') == 'muslim':
         return 12
+    if t.get('amenity') == 'place_of_worship' and t.get('religion') == 'christian':
+        return 45
+    if t.get('amenity') == 'place_of_worship' and t.get('religion') == 'jewish':
+        return 46
     if t.get('man_made') == 'minaret' or t.get('building') == 'minaret':
         return 13
     a = t.get('amenity')
@@ -150,7 +188,7 @@ class H(osmium.SimpleHandler):
             return
         lon, lat = nd.location.lon, nd.location.lat
         tx, ty = tile(lon, lat, 14)
-        nm = clean(t.get('name') or t.get('subject') or '') if c in (12, 28, 34, 35, 36, 38, 44) else ''
+        nm = clean(t.get('name') or t.get('subject') or '') if c in (12, 28, 34, 35, 36, 38, 44, 45, 46) else ''
         out(tx, ty, f"P\t{tx}\t{ty}\t{c}\t{int(round(lon*1e6))},{int(round(lat*1e6))}\t{nm}\n")
         self.n[3] += 1
 
@@ -160,6 +198,14 @@ class H(osmium.SimpleHandler):
         t = a.tags
         k = area_kind(t)
         isb = 'building' in t
+        if 'building:part' in t:
+            for ring in a.outer_rings():
+                pts = [(int(round(n.lon * 1e6)), int(round(n.lat * 1e6))) for n in ring][:-1]
+                if len(pts) >= 3:
+                    ql = part_line(t, pts)
+                    if ql:
+                        out(ql[0], ql[1], ql[2])
+            return
         if not k and not isb:
             return
         try:
@@ -227,6 +273,11 @@ class H(osmium.SimpleHandler):
                 if len(run) >= 2:
                     out(cur[0], cur[1], f"R\t{cur[0]}\t{cur[1]}\t{head}{';'.join(f'{a},{b}' for a, b in run)}\n")
                 self.n[0] += 1
+            elif ('building:part' in t or t.get('man_made') == 'minaret') and w.is_closed() and len(w.nodes) >= 4:
+                pts = [(int(round(n.lon * 1e6)), int(round(n.lat * 1e6))) for n in w.nodes][:-1]
+                ql = part_line(t, pts)
+                if ql:
+                    out(ql[0], ql[1], ql[2])
             elif 'building' in t and w.is_closed() and len(w.nodes) >= 4:
                 pts = [(int(round(n.lon * 1e6)), int(round(n.lat * 1e6))) for n in w.nodes]
                 h = ''
@@ -243,10 +294,18 @@ class H(osmium.SimpleHandler):
                 bk = BKIND.get(t.get('building'), 0)
                 if t.get('amenity') == 'place_of_worship' and t.get('religion') == 'muslim':
                     bk = 5
+                if t.get('religion') == 'jewish' or t.get('building') == 'synagogue':
+                    bk = 10
+                elif t.get('religion') == 'christian' and t.get('amenity') == 'place_of_worship':
+                    bk = 9
+                if t.get('roof:shape') in ROOF and ROOF[t.get('roof:shape')] in (1, 2, 3, 5):
+                    ql = part_line(t, pts[:-1])
+                    if ql:
+                        out(ql[0], ql[1], ql[2])
                 lv = t.get('building:levels', '')
                 c = pcat(t)
                 if c and c not in (20, 39, 40, 42):
-                    nm = clean(t.get('name')) if c == 12 else ''
+                    nm = clean(t.get('name')) if c in (12, 45, 46) else ''
                     out(tx, ty, f"P\t{tx}\t{ty}\t{c}\t{int(round(cx*1e6))},{int(round(cy*1e6))}\t{nm}\n")
                 out(tx, ty, f"B\t{tx}\t{ty}\t{h}\t{bk}\t{';'.join(f'{a},{b}' for a, b in pts[:-1])}\n")
                 self.n[1] += 1

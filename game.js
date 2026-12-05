@@ -119,6 +119,8 @@ async function loadBin(fid) { // gzip + base64 metin olarak saklanan JSON
   const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 }
+let REL = []; // araştırılmış önemli dini yapılar: minare/şerefe sayısı, kubbe çapı ve yüksekliği
+fetch('data/rel.json').then(r => r.json()).then(j => { REL = j.map(e => ({x: MX(e[1]), z: MZ(e[0]), t: e[2], m: e[3], se: e[4], dd: e[5], dh: e[6], semi: e[7], mh: e[8], n: e[9]})); }).catch(() => {});
 let INDEX = null; const bundles = new Map(), pending = new Map();
 fetch('data/index.json').then(r => { if (!r.ok) throw new Error('dizin ' + r.status); return r.json(); }).then(j => { INDEX = j; $('lst').textContent = 'Hazır: ' + Object.keys(j.sz).length + ' harita dosyası (' + Math.round(Object.values(j.sz).reduce((a, b) => a + b, 0) / 1e6) + ' MB). Türkiye\'nin tamamı.'; $('prog').firstChild.style.width = '100%'; })
   .catch(e => showErr('Veri dizini yüklenemedi: ' + e.message));
@@ -220,6 +222,7 @@ function minaretProto(n) { // Osmanlı minaresi: kaide, 16 köşeli gövde, n ş
 }
 const mosqueMats = new Map();
 const mosqueSign = n => { let m = mosqueMats.get(n); if (!m) { if (mosqueMats.size > 80) mosqueMats.clear(); const sh = n.length > 26 ? n.slice(0, 25) + '…' : n; m = txtMat(sh, '#14532d', '#f3d27a', 768, 128, '700 62px Georgia,serif'); mosqueMats.set(n, m); } return m; };
+const relSign = (n, c) => { const k = c + n; let m = mosqueMats.get(k); if (!m) { const sh = n.length > 26 ? n.slice(0, 25) + '…' : n; m = txtMat(sh, c == 45 ? '#3b2f5c' : '#1e3a5f', '#f1e6c8', 768, 128, '700 62px Georgia,serif'); mosqueMats.set(k, m); } return m; };
 const PROTO = {
   lamp: proto([[CY(.07, .11, 7), '#5d6166', 0, 3.5, 0], [BX(1.6, .08, .08), '#5d6166', .75, 7, 0], [BX(.55, .14, .28), '#e9e6d8', 1.45, 6.9, 0]]),
   signal: proto([[CY(.08, .08, 3.4), '#3a3d40', 0, 1.7, 0], [BX(.36, 1.05, .3), '#1d1f21', 0, 3.75, 0], [SP(.11), '#e23b2e', 0, 4.08, .16], [SP(.11), '#f0b400', 0, 3.75, .16], [SP(.11), '#2fb54a', 0, 3.42, .16]]),
@@ -285,7 +288,8 @@ function getPlateMat(name) {
 }
 const zebraMat = new THREE.MeshLambertMaterial({color: '#f4f4f4', polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -4});
 const domeGeo = new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2); domeGeo.userData.keep = true;
-const domeMat = new THREE.MeshLambertMaterial({color: '#8996a0'});
+const domeMat = new THREE.MeshLambertMaterial({color: '#8996a0'}), domeMatI = new THREE.MeshLambertMaterial({color: '#ffffff'});
+const coneGeo = new THREE.ConeGeometry(1, 1, 16); coneGeo.translate(0, 0.5, 0); coneGeo.userData.keep = true;
 const nameTex = new Map();
 function getNameMat(name) { let m = nameTex.get(name); if (m) return m;
   const t = ctex(512, 128, (g, w, h) => { g.fillStyle = '#5b4a30'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a75a'; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#f1d98c';
@@ -433,8 +437,18 @@ function buildTile(key, T) {
   const wall = (G, a, c, y0, y1, u0, u1, v0, v1, col) => { G.p.push(a[0], y0, a[1], c[0], y0, c[1], c[0], y1, c[1], a[0], y0, a[1], c[0], y1, c[1], a[0], y1, a[1]); G.u.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1); for (let k = 0; k < 6; k++) G.c.push(col.r, col.g, col.b); };
   const SHOPP = []; for (let c = 1; c <= 11; c++) for (const q of PTS[c] || []) SHOPP.push([q[0], q[1], c]);
   const BL = [], domes = [], MQ = [], minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
+  // 3D bina parçaları (OSM building:part): gerçek kubbe, minare, kule ölçüleri
+  const QP = (T.q || []).map(q => { const pts = decode(q, 6, ox, oy).map(p => [p[0] - ax, p[1] - az]); let cx = 0, cz = 0; for (const p of pts) { cx += p[0]; cz += p[1]; } return {q, pts, cx: cx / pts.length, cz: cz / pts.length}; }).filter(o => o.pts.length >= 3);
+  const cupolas = [], cones = [];
   (T.b || []).forEach((b, bi) => {
     const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) return;
+    if (QP.length && QP.some(o => o.q[2] != 0 || o.q[1] > 0) && QP.some(o => pip(pts, o.cx, o.cz)) && !QP.every(o => Math.abs(o.cx - pts[0][0]) > 400)) { // parçaları olan bina: dış çizgi çizilmez, parçalar çizilir
+      const inside = QP.filter(o => pip(pts, o.cx, o.cz)), pa = ps => { let a = 0; for (let i = 0; i < ps.length; i++) { const p = ps[i], c = ps[(i + 1) % ps.length]; a += p[0] * c[1] - c[0] * p[1]; } return Math.abs(a / 2); };
+      const covered = inside.filter(o => !(o.q[2] == 3 && o.q[1] > 150)).reduce((s, o) => s + pa(o.pts), 0) / (pa(pts) || 1);
+      if (inside.length && covered < 0.55) { inside.forEach(o => { o.rel = o.rel || [5, 9, 10].includes(b[0] & 15); o.onBody = 1; }); b = b.slice(); b.noProc = 1; }
+      else if (inside.length) { const rel = [5, 9, 10].includes(b[0] & 15); inside.forEach(o => o.rel = o.rel || rel);
+        const wp = pts.map(p => [p[0] + ax, p[1] + az]); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of wp) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
+        tile.blds.push(wp); gadd(bldGrid, x0, z0, x1, z1, wp, tile.keysB); return; } }
     const kind = b[0] & 15, hdm = b[0] >> 4;
     const hr = hash(b[2] | 0, (b[3] | 0) + bi);
     let ar = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], c = pts[(i + 1) % pts.length]; ar += a[0] * c[1] - c[0] * a[1]; }
@@ -448,7 +462,7 @@ function buildTile(key, T) {
     else if (kind == 5) { floors = 1; fh = Math.min(14, 6 + Math.sqrt(area) / 6); flat = true; }
     else if (kind == 6) floors = 3 + Math.floor(hr * 2);
     else if (kind == 8) floors = 4 + Math.floor(hr * 4);
-    else if (kind == 9) { floors = 1; fh = 9; flat = true; }
+    else if (kind == 9 || kind == 10) { floors = 1; fh = kind == 9 ? 11 : 10; flat = true; }
     else if (kind == 3) floors = urban ? 3 + Math.floor(hr * 4) : 1 + Math.floor(hr * 2);
     else if (kind == 2) floors = urban ? 4 + Math.floor(hr * 4) : 3 + Math.floor(hr * 2);
     else if (area < 45) floors = 1 + Math.floor(hr * 1.5);
@@ -465,34 +479,61 @@ function buildTile(key, T) {
       const l = Math.hypot(c[0] - a[0], c[1] - a[1]), u0 = Math.round(per / 7 * 2) / 2, u1 = u0 + Math.max(0.5, Math.round(l / 7 * 2) / 2);
       if (b1 - b0 > 2) wall(W[3], a, c, b0, b1 - 0.1, u0, u1, 0, 0.001, col.clone().multiplyScalar(0.8));
       if (shop) wall(W[3], a, c, b1, b1 + gh, u0, u1, 0, 1, scol);
-      if (kind == 5 || kind == 9) wall(W[4], a, c, b1, b1 + h, u0, u1, 0, Math.max(1, Math.round(h / 7)), new THREE.Color('#ffffff'));
+      if (kind == 5 || kind == 9 || kind == 10) wall(W[4], a, c, b1, b1 + h, u0, u1, 0, Math.max(1, Math.round(h / 7)), new THREE.Color('#ffffff'));
       else if (flat) wall(W[3], a, c, b1 + gh, b1 + h, u0, u1, 0, 0.001, kind == 4 ? new THREE.Color('#b9bcbf') : col);
       else wall(G, a, c, b1 + gh, b1 + h, u0, u1, 0, (h - gh) / 3, col); per += l;
     }
     const rcol = kind == 5 ? new THREE.Color('#7d8a94') : hash(bi, 11) < 0.35 ? new THREE.Color('#b0553c') : new THREE.Color().setHSL(0, 0, 0.5 + hash(bi, 5) * 0.2);
     try { for (const t of THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[1])), [])) for (const k of (ar > 0 ? [t[0], t[1], t[2]] : [t[0], t[2], t[1]])) { rp.push(pts[k][0], b1 + h, pts[k][1]); rc.push(rcol.r, rcol.g, rcol.b); } } catch (e) {}
-    if (kind == 5 && area > 40) { // gerçekçi cami: binanın yönüne göre (en uzun kenar) yerleşen kubbe düzeni
+    if (kind == 9 && area > 60 && !b.noProc) { // kilise: uzun eksenin bir ucunda çan kulesi, kırma çatı
+      let best = 0, th = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > best) { best = l; th = Math.atan2(q[1] - p[1], q[0] - p[0]); } }
+      const ux = Math.cos(th), uz = Math.sin(th); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const p of pts) { const u = p[0] * ux + p[1] * uz, v = -p[0] * uz + p[1] * ux; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+      const W2 = (u, v) => [u * ux - v * uz, u * uz + v * ux], tw = Math.max(3, Math.min(8, (v1 - v0) * .35)), [tx2, tz2] = W2(u0 + tw / 2, (v0 + v1) / 2), top = b1 + h, ry = -th;
+      MQ.push([BX(tw, 12, tw), '#e2d9c6', tx2, top + 6 - 2, tz2, 0, 0, ry], [BX(tw * .6, 2.2, .1), '#2e3a44', tx2, top + 7, tz2, 0, 0, ry], [CO(tw * .78, tw * 1.4, 4), '#7f8b94', tx2, top + 10 + tw * .7, tz2, 0, 0, ry + Math.PI / 4]);
+      const [rx2, rz2] = W2((u0 + u1) / 2 + tw / 2, (v0 + v1) / 2); MQ.push([new THREE.CylinderGeometry(0.01, (v1 - v0) * .55, u1 - u0 - tw, 4, 1).rotateZ(Math.PI / 2).rotateX(Math.PI / 4).scale(1, .45, 1), '#a4553c', rx2, top + (v1 - v0) * .12, rz2, 0, 0, ry]);
+    }
+    if (kind == 5 && area > 40 && !b.noProc) { // gerçekçi cami: binanın yönüne göre (en uzun kenar) yerleşen kubbe düzeni
       let best = 0, th = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > best) { best = l; th = Math.atan2(q[1] - p[1], q[0] - p[0]); } }
       const ux = Math.cos(th), uz = Math.sin(th); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const p of pts) { const u = p[0] * ux + p[1] * uz, v = -p[0] * uz + p[1] * ux; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
       const uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, L = u1 - u0, Wd = v1 - v0, W2 = (u, v) => [u * ux - v * uz, u * uz + v * ux];
-      const [mx, mz] = W2(uc, vc), top = b1 + h, r = Math.max(2.5, Math.min(16, Math.min(L, Wd) * 0.36)), big = area > 450, ry = -th;
+      const LM = REL.find(e => e.t == 5 && Math.hypot(e.x - (cx + ax), e.z - (cz + az)) < 90);
+      const [mx, mz] = W2(uc, vc), top = b1 + h, r = LM && LM.dd ? LM.dd / 2 : Math.max(2.5, Math.min(16, Math.min(L, Wd) * 0.36)), big = LM ? LM.semi > 0 || (LM.semi == null && area > 450) : area > 450, ry = -th;
+      const drum = LM && LM.dh ? Math.max(r * .42, b1 + LM.dh - r - top) : r * .42;
       const lead = '#7f8b94', stone = '#e6dfcf';
-      MQ.push([CY(r * 1.04, r * 1.08, r * .42, 16), stone, mx, top + r * .21, mz], [CY(r * 1.1, r * 1.1, .25, 16), '#cfc7b6', mx, top + r * .42, mz]);
-      for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; MQ.push([BX(.12, r * .22, r * .22), '#2e3a44', mx + Math.cos(a) * r * 1.05, top + r * .22, mz + Math.sin(a) * r * 1.05, 0, 0, -a]); }
-      MQ.push([new THREE.SphereGeometry(r, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2), lead, mx, top + r * .44, mz], [CY(.06, .06, r * .3 + .8), '#d4a83a', mx, top + r * 1.44 + .4, mz], [SP(.18), '#d4a83a', mx, top + r * 1.44 + .2, mz], [new THREE.TorusGeometry(.3, .06, 5, 10, Math.PI * 1.4), '#d4a83a', mx, top + r * 1.44 + r * .15 + .9, mz]);
+      MQ.push([CY(r * 1.04, r * 1.08, drum, 16), stone, mx, top + drum / 2, mz], [CY(r * 1.1, r * 1.1, .25, 16), '#cfc7b6', mx, top + drum, mz]);
+      for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; MQ.push([BX(.12, r * .22, r * .22), '#2e3a44', mx + Math.cos(a) * r * 1.05, top + drum - r * .2, mz + Math.sin(a) * r * 1.05, 0, 0, -a]); }
+      const dt = top + drum + .02; MQ.push([new THREE.SphereGeometry(r, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2), lead, mx, dt, mz], [CY(.06, .06, r * .3 + .8), '#d4a83a', mx, dt + r + .4, mz], [SP(.18), '#d4a83a', mx, dt + r + .2, mz], [new THREE.TorusGeometry(.3, .06, 5, 10, Math.PI * 1.4), '#d4a83a', mx, dt + r + r * .15 + .9, mz]);
+      if (LM && LM.semi >= 4 && Wd > 2.6 * r) for (const sg of [1, -1]) { const [px, pz] = W2(uc, vc + sg * r * .95), sd = new THREE.SphereGeometry(r * .78, 14, 7, sg > 0 ? Math.PI : 0, Math.PI, 0, Math.PI / 2); MQ.push([sd, lead, px, top + .1, pz, 0, 0, ry]); }
       if (big && L > 2.6 * r) for (const sg of [1, -1]) { const [px, pz] = W2(uc + sg * r * .95, vc), sd = new THREE.SphereGeometry(r * .78, 14, 7, sg > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI, 0, Math.PI / 2); MQ.push([sd, lead, px, top + .1, pz, 0, 0, ry]); }
       for (const [su, sv] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const [px, pz] = W2(uc + su * (L / 2 - r * .3), vc + sv * (Wd / 2 - r * .3)), rr = Math.max(.8, r * .2); MQ.push([CY(rr * 1.1, rr * 1.2, rr * 1.4, 8), stone, px, top + rr * .7, pz, 0, 0, ry], [new THREE.SphereGeometry(rr, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), lead, px, top + rr * 1.4, pz], [CY(.03, .03, .7), '#d4a83a', px, top + rr * 2.4 + .2, pz]); }
       if (area > 250) { const nd = Math.max(3, Math.min(7, Math.round(Wd / (r * .55)))), rr = Math.min(2.6, Wd / nd / 2.2), uF = u0 + rr * 1.3; // son cemaat yeri: revak ve küçük kubbeler
         for (let k = 0; k < nd; k++) { const v = v0 + (k + .5) * Wd / nd, [px, pz] = W2(uF, v); MQ.push([CY(rr * 1.05, rr * 1.05, .4, 10), stone, px, b1 + h * .75 + .2, pz], [new THREE.SphereGeometry(rr, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), lead, px, b1 + h * .75 + .4, pz]);
           const [cx2, cz2] = W2(u0 - .3, v0 + k * Wd / nd); MQ.push([CY(.28, .32, h * .75, 8), '#f1ece0', cx2, b1 + h * .375, cz2]); } }
-      if (!minarets.some(m => Math.hypot(m[0] - cx, m[1] - cz) < 50)) { const n = area > 1800 ? 4 : area > 450 ? 2 : 1, sc = Math.max(0.6, Math.min(1.3, Math.sqrt(area) / 25)), lev = area > 1800 ? 3 : area > 450 ? 2 : 1;
-        const cs = n == 4 ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : n == 2 ? [[-1, 1], [-1, -1]] : [[-1, 1]];
-        for (const [su, sv] of cs) { const [px, pz] = W2(uc + su * (L / 2 + 2), vc + sv * (Wd / 2 + 2)); minarets.push([px, pz, sc, lev]); } }
+      const near = minarets.filter(m => Math.hypot(m[0] - cx, m[1] - cz) < (LM ? 90 : 50)), lvOf = i => LM && LM.se && LM.se[i] ? Math.min(3, LM.se[i]) : null, scOf = lv => LM && LM.mh ? LM.mh / (34 + 9 * lv) : null;
+      if (LM && LM.m != null && near.length >= LM.m && near.length) near.forEach((m, i) => { const lv = lvOf(i) || 2; m[3] = lv; m[2] = scOf(lv) || m[2] || 1; });
+      else if (!near.length || (LM && LM.m != null)) { for (const m of near) minarets.splice(minarets.indexOf(m), 1);
+        const n = LM && LM.m != null ? LM.m : area > 1800 ? 4 : area > 450 ? 2 : 1, sc0 = Math.max(0.6, Math.min(1.3, Math.sqrt(area) / 25)), lev0 = area > 1800 ? 3 : area > 450 ? 2 : 1;
+        const cs = n >= 4 ? [[1, 1], [1, -1], [-1, 1], [-1, -1], [-2.4, 1], [-2.4, -1]].slice(0, n) : n == 3 ? [[-1, 1], [-1, -1], [1, 1]] : n == 2 ? [[-1, 1], [-1, -1]] : n == 1 ? [[-1, 1]] : [];
+        cs.forEach(([su, sv], i) => { const [px, pz] = W2(uc + su * (L / 2 + 2), vc + sv * (Wd / 2 + 2)), lv = lvOf(i) || lev0; minarets.push([px, pz, scOf(lv) || sc0, lv]); }); }
     }
     BL.push({pts, b1, cx, cz, x0, x1, z0, z1});
     const wp = pts.map(p => [p[0] + ax, p[1] + az]);
     tile.blds.push(wp); gadd(bldGrid, x0 + ax, z0 + az, x1 + ax, z1 + az, wp, tile.keysB);
   });
+  for (const o of QP) { const [mh, hh, rs, rh, ci, rci] = o.q.slice(0, 6).map((v, i) => i == 2 || i >= 4 ? v : v / 10), pts = o.pts;
+    let area = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], c = pts[(i + 1) % pts.length]; area += a[0] * c[1] - c[0] * a[1]; } const ccw = area > 0; area = Math.abs(area / 2);
+    const req = Math.sqrt(area / Math.PI), base = Math.min(...pts.map(p => hl(p[0], p[1]))), rel = o.rel || rs == 1 || rs == 2 || rs == 5;
+    if (rs == 3 && req < 3.6 && hh > 18 && hh / req > 7) { const LM = REL.find(e => Math.hypot(e.x - (o.cx + ax), e.z - (o.cz + az)) < 120), lv = LM && LM.se ? Math.min(3, Math.max(...LM.se)) : hh > 60 ? 3 : hh > 35 ? 2 : 1; minarets.push([o.cx, o.cz, hh / (34 + 9 * lv), lv]); continue; }
+    const roofH = rs == 1 || rs == 2 || rs == 5 ? (rh || Math.min(req, hh - mh)) : rs == 3 ? (rh || Math.min(hh - mh, req * 3.2)) : rs == 4 ? (rh || 2.5) : 0, top = base + hh - roofH, bot = ((rs == 1 || rs == 2 || rs == 5) && mh == 0) ? Math.max(base, top - Math.max(1, req * 0.6)) : base + mh;
+    let col = new THREE.Color(rel ? '#ffffff' : '#e9e2d2'); if (ci >= 0) try { col = new THREE.Color(T.n[ci]); } catch (e) {}
+    if (top - bot > 0.3) { const G = rel ? W[4] : W[3]; let per = 0;
+      for (let i = 0; i < pts.length; i++) { let a = pts[i], c = pts[(i + 1) % pts.length]; if (ccw) [a, c] = [c, a]; const l = Math.hypot(c[0] - a[0], c[1] - a[1]), u0 = per / 7, u1 = u0 + l / 7; wall(G, a, c, bot, top, u0, u1, 0, rel ? Math.max(.4, (top - bot) / 7) : 0.001, col); per += l; } }
+    let rcol = new THREE.Color(rs ? '#7f8b94' : '#bdb6a6'); if (rci >= 0) try { rcol = new THREE.Color(T.n[rci]); } catch (e) {}
+    if (rs == 1 || rs == 2 || rs == 5) { cupolas.push([o.cx, top, o.cz, req, roofH, rcol]); if (req > 1.2) cones.push([o.cx, top + roofH, o.cz, .07, Math.min(2.5, req * .3) + .4, new THREE.Color('#d4a83a')]); }
+    else if (rs == 3) cones.push([o.cx, top, o.cz, Math.max(.4, req * 1.02), roofH, rcol]);
+    else try { for (const t of THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[1])), [])) for (const k of (ccw ? [t[0], t[2], t[1]] : [t[0], t[1], t[2]])) { rp.push(pts[k][0], top, pts[k][1]); rc.push(rcol.r, rcol.g, rcol.b); } } catch (e) {}
+  }
+  for (const [list, geo] of [[cupolas, domeGeo], [cones, coneGeo]]) if (list.length) { const im = new THREE.InstancedMesh(geo, domeMatI, list.length), m4 = new THREE.Matrix4(); list.forEach((d, i) => { m4.makeScale(d[3], d[4], d[3]); m4.setPosition(d[0], d[1], d[2]); im.setMatrixAt(i, m4); im.setColorAt(i, d[5]); }); grp.add(im); }
   W.forEach((G, i) => { if (!G.p.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(G.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(G.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(G.c, 3)); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, wallMats[i])); });
   if (rp.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, roofMat)); }
   // ---- sokak donatıları
@@ -541,6 +582,8 @@ function buildTile(key, T) {
   for (const q of PTS[33] || []) add('hydrant', q[0], q[1]);
   for (const m of minarets) add(m[3] == 3 ? 'minaret3' : m[3] == 2 ? 'minaret2' : 'minaret', m[0], m[1], 0, m[2] || 1, -0.5);
   if (MQ.length) { const g = proto(MQ); grp.add(new THREE.Mesh(g, propMat)); }
+  for (const m of T.m || []) if ((m[0] == 45 || m[0] == 46) && T.n[m[1]]) { const q = decode(m, 2, ox, oy)[0]; if (!q) continue; const e = toEdge(q[0] - ax, q[1] - az, 1.5);
+    add('msign', e[0], e[1], e[2] + Math.PI / 2); for (const sd of [1, -1]) { const pl = new THREE.Mesh(signGeo, relSign(T.n[m[1]], m[0])); pl.scale.set(3.5, .82, 1); pl.position.set(e[0], hl(e[0], e[1]) + 2.6, e[1]); pl.rotation.y = e[2] + Math.PI / 2 + (sd < 0 ? Math.PI : 0); pl.translateZ(.07); grp.add(pl); } }
   for (const m of T.m || []) if (m[0] == 12 && T.n[m[1]]) { const q = decode(m, 2, ox, oy)[0]; if (!q) continue; const e = toEdge(q[0] - ax, q[1] - az, 1.5), nm0 = T.n[m[1]], nm = /cami|mescid/i.test(nm0) ? nm0 : nm0 + ' Camii';
     add('msign', e[0], e[1], e[2] + Math.PI / 2); for (const sd of [0.07, -0.07]) { const pl = new THREE.Mesh(signGeo, mosqueSign(nm)); pl.scale.set(3.5, .82, 1); pl.position.set(e[0], hl(e[0], e[1]) + 2.6, e[1]); pl.rotation.y = e[2] + Math.PI / 2 + (sd < 0 ? Math.PI : 0); pl.translateZ(.07); grp.add(pl); } }
   // yaya geçitleri: yola dik beyaz şeritler
