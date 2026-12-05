@@ -103,53 +103,76 @@ function build(m, imgs) {
       pts.push([px, Y(R.y), pz, th]); }
     return {pts, cx, zm, y: Y(R.y)};
   }
-  // bölge → doku: ön (z+), arka, yan
-  const uvOf = (reg, p) => {
-    if (reg == 0) return [(p[0] / sc + cf) / F.w, p[1] / sc / HP * 0 + (groundY - p[1] / sc) / HP];
-    if (reg == 2) return [(cb - p[0] / sc) / B.w, (groundY - p[1] / sc) / HP];
-    return [(zc + sd * p[2] / sc) / S.w, (groundY - p[1] / sc) / HP];
-  };
-  const regOf = (th, hd) => { const c = Math.cos(th), e = hd ? .45 : .62; return c > e ? 0 : c < -e ? 2 : 1; };
-  // parça geometrileri: gövde (statik), bacak üst/alt L/R, kol L/R
+  // dokular: her köşe üç fotoğrafın üçüne de izdüşürülür, ağırlıklar açıya göre yumuşak geçer (dikiş yok)
+  const uvF = p => [(p[0] / sc + cf) / F.w, 1 - (groundY - p[1] / sc) / HP];
+  const uvB = p => [(cb - p[0] / sc) / B.w, 1 - (groundY - p[1] / sc) / HP];
+  const uvS = p => [(zc + sd * p[2] / sc) / S.w, 1 - (groundY - p[1] / sc) / HP];
+  const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const wOf = (c, hd) => { const a = hd ? .05 : .3, b = hd ? .5 : .78, wf = ss(a, b, c), wb = ss(a, b, -c); return [wf, Math.max(0, 1 - wf - wb), wb]; };
   const parts = {};
-  const P = k => parts[k] || (parts[k] = [[], [], []].map(() => ({pos: [], nor: [], uv: []})));
+  const P = k => parts[k] || (parts[k] = {pos: [], nor: [], uv: [], us: [], ub: [], wt: [], idx: []});
   const kneeY = H * .29, hipY = H * .52, shY = H * .815;
+  const vert = (g, p, n, c, hd) => { const i = g.pos.length / 3; g.pos.push(p[0], p[1], p[2]); g.nor.push(n[0], n[1], n[2]);
+    g.uv.push(...uvF(p)); g.us.push(...uvS(p)); g.ub.push(...uvB(p)); g.wt.push(...wOf(c, hd)); return i; };
   for (const t of tracks) {
     if (t.rows.length < 2 && !t.rows[0].main) continue;
+    // dikey yumuşatma (satır gürültüsü → yatay çizgi olmasın)
+    const R0 = t.rows.map(R => Object.assign({}, R));
+    for (let i = 1; i < t.rows.length - 1; i++) { const a = R0[i - 1], c = R0[i + 1], R = t.rows[i];
+      if (R.y > HP * .9) continue; // ayaklar keskin kalsın
+      R.x0 = (a.x0 + 2 * R0[i].x0 + c.x0) / 4; R.x1 = (a.x1 + 2 * R0[i].x1 + c.x1) / 4;
+      if (a.sx && c.sx && R0[i].sx) R.sx = [(a.sx[0] + 2 * R0[i].sx[0] + c.sx[0]) / 4, (a.sx[1] + 2 * R0[i].sx[1] + c.sx[1]) / 4]; }
     const allLeg = t.rows.every(R => R.ext || R.y > lastMain), mx = t.rows.reduce((a, R) => a + (R.x0 + R.x1) / 2, 0) / t.rows.length - cf;
     const kind = allLeg ? 'leg' : t.rows.some(R => R.main) ? 'main' : 'arm';
     const side = mx < 0 ? 'R' : 'L'; // ön fotoğrafta sol taraf kişinin sağı
     const span = (t.rows[t.rows.length - 1].y - t.rows[0].y) / HP;
     const rings = t.rows.map(R => ring(R, kind == 'main' && !R.main ? (R.y > lastMain ? 'leg' : 'arm') : kind));
     const keyOf = rg => kind == 'leg' ? (rg.y > kneeY ? 'thigh' : 'shin') + side : kind == 'arm' && span > .12 ? 'arm' + side : 'body';
-    // normaller: halka ve satır komşularından
     const nrm = (i, k) => { const A = rings[i].pts, a = A[(k + 1) % NS], c = A[(k + NS - 1) % NS], up = rings[Math.max(0, i - 1)].pts[k], dn = rings[Math.min(rings.length - 1, i + 1)].pts[k];
       const tx = [a[0] - c[0], a[1] - c[1], a[2] - c[2]], ty = [up[0] - dn[0], up[1] - dn[1], up[2] - dn[2]];
       let n = [ty[1] * tx[2] - ty[2] * tx[1], ty[2] * tx[0] - ty[0] * tx[2], ty[0] * tx[1] - ty[1] * tx[0]];
       const o = [A[k][0] - rings[i].cx, 0, A[k][2] - rings[i].zm]; if (n[0] * o[0] + n[2] * o[2] < 0) n = n.map(v => -v);
       const l = Math.hypot(...n) || 1; return n.map(v => v / l); };
-    const emit = (key, reg, p, n) => { const g = P(key)[reg], uv = uvOf(reg, p); g.pos.push(p[0], p[1], p[2]); g.nor.push(...n); g.uv.push(uv[0], 1 - uv[1]); };
-    for (let i = 0; i < rings.length - 1; i++) {
-      const A = rings[i], C = rings[i + 1]; let key = keyOf(A);
-      if (kind == 'leg' && keyOf(A) != keyOf(C)) key = keyOf(A); // diz halkası: üst parçaya
-      for (let k = 0; k < NS; k++) {
-        const reg = regOf((k + .5) / NS * PI * 2, t.rows[i].y < neckY), q = [[i, k, A.pts[k]], [i, k + 1, A.pts[k + 1]], [i + 1, k + 1, C.pts[k + 1]], [i + 1, k, C.pts[k]]];
-        const nn = q.map(([ii, kk]) => nrm(ii, kk % NS));
-        for (const j of [0, 2, 1, 0, 3, 2]) emit(key, reg, q[j][2], nn[j]);
-      }
-    }
-    // kapaklar (üst / alt)
-    for (const [i, up] of [[0, 1], [rings.length - 1, -1]]) { const R = rings[i], key = keyOf(R), c = [R.cx, R.y, R.zm];
-      for (let k = 0; k < NS; k++) { const reg = regOf((k + .5) / NS * PI * 2, t.rows[i].y < neckY), a = R.pts[k], d = R.pts[k + 1], n = [0, up, 0];
-        if (up > 0) { emit(key, reg, c, n); emit(key, reg, d, n); emit(key, reg, a, n); } else { emit(key, reg, c, n); emit(key, reg, a, n); emit(key, reg, d, n); } } }
-    if (kind == 'leg') { t.side = side; }
+    // parçalara böl: aynı anahtarlı ardışık halkalar; her parça bir sonrakinin ilk halkasını da alır (boşluk yok)
+    const segs = []; for (let i = 0; i < rings.length; i++) { const k = keyOf(rings[i]); if (!segs.length || segs[segs.length - 1].k != k) segs.push({k, ii: []}); segs[segs.length - 1].ii.push(i); }
+    segs.forEach((sg, si) => { if (si < segs.length - 1) sg.ii.push(segs[si + 1].ii[0]); });
+    segs.forEach((sg, si) => {
+      const g = P(sg.k), base = [];
+      for (const i of sg.ii) { const hd = t.rows[i].y < neckY, row = [];
+        for (let k = 0; k <= NS; k++) row.push(vert(g, rings[i].pts[k], nrm(i, k % NS), Math.cos(rings[i].pts[k][3]), hd));
+        base.push(row); }
+      for (let r = 0; r < base.length - 1; r++) for (let k = 0; k < NS; k++) { const a = base[r][k], b2 = base[r][k + 1], c = base[r + 1][k + 1], d = base[r + 1][k]; g.idx.push(a, c, b2, a, d, c); }
+      const cap = (i, row, up) => { const R = rings[i], hd = t.rows[i].y < neckY, n = [0, up, 0], cv = vert(g, [R.cx, R.y, R.zm], n, 0, hd);
+        const rr = []; for (let k = 0; k <= NS; k++) rr.push(vert(g, R.pts[k], n, Math.cos(R.pts[k][3]), hd));
+        for (let k = 0; k < NS; k++) up > 0 ? g.idx.push(cv, rr[k + 1], rr[k]) : g.idx.push(cv, rr[k], rr[k + 1]); };
+      if (si == 0) cap(sg.ii[0], base[0], 1);
+      if (si == segs.length - 1) cap(sg.ii[sg.ii.length - 1], base[base.length - 1], -1);
+    });
   }
-  const mats = [f, s, b].map(x => new T.MeshLambertMaterial({map: x.tex, emissive: '#ffffff', emissiveMap: x.tex, emissiveIntensity: .42}));
+  const mat = new T.MeshLambertMaterial({map: f.tex, emissive: '#ffffff', emissiveIntensity: .42});
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.tS = {value: s.tex}; sh.uniforms.tB = {value: b.tex};
+    sh.vertexShader = 'attribute vec2 uvS; attribute vec2 uvB; attribute vec3 wt; varying vec2 vUvS; varying vec2 vUvB; varying vec3 vWt; varying vec3 vViewL; varying vec3 vNrmL;\n' + sh.vertexShader
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvUvS = uvS; vUvB = uvB; vWt = wt; vNrmL = normal;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 wpp = modelMatrix * vec4(transformed, 1.0); vec3 camW = -transpose(mat3(viewMatrix)) * viewMatrix[3].xyz; vViewL = transpose(mat3(modelMatrix)) * (camW - wpp.xyz); }');
+    // bakışa bağlı doku: kameranın yönüne en yakın çekim yönündeki fotoğraf ağır basar; yüzey o yönden görünmüyorsa ağırlık düşer
+    sh.fragmentShader = 'uniform sampler2D tS; uniform sampler2D tB; varying vec2 vUvS; varying vec2 vUvB; varying vec3 vWt; varying vec3 vViewL; varying vec3 vNrmL;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', `
+        vec2 Vh = normalize(vViewL.xz + vec2(1e-5)); vec3 Nn = normalize(vNrmL);
+        vec3 wv = pow(vec3(max(Vh.y, 0.0), abs(Vh.x), max(-Vh.y, 0.0)), vec3(12.0));
+        vec3 vis = vec3(smoothstep(0.0, 0.55, Nn.z), smoothstep(0.2, 0.7, abs(Nn.x)), smoothstep(0.0, 0.55, -Nn.z));
+        vec3 w = wv * vis + vWt * 0.03; w /= (w.x + w.y + w.z);
+        vec4 texelColor = texture2D(map, vUv) * w.x + texture2D(tS, vUvS) * w.y + texture2D(tB, vUvB) * w.z;
+        texelColor = mapTexelToLinear(texelColor); diffuseColor *= texelColor;`)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= texelColor.rgb;');
+  };
+  mat.customProgramCacheKey = () => 'photoPerson2';
+  const mats = mat;
   const geos = {};
-  for (const k in parts) { const g = new T.BufferGeometry(), A = parts[k], pos = [], nor = [], uv = []; let o = 0;
-    A.forEach((r, i) => { g.addGroup(o, r.pos.length / 3, i); o += r.pos.length / 3; pos.push(...r.pos); nor.push(...r.nor); uv.push(...r.uv); });
-    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
-    g.computeBoundingSphere(); geos[k] = g; }
+  for (const k in parts) { const A = parts[k], g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(A.pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(A.nor, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(A.uv, 2)); g.setAttribute('uvS', new T.Float32BufferAttribute(A.us, 2)); g.setAttribute('uvB', new T.Float32BufferAttribute(A.ub, 2)); g.setAttribute('wt', new T.Float32BufferAttribute(A.wt, 3));
+    g.setIndex(A.idx); g.computeBoundingSphere(); geos[k] = g; }
   // pivotlar: kalça (bacak izinin üst merkezi x'inde), diz, omuz
   const pivX = k => { const g = geos[k]; if (!g) return 0; const p = g.attributes.position.array; let s = 0, n = 0; for (let i = 0; i < p.length; i += 3) if (p[i + 1] > (k.startsWith('arm') ? shY - .25 : 0)) { s += p[i]; n++; } return n ? s / n : 0; };
   return {m, geos, mats, H, hr, kneeY, hipY, shY, lx: {L: pivX(geos.thighL ? 'thighL' : 'shinL'), R: pivX(geos.thighR ? 'thighR' : 'shinR')}, ax: {L: pivX('armL'), R: pivX('armR')}};
@@ -169,10 +192,15 @@ async function load(base) {
 function pick(o = {}) {
   const c = READY.filter(t => o.kid == null || (t.H < 1.45) == o.kid); return c.length ? c[Math.floor(Math.random() * c.length)] : null;
 }
+// yumuşak temas gölgesi (paylaşımlı)
+const SHG = new T.PlaneGeometry(.95, .75), SHM = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32);
+  g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.5, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  return new T.MeshBasicMaterial({map: new T.CanvasTexture(c), transparent: true, depthWrite: false}); })();
 function make(tp) {
   const G = new T.Group(), root = new T.Group(); root.rotation.y = PI; G.add(root); // -Z'ye baksın
   const mesh = k => { const x = new T.Mesh(tp.geos[k], tp.mats); x.userData.shared = true; return x; };
   if (tp.geos.body) root.add(mesh('body'));
+  const sh = new T.Mesh(SHG, SHM); sh.rotation.x = -PI / 2; sh.position.y = .012; sh.scale.setScalar(tp.H / 1.7); sh.userData.shared = true; sh.renderOrder = -1; G.add(sh);
   const J = {};
   for (const sd of ['L', 'R']) {
     const hip = new T.Group(); hip.position.set(tp.lx[sd], tp.hipY, 0); root.add(hip); J['hip' + sd] = hip;
