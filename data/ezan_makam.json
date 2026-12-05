@@ -1,0 +1,79 @@
+{
+  "_aciklama": "Vakit -> makam eşlemesi. Her vakit kendi makamındaki ayrı, lisansı uygun kayıtla çalınmalı. 'eksik': true olan vakitler şu an ortak kaydı kullanıyor.",
+  "vakitler": {
+    "sabah": {
+      "makam": "Saba",
+      "dogrulama": "kaynaklar uyumlu",
+      "kayit": "sound/ezan.mp3",
+      "eksik": true
+    },
+    "ogle": {
+      "makam": "Uşşak",
+      "dogrulama": "kaynaklar uyumlu",
+      "kayit": "sound/ezan.mp3",
+      "eksik": true
+    },
+    "ikindi": {
+      "makam": "Hicaz",
+      "dogrulama": "kaynaklar uyumlu",
+      "kayit": "sound/ezan.mp3",
+      "eksik": true
+    },
+    "aksam": {
+      "makam": "Segâh",
+      "dogrulama": "kaynaklar uyumlu",
+      "kayit": "sound/ezan.mp3",
+      "eksik": true
+    },
+    "yatsi": {
+      "makam": "Rast",
+      "alternatif": "Hicaz",
+      "dogrulama": "BELİRSİZ: kaynaklar farklı; Diyanet veya bir din görevlisinden teyit bekliyor",
+      "kayit": "sound/ezan.mp3",
+      "eksik": true
+    }
+  },
+  "ozel": {
+    "cuma_selasi": {
+      "ne_zaman": "cuma öğle ezanından önce",
+      "kayit": null,
+      "eksik": true
+    },
+    "sela_vefat": {
+      "ne_zaman": "dünya olayı: vefat/cenaze duyurusu",
+      "kayit": null,
+      "eksik": true
+    },
+    "ramazan_sahur": {
+      "ne_zaman": "Ramazan, imsak öncesi",
+      "kayit": null,
+      "eksik": true
+    },
+    "bayram_tekbiri": {
+      "ne_zaman": "bayram namazı öncesi",
+      "kayit": null,
+      "eksik": true
+    },
+    "kandil": {
+      "ne_zaman": "kandil geceleri",
+      "kayit": null,
+      "eksik": true
+    }
+  },
+  "kayitlar": {
+    "sound/ezan.mp3": {
+      "kaynak": "Wikimedia Commons, 'Beautiful adhan.ogg', Adam-synagda",
+      "lisans": "CC0",
+      "makam": "bilinmiyor"
+    }
+  },
+  "adaylar": [
+    {
+      "dosya": "Commons: Adhan in Istanbul.webm",
+      "lisans": "CC0",
+      "sure_sn": 50,
+      "not": "İstanbul'da kayıt, 2025; vakti ve makamı belirtilmemiş, makamı kulakla/uzmanla teyit edilmeli; kısa (50 sn) olabilir, tam ezan değil"
+    }
+  ],
+  "_not": "Commons'ta makamı belirtilmiş, Türkiye'de okunmuş, lisansı uygun vakit kaydı bulunamadı (2026-12-05 araması). Makam tespiti uydurulmuyor."
+}
