@@ -2,7 +2,7 @@
 // İkinci açılış internetten beklemez. Harita verisi (data/p) oyunun kendi Cache API deposunda ('ts-harita') durur.
 // Sürüm, kayıt adresindeki ?v= değerinden gelir (index.html'deki sürümle aynı): sürüm değişince eski depo silinir.
 const VER = new URL(location.href).searchParams.get('v') || '0', V = 'ts-static-v' + VER;
-const CORE = ['./', 'index.html', ...['config', 'human', 'horse', 'cars', 'ezan', 'people', 'game'].map(n => n + '.js?v=' + VER),
+const CORE = ['./', 'index.html', ...['config', 'human', 'horse', 'cars', 'ezan', 'people', 'game', 'foto'].map(n => n + '.js?v=' + VER),
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ts-static-') && k != V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
