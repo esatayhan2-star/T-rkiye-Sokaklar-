@@ -797,18 +797,34 @@ function makeCar(color) {
 const car = makeCar('#e30a17'); S.add(car);
 const P = {y: 0, pitch: 0, x: 0, z: 0, h: 0, v: 0, steer: 0, nitro: 0.6, cam: 0, off: false, slip: 0};
 // ---------- trafik
-const traffic = [], TCOL = ['#ffd23f', '#2f7de1', '#ffffff', '#3cbf5a', '#f28c28', '#9b59d0', '#1e1e1e', '#e8e8e8', '#ffcf00'];
+// İstanbul Adaları: motorlu araç yok — atlı faytonlar (iki at, siyah fayton, katlanır körük, arabacı)
+const ADALAR = (x, z) => { const lon = iMX(x), lat = iMZ(z); return lat > 40.84 && lat < 40.92 && lon > 29.03 && lon < 29.14; };
+const FAYTON = (() => { const P = [], brown = ['#5a3a22', '#7a5230', '#2e2420', '#c9b8a0'];
+  for (const [hx, hc] of [[-.45, 0], [.45, 1]]) { const c = brown[hc], z0 = -3.1; // at: gövde, boyun, baş, bacaklar, kuyruk, koşum
+    P.push([CY(.36, .38, 1.7, 10), c, hx, 1.35, z0, Math.PI / 2], [SP(.38), c, hx, 1.35, z0 - .85], [SP(.4), c, hx, 1.38, z0 + .82], [CY(.17, .26, .95, 8), c, hx, 1.85, z0 - 1.05, -.75], [BX(.24, .26, .62), c, hx, 2.2, z0 - 1.48, .5],
+      [BX(.06, .1, .5), '#1d1d1d', hx, 2.1, z0 - .95, -.7], [CY(.05, .1, .9, 6), '#1d1d1d', hx, 1.15, z0 + 1.25, .5]);
+    for (const [lx, lz] of [[-.17, -.7], [.17, -.7], [-.17, .7], [.17, .7]]) P.push([CY(.065, .085, 1.15, 6), c, hx + lx, .58, z0 + lz], [BX(.12, .1, .16), '#222', hx + lx, .05, z0 + lz]);
+    P.push([BX(.05, .05, 2.6), '#3a2a1e', hx, 1.3, z0 + 1.6], [BX(.72, .12, .1), '#7a1d1d', hx, 1.55, z0 - .3]); }
+  P.push([BX(1.5, .7, 2.4), '#151515', 0, 1.05, .4], [BX(1.55, .08, 2.45), '#c9a24a', 0, 1.42, .4], [BX(1.3, .5, .9), '#6e1414', 0, 1.6, 1.0], [BX(1.05, .5, .5), '#151515', 0, 1.65, -.95], [BX(.9, .12, .4), '#6e1414', 0, 1.95, -.95],
+    [new THREE.CylinderGeometry(.9, .9, 1.45, 12, 1, true, 0, Math.PI), '#1a1a1a', 0, 2.0, 1.2, 0, Math.PI / 2], [CY(.04, .04, 2.2), '#888', 0, 2.25, -1.45, 0, 0]);
+  for (const [wx, wz, r] of [[-.82, 1.25, .62], [.82, 1.25, .62], [-.78, -.55, .42], [.78, -.55, .42]]) P.push([new THREE.TorusGeometry(r, .05, 5, 16), '#2a2a2a', wx, r + .02, wz, 0, 0, Math.PI / 2], [CY(.08, .08, .1, 8), '#c9a24a', wx, r + .02, wz, 0, Math.PI / 2]);
+  P.push(...man(1.75, '#2b3a55', 0, -1.0, .55)); // arabacı
+  const g = proto(P); g.userData.keep = true; return g; })();
+window.__fay = () => { const f = traffic.find(c => c.ada); return f ? [iMZ(f.z), iMX(f.x)] : null; };
+window.__dbg = () => JSON.stringify({ada: ADALAR(P.x, P.z), lat: iMZ(P.z), n: traffic.length, na: traffic.filter(c => c.ada).length, running, roads: [...tiles.values()].reduce((s, t) => s + t.roads.length, 0), cand: [...tiles.values()].reduce((s, t) => s + t.roads.filter(r => { const p = r.pts[0], d = Math.hypot(p[0] - P.x, p[1] - P.z); return d > 120 && d < 450; }).length, 0)});
+function makeFayton() { window.__traffic = traffic; const g = new THREE.Group(); g.add(new THREE.Mesh(FAYTON, propMat)); return g; }
+window.__traffic = null; const traffic = [], TCOL = ['#ffd23f', '#2f7de1', '#ffffff', '#3cbf5a', '#f28c28', '#9b59d0', '#1e1e1e', '#e8e8e8', '#ffcf00'];
 function spawnTraffic() {
   if (traffic.length >= 22) return;
-  const cands = []; for (const t of tiles.values()) for (const r of t.roads) if (r.cls <= 7 && r.pts.length > 1) { const p = r.pts[0]; const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > 120 && d < 450) cands.push(r); }
+  const cands = []; for (const t of tiles.values()) for (const r of t.roads) if ((r.cls <= 7 || (r.cls <= 9 && ADALAR(r.pts[0][0], r.pts[0][1]))) && r.pts.length > 1) { const p = r.pts[0]; const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > 120 && d < 450) cands.push(r); }
   if (!cands.length) return;
   const r = cands[Math.floor(Math.random() * cands.length)], dir = r.ow ? 1 : (Math.random() < .5 ? 1 : -1);
-  const m = makeCar(TCOL[Math.floor(Math.random() * TCOL.length)]); S.add(m);
-  traffic.push({m, r, i: dir > 0 ? 0 : r.pts.length - 1, dir, t: 0, v: r.cls <= 2 ? 26 : r.cls <= 4 ? 15 : 10, x: 0, z: 0, h: 0});
+  const ada = ADALAR(r.pts[0][0], r.pts[0][1]), m = ada ? makeFayton() : makeCar(TCOL[Math.floor(Math.random() * TCOL.length)]); S.add(m);
+  traffic.push({m, r, i: dir > 0 ? 0 : r.pts.length - 1, dir, t: 0, v: ada ? 4.5 : r.cls <= 2 ? 26 : r.cls <= 4 ? 15 : 10, x: r.pts[dir > 0 ? 0 : r.pts.length - 1][0], z: r.pts[dir > 0 ? 0 : r.pts.length - 1][1], h: 0, ada});
 }
 function nextRoad(c) { // uç noktada bağlanan yolu seç
   const end = c.r.pts[c.i]; const opts = [];
-  for (const t of tiles.values()) for (const r of t.roads) { if (r === c.r || r.cls > 7) continue;
+  for (const t of tiles.values()) for (const r of t.roads) { if (r === c.r || r.cls > (c.ada ? 9 : 7)) continue;
     const a = r.pts[0], b = r.pts[r.pts.length - 1];
     if (Math.abs(a[0] - end[0]) < 1 && Math.abs(a[1] - end[1]) < 1) opts.push([r, 1]);
     else if (!r.ow && Math.abs(b[0] - end[0]) < 1 && Math.abs(b[1] - end[1]) < 1) opts.push([r, -1]); }
@@ -928,7 +944,7 @@ function camUpdate(dt, n) {
   if (P.cam == 2) cam.position.set(lx + fx * 0.3, P.y + cfg[1], lz + fz * 0.3);
   else { const k = LOOK.drag ? 1 : Math.min(1, dt * 5), cp = Math.cos(LOOK.pitch); cam.position.x += (lx - fx * cfg[0] * cp - cam.position.x) * k; cam.position.z += (lz - fz * cfg[0] * cp - cam.position.z) * k; cam.position.y += (Math.max(P.y + cfg[1] + Math.sin(LOOK.pitch) * cfg[0], H(cam.position.x + OX, cam.position.z + OZ) + 1.5) - cam.position.y) * k; }
   if (shake > 0) { cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake * 0.5; shake = Math.max(0, shake - dt * 2); }
-  cam.lookAt(lx + fx * 8, P.y + 1.3 + Math.sin(P.pitch) * 8 - (P.cam == 2 ? Math.sin(LOOK.pitch) * 8 : 0), lz + fz * 8); if (window.__fly) { const f = window.__fly; const [hx, hz] = [MX(f[1]) - OX, MZ(f[0]) - OZ]; cam.position.set(hx + f[3], H(MX(f[1]), MZ(f[0])) + f[2], hz + f[4]); cam.lookAt(hx, H(MX(f[1]), MZ(f[0])) + 15, hz); }
+  cam.lookAt(lx + fx * 8, P.y + 1.3 + Math.sin(P.pitch) * 8 - (P.cam == 2 ? Math.sin(LOOK.pitch) * 8 : 0), lz + fz * 8); if (window.__fly) { const f = window.__fly; const [hx, hz] = [MX(f[1]) - OX, MZ(f[0]) - OZ]; cam.position.set(hx + f[3], H(MX(f[1]), MZ(f[0])) + f[2], hz + f[4]); cam.lookAt(hx, H(MX(f[1]), MZ(f[0])) + (f[2] < 20 ? 1.2 : 15), hz); }
   const fov = 60 + sp * 0.16 + (n ? 12 : 0); cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix();
 }
 // ---------- mini harita
