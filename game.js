@@ -924,7 +924,8 @@ function spawnPed() {
     const x = a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * off, z = a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * off;
     if (inBuilding(x, z) || Math.hypot(x - P.x, z - P.z) < 20) continue;
     const h = Human.make(); S.add(h.g); const ii = dir > 0 ? i : i + 1;
-    peds.push({h, r, i: ii, dir, t: dir > 0 ? t : 1 - t, side, v: h.old ? .85 + Math.random() * .25 : 1.1 + Math.random() * .5, x, z, hd: 0, ox: 0, oz: 0, wait: Math.random() < .15 ? 4 + Math.random() * 10 : 0}); return;
+    peds.push({h, r, i: ii, dir, t: dir > 0 ? t : 1 - t, side, v: h.old ? .85 + Math.random() * .25 : 1.1 + Math.random() * .5, x, z, hd: 0, ox: 0, oz: 0, wait: Math.random() < .15 ? 4 + Math.random() * 10 : 0});
+    const par = peds[peds.length - 1]; if (!h.kid && !h.old && Math.random() < .28) { const k = Human.make({age: 'kid'}); S.add(k.g); peds.push({h: k, follow: par, x, z, hd: 0, ox: 0, oz: 0, v: 0, wait: 0}); } return;
   }
 }
 function pedNext(p) {
@@ -939,6 +940,9 @@ function stepPeds(dt) {
   for (let k = peds.length - 1; k >= 0; k--) {
     const p = peds[k], dp = Math.hypot(p.x - P.x, p.z - P.z);
     if (dp > 170) { freeHuman(p.h); peds.splice(k, 1); continue; }
+    if (p.follow) { const q = p.follow; if (!peds.includes(q)) { freeHuman(p.h); peds.splice(k, 1); continue; } // çocuk, ebeveyninin yanında yürür
+      p.hd = q.hd; const tx = q.x + Math.cos(q.hd) * .75, tz = q.z + Math.sin(q.hd) * .75; p.x += (tx - p.x) * Math.min(1, dt * 5); p.z += (tz - p.z) * Math.min(1, dt * 5);
+      const vis = dp < 110; p.h.g.visible = vis; if (vis) { p.h.g.position.set(p.x - OX, walkY(p.x, p.z), p.z - OZ); p.h.g.rotation.y = -p.hd; Human.pose(p.h, dt, (q.cur || 0) * 1.15); } continue; }
     let v = p.v;
     if (p.wait > 0) { p.wait -= dt; v = 0; }
     else if (p.free > 0) { p.free -= dt; const a = p.r.pts[p.i]; p.x += Math.sin(p.hd) * v * dt; p.z -= Math.cos(p.hd) * v * dt; if (p.free <= 0) { p.t = 0; p.i = Math.max(0, Math.min(p.r.pts.length - 1, p.i)); } }
@@ -955,7 +959,7 @@ function stepPeds(dt) {
     // arabadan kaçınma: yaklaşan araba varsa kenara çekil
     if (!onFoot && dp < 4.5 && Math.abs(P.v) > 1.5) { const ux = (p.x - P.x) / (dp || 1), uz = (p.z - P.z) / (dp || 1); p.ox += ux * (4.5 - dp) * dt * 4; p.oz += uz * (4.5 - dp) * dt * 4; }
     p.ox *= 1 - Math.min(1, dt * .8); p.oz *= 1 - Math.min(1, dt * .8);
-    const wx = p.x + p.ox, wz = p.z + p.oz, vis = dp < 110; p.h.g.visible = vis;
+    p.cur = v; const wx = p.x + p.ox, wz = p.z + p.oz, vis = dp < 110; p.h.g.visible = vis;
     if (vis) { p.h.g.position.set(wx - OX, walkY(wx, wz), wz - OZ); p.h.g.rotation.y = -p.hd; Human.pose(p.h, dt, v); }
     if (onFoot && dp < .7) { const ux = (P.x - p.x) / (dp || 1), uz = (P.z - p.z) / (dp || 1); P.x += ux * (.7 - dp); P.z += uz * (.7 - dp); }
   }
