@@ -150,9 +150,50 @@ class H(osmium.SimpleHandler):
             return
         lon, lat = nd.location.lon, nd.location.lat
         tx, ty = tile(lon, lat, 14)
-        nm = clean(t.get('name') or t.get('subject') or '') if c in (28, 34, 35, 36, 38, 44) else ''
+        nm = clean(t.get('name') or t.get('subject') or '') if c in (12, 28, 34, 35, 36, 38, 44) else ''
         out(tx, ty, f"P\t{tx}\t{ty}\t{c}\t{int(round(lon*1e6))},{int(round(lat*1e6))}\t{nm}\n")
         self.n[3] += 1
+
+    def area(self, a):  # çok parçalı alanlar (relation): Karacaahmet gibi büyük mezarlıklar, parklar, ormanlar, büyük binalar
+        if a.from_way():
+            return
+        t = a.tags
+        k = area_kind(t)
+        isb = 'building' in t
+        if not k and not isb:
+            return
+        try:
+            for ring in a.outer_rings():
+                pts = [(int(round(n.lon * 1e6)), int(round(n.lat * 1e6))) for n in ring]
+                if len(pts) < 4:
+                    continue
+                pts = pts[:-1]
+                xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+                cx = sum(xs) / len(xs) / 1e6; cy = sum(ys) / len(ys) / 1e6
+                tx, ty = tile(cx, cy, 14)
+                if isb:
+                    bk = BKIND.get(t.get('building'), 0)
+                    if t.get('amenity') == 'place_of_worship' and t.get('religion') == 'muslim':
+                        bk = 5
+                        out(tx, ty, f"P\t{tx}\t{ty}\t12\t{int(round(cx*1e6))},{int(round(cy*1e6))}\t{clean(t.get('name'))}\n")
+                    h = ''
+                    try:
+                        if t.get('height'):
+                            h = str(round(float(t.get('height').replace('m', '').strip()), 1))
+                        elif t.get('building:levels'):
+                            h = str(round(float(t.get('building:levels')) * 3.2, 1))
+                    except ValueError:
+                        pass
+                    out(tx, ty, f"B\t{tx}\t{ty}\t{h}\t{bk}\t{';'.join(f'{a},{b}' for a, b in pts)}\n")
+                else:
+                    if max(xs) - min(xs) > 60000 or max(ys) - min(ys) > 45000:
+                        continue
+                    if len(pts) > 1500:
+                        pts = pts[::len(pts) // 1500 + 1]
+                    out(tx, ty, f"A\t{tx}\t{ty}\t{k}\t{';'.join(f'{a},{b}' for a, b in pts)}\n")
+                self.n[2] += 1
+        except Exception:
+            return
 
     def way(self, w):
         t = w.tags
@@ -205,7 +246,8 @@ class H(osmium.SimpleHandler):
                 lv = t.get('building:levels', '')
                 c = pcat(t)
                 if c and c not in (20, 39, 40, 42):
-                    out(tx, ty, f"P\t{tx}\t{ty}\t{c}\t{int(round(cx*1e6))},{int(round(cy*1e6))}\n")
+                    nm = clean(t.get('name')) if c == 12 else ''
+                    out(tx, ty, f"P\t{tx}\t{ty}\t{c}\t{int(round(cx*1e6))},{int(round(cy*1e6))}\t{nm}\n")
                 out(tx, ty, f"B\t{tx}\t{ty}\t{h}\t{bk}\t{';'.join(f'{a},{b}' for a, b in pts[:-1])}\n")
                 self.n[1] += 1
             elif (t.get('railway') in ('rail', 'subway', 'light_rail', 'tram', 'narrow_gauge', 'monorail') or t.get('aeroway') in ('runway', 'taxiway')) and len(w.nodes) >= 2 and not w.is_closed():

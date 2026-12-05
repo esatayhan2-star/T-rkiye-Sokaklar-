@@ -86,7 +86,14 @@ const shopTex = ctex(256, 128, (g, w, h) => { g.fillStyle = '#d9d4cc'; g.fillRec
 });
 const roadMats = [tTwo, tOne, tMot, tPlain].map((t, i) => new THREE.MeshLambertMaterial({map: t, polygonOffset: true, polygonOffsetFactor: -1 - i * 0.2, polygonOffsetUnits: -2}));
 const walkMat = new THREE.MeshLambertMaterial({map: tWalk});
-const wallMats = [0, 1, 2].map(s => new THREE.MeshLambertMaterial({map: facade(s), vertexColors: true})).concat([new THREE.MeshLambertMaterial({map: shopTex, vertexColors: true})]);
+const stoneTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#e9e2d2'; g.fillRect(0, 0, w, h); // kesme taş + kemerli pencereler (cami cephesi)
+  for (let y = 0; y < h; y += 16) { g.fillStyle = 'rgba(120,105,85,.35)'; g.fillRect(0, y, w, 1.5); for (let x = (y / 16 % 2) * 20; x < w; x += 40) g.fillRect(x, y, 1.5, 16); }
+  for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(90,80,60,${Math.random() * .08})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  const arch = (x, y, ww, hh, c) => { g.fillStyle = '#c9bea8'; g.beginPath(); g.moveTo(x - 4, y + hh + 4); g.lineTo(x - 4, y + ww / 2); g.arc(x + ww / 2, y + ww / 2, ww / 2 + 4, Math.PI, 0); g.lineTo(x + ww + 4, y + hh + 4); g.fill();
+    g.fillStyle = c; g.beginPath(); g.moveTo(x, y + hh); g.lineTo(x, y + ww / 2); g.arc(x + ww / 2, y + ww / 2, ww / 2, Math.PI, 0); g.lineTo(x + ww, y + hh); g.fill(); g.strokeStyle = 'rgba(200,200,190,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + ww / 2, y + 4); g.lineTo(x + ww / 2, y + hh); g.moveTo(x, y + hh * .55); g.lineTo(x + ww, y + hh * .55); g.stroke(); };
+  for (const X of [40, 168]) { arch(X, 150, 48, 80, '#2b3640'); arch(X + 8, 40, 32, 60, '#33414d'); }
+  g.fillStyle = '#d8cfbc'; g.fillRect(0, 128, w, 6); });
+const wallMats = [0, 1, 2].map(s => new THREE.MeshLambertMaterial({map: facade(s), vertexColors: true})).concat([new THREE.MeshLambertMaterial({map: shopTex, vertexColors: true}), new THREE.MeshLambertMaterial({map: stoneTex, vertexColors: true})]);
 const roofMat = new THREE.MeshLambertMaterial({vertexColors: true});
 const areaMat = new THREE.MeshLambertMaterial({vertexColors: true, polygonOffset: true, polygonOffsetFactor: -0.5});
 const urbanMat = new THREE.MeshLambertMaterial({color: '#8d8a83'});
@@ -205,6 +212,14 @@ const TREE = {
     ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [frond(), i % 2 ? '#3f7d32' : '#4d8f3a', .25, 6.4, 0, 0, -.35 - (i % 3) * .12, i * 0.698])]),
 };
 for (const g of Object.values(TREE)) g.userData.keep = true;
+function minaretProto(n) { // Osmanlı minaresi: kaide, 16 köşeli gövde, n şerefe, kurşun külah, alem
+  const H = 22 + n * 9, P = [[BX(2.6, 4, 2.6), '#e6dfcf', 0, 2, 0], [CY(1.6, 1.85, 1.2, 8), '#ddd5c3', 0, 4.6, 0], [CY(1.05, 1.25, H - 5, 16), '#efe9dc', 0, 5.2 + (H - 5) / 2, 0]];
+  for (let i = 0; i < n; i++) { const y = 5.2 + (H - 5) * (0.55 + i * 0.4 / n); P.push([CO(1.75, 1.1, 16), '#e2dbcb', 0, y - .55, 0, Math.PI], [CY(1.8, 1.8, .14, 16), '#d8d0bf', 0, y, 0], [CY(1.78, 1.78, .9, 16, true), '#cfc7b6', 0, y + .5, 0], [CY(1.82, 1.82, .08, 16), '#a9a090', 0, y + .95, 0]); }
+  P.push([CY(.9, 1.0, 3.2, 16), '#efe9dc', 0, 5.2 + H - 5 + 1.6, 0], [CO(1.05, 6.5, 16), '#7f8b94', 0, 5.2 + H - 5 + 3.2 + 3.25, 0], [CY(.04, .04, 1.6), '#d4a83a', 0, 5.2 + H + 6.5, 0], [SP(.13), '#d4a83a', 0, 5.2 + H + 6.1, 0], [new THREE.TorusGeometry(.22, .045, 5, 10, Math.PI * 1.4), '#d4a83a', 0, 5.2 + H + 7.1, 0]);
+  return proto(P);
+}
+const mosqueMats = new Map();
+const mosqueSign = n => { let m = mosqueMats.get(n); if (!m) { if (mosqueMats.size > 80) mosqueMats.clear(); const sh = n.length > 26 ? n.slice(0, 25) + '…' : n; m = txtMat(sh, '#14532d', '#f3d27a', 768, 128, '700 62px Georgia,serif'); mosqueMats.set(n, m); } return m; };
 const PROTO = {
   lamp: proto([[CY(.07, .11, 7), '#5d6166', 0, 3.5, 0], [BX(1.6, .08, .08), '#5d6166', .75, 7, 0], [BX(.55, .14, .28), '#e9e6d8', 1.45, 6.9, 0]]),
   signal: proto([[CY(.08, .08, 3.4), '#3a3d40', 0, 1.7, 0], [BX(.36, 1.05, .3), '#1d1f21', 0, 3.75, 0], [SP(.11), '#e23b2e', 0, 4.08, .16], [SP(.11), '#f0b400', 0, 3.75, .16], [SP(.11), '#2fb54a', 0, 3.42, .16]]),
@@ -226,7 +241,7 @@ const PROTO = {
   bench: proto([[BX(1.7, .07, .45), '#8a5d34', 0, .45, 0], [BX(1.7, .4, .06), '#8a5d34', 0, .75, -.21], [BX(.07, .45, .45), '#3c3f42', -.75, .22, 0], [BX(.07, .45, .45), '#3c3f42', .75, .22, 0]]),
   bin: proto([[CY(.26, .22, .9), '#3e7d4a', 0, .45, 0], [CY(.28, .28, .06), '#2b2d2f', 0, .92, 0]]),
   hydrant: proto([[CY(.13, .15, .65), '#d22b2b', 0, .32, 0], [SP(.13), '#d22b2b', 0, .66, 0], [BX(.36, .09, .09), '#d22b2b', 0, .45, 0]]),
-  minaret: proto([[CY(1.1, 1.3, 26, 12), '#ece7dc', 0, 13, 0], [CY(1.7, 1.5, .5, 12), '#ece7dc', 0, 21, 0], [CY(.85, .85, 4, 12), '#ece7dc', 0, 28, 0], [CO(.95, 5, 12), '#6f8190', 0, 32.5, 0], [CY(.05, .05, 1.2), '#c8a03a', 0, 35.5, 0]]),
+  minaret: minaretProto(1), minaret2: minaretProto(2), minaret3: minaretProto(3),
   delin: proto([[CY(.035, .06, .75), '#ff6a00', 0, .38, 0], [CY(.045, .045, .08), '#ffffff', 0, .55, 0], [CY(.045, .045, .08), '#ffffff', 0, .66, 0], [CY(.13, .13, .05), '#222', 0, .02, 0]]),
   jersey: proto([[BX(2, .3, .6), '#ffffff', 0, .15, 0], [BX(2, .55, .25), '#ffffff', 0, .55, 0]]),
   rail: proto([[BX(.1, .75, .1), '#8b9196', 0, .38, 0], [BX(4, .3, .05), '#b5bbc0', 0, .62, .07]]),
@@ -239,6 +254,7 @@ const PROTO = {
   grave2: proto([[BX(.8, .3, 1.8), '#bdb7ab', 0, .15, 0], [CY(.18, .2, 1.3, 8), '#e8e5de', 0, .95, -.78], [SP(.2), '#e8e5de', 0, 1.65, -.78]]),
   catpole: proto([[CY(.09, .12, 6.5, 6), '#7b8086', 0, 3.25, 0], [BX(.06, .06, 2.6), '#7b8086', 0, 6.1, 1.2], [BX(.04, .25, .04), '#555', 0, 5.9, 2.4]]),
   mentry: proto([[BX(2.2, .9, .06), '#b8bcc0', 0, .45, -2], [BX(.06, .9, 4), '#b8bcc0', -1.1, .45, 0], [BX(.06, .9, 4), '#b8bcc0', 1.1, .45, 0], [BX(2.1, .05, 3.9), '#2a2c2e', 0, .03, 0], [CY(.07, .07, 3.4), '#55595e', 1.5, 1.7, 2.1], [BX(.7, .7, .12), '#d0102a', 1.5, 3.5, 2.1]]),
+  msign: proto([[BX(.18, 2.6, .18), '#3e444a', -1.6, 1.3, 0], [BX(.18, 2.6, .18), '#3e444a', 1.6, 1.3, 0], [BX(3.6, .9, .12), '#14532d', 0, 2.6, 0]]),
   totem: proto([[BX(.3, 3.4, .3), '#3e444a', 0, 1.7, 0], [BX(2.8, .8, .14), '#0f2f4f', 0, 3.5, 0]]),
   platepost: proto([[CY(.035, .035, 2.8), '#6c7176', 0, 1.4, 0]]),
   cat: proto([[BX(.42, .18, .16), '#e0a060', 0, .2, 0], [BX(.15, .14, .14), '#e0a060', .25, .3, 0], [CO(.04, .07, 4), '#e0a060', .28, .4, .04], [CO(.04, .07, 4), '#e0a060', .28, .4, -.04], [BX(.04, .04, .3), '#e0a060', -.22, .32, 0, -.9], [BX(.04, .12, .04), '#e0a060', .15, .06, .05], [BX(.04, .12, .04), '#e0a060', -.15, .06, .05], [BX(.04, .12, .04), '#e0a060', .15, .06, -.05], [BX(.04, .12, .04), '#e0a060', -.15, .06, -.05]]),
@@ -412,11 +428,11 @@ function buildTile(key, T) {
     for (const k in TL) instance(grp, TREE[k], TL[k]);
   }
   // binalar
-  const W = [0, 1, 2, 3].map(() => ({p: [], u: [], c: []})), rp = [], rc = [];
+  const W = [0, 1, 2, 3, 4].map(() => ({p: [], u: [], c: []})), rp = [], rc = [];
   const PAST = ['#efe3c4', '#f2d2b0', '#e9d98f', '#e8b9a0', '#cfdcb3', '#c9d9e3', '#f4f1ea', '#e6c8c8', '#d8c9a8'];
   const wall = (G, a, c, y0, y1, u0, u1, v0, v1, col) => { G.p.push(a[0], y0, a[1], c[0], y0, c[1], c[0], y1, c[1], a[0], y0, a[1], c[0], y1, c[1], a[0], y1, a[1]); G.u.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1); for (let k = 0; k < 6; k++) G.c.push(col.r, col.g, col.b); };
   const SHOPP = []; for (let c = 1; c <= 11; c++) for (const q of PTS[c] || []) SHOPP.push([q[0], q[1], c]);
-  const BL = [], domes = [], minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
+  const BL = [], domes = [], MQ = [], minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
   (T.b || []).forEach((b, bi) => {
     const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) return;
     const kind = b[0] & 15, hdm = b[0] >> 4;
@@ -449,14 +465,29 @@ function buildTile(key, T) {
       const l = Math.hypot(c[0] - a[0], c[1] - a[1]), u0 = Math.round(per / 7 * 2) / 2, u1 = u0 + Math.max(0.5, Math.round(l / 7 * 2) / 2);
       if (b1 - b0 > 2) wall(W[3], a, c, b0, b1 - 0.1, u0, u1, 0, 0.001, col.clone().multiplyScalar(0.8));
       if (shop) wall(W[3], a, c, b1, b1 + gh, u0, u1, 0, 1, scol);
-      if (flat) wall(W[3], a, c, b1 + gh, b1 + h, u0, u1, 0, 0.001, kind == 4 ? new THREE.Color('#b9bcbf') : col);
+      if (kind == 5 || kind == 9) wall(W[4], a, c, b1, b1 + h, u0, u1, 0, Math.max(1, Math.round(h / 7)), new THREE.Color('#ffffff'));
+      else if (flat) wall(W[3], a, c, b1 + gh, b1 + h, u0, u1, 0, 0.001, kind == 4 ? new THREE.Color('#b9bcbf') : col);
       else wall(G, a, c, b1 + gh, b1 + h, u0, u1, 0, (h - gh) / 3, col); per += l;
     }
     const rcol = kind == 5 ? new THREE.Color('#7d8a94') : hash(bi, 11) < 0.35 ? new THREE.Color('#b0553c') : new THREE.Color().setHSL(0, 0, 0.5 + hash(bi, 5) * 0.2);
     try { for (const t of THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[1])), [])) for (const k of (ar > 0 ? [t[0], t[1], t[2]] : [t[0], t[2], t[1]])) { rp.push(pts[k][0], b1 + h, pts[k][1]); rc.push(rcol.r, rcol.g, rcol.b); } } catch (e) {}
-    if (kind == 5 && area > 40) {
-      const r = Math.min(14, Math.sqrt(area) * 0.38); domes.push([cx, b1 + h, cz, r]);
-      if (!minarets.some(m => Math.hypot(m[0] - cx, m[1] - cz) < 50)) { let far = pts[0], fd = 0; for (const p of pts) { const d = Math.hypot(p[0] - cx, p[1] - cz); if (d > fd) { fd = d; far = p; } } minarets.push([far[0] + (far[0] - cx) / fd * 1.5, far[1] + (far[1] - cz) / fd * 1.5, Math.max(0.6, Math.min(1.3, Math.sqrt(area) / 25))]); }
+    if (kind == 5 && area > 40) { // gerçekçi cami: binanın yönüne göre (en uzun kenar) yerleşen kubbe düzeni
+      let best = 0, th = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > best) { best = l; th = Math.atan2(q[1] - p[1], q[0] - p[0]); } }
+      const ux = Math.cos(th), uz = Math.sin(th); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const p of pts) { const u = p[0] * ux + p[1] * uz, v = -p[0] * uz + p[1] * ux; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+      const uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, L = u1 - u0, Wd = v1 - v0, W2 = (u, v) => [u * ux - v * uz, u * uz + v * ux];
+      const [mx, mz] = W2(uc, vc), top = b1 + h, r = Math.max(2.5, Math.min(16, Math.min(L, Wd) * 0.36)), big = area > 450, ry = -th;
+      const lead = '#7f8b94', stone = '#e6dfcf';
+      MQ.push([CY(r * 1.04, r * 1.08, r * .42, 16), stone, mx, top + r * .21, mz], [CY(r * 1.1, r * 1.1, .25, 16), '#cfc7b6', mx, top + r * .42, mz]);
+      for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; MQ.push([BX(.12, r * .22, r * .22), '#2e3a44', mx + Math.cos(a) * r * 1.05, top + r * .22, mz + Math.sin(a) * r * 1.05, 0, 0, -a]); }
+      MQ.push([new THREE.SphereGeometry(r, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2), lead, mx, top + r * .44, mz], [CY(.06, .06, r * .3 + .8), '#d4a83a', mx, top + r * 1.44 + .4, mz], [SP(.18), '#d4a83a', mx, top + r * 1.44 + .2, mz], [new THREE.TorusGeometry(.3, .06, 5, 10, Math.PI * 1.4), '#d4a83a', mx, top + r * 1.44 + r * .15 + .9, mz]);
+      if (big && L > 2.6 * r) for (const sg of [1, -1]) { const [px, pz] = W2(uc + sg * r * .95, vc), sd = new THREE.SphereGeometry(r * .78, 14, 7, sg > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI, 0, Math.PI / 2); MQ.push([sd, lead, px, top + .1, pz, 0, 0, ry]); }
+      for (const [su, sv] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const [px, pz] = W2(uc + su * (L / 2 - r * .3), vc + sv * (Wd / 2 - r * .3)), rr = Math.max(.8, r * .2); MQ.push([CY(rr * 1.1, rr * 1.2, rr * 1.4, 8), stone, px, top + rr * .7, pz, 0, 0, ry], [new THREE.SphereGeometry(rr, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), lead, px, top + rr * 1.4, pz], [CY(.03, .03, .7), '#d4a83a', px, top + rr * 2.4 + .2, pz]); }
+      if (area > 250) { const nd = Math.max(3, Math.min(7, Math.round(Wd / (r * .55)))), rr = Math.min(2.6, Wd / nd / 2.2), uF = u0 + rr * 1.3; // son cemaat yeri: revak ve küçük kubbeler
+        for (let k = 0; k < nd; k++) { const v = v0 + (k + .5) * Wd / nd, [px, pz] = W2(uF, v); MQ.push([CY(rr * 1.05, rr * 1.05, .4, 10), stone, px, b1 + h * .75 + .2, pz], [new THREE.SphereGeometry(rr, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), lead, px, b1 + h * .75 + .4, pz]);
+          const [cx2, cz2] = W2(u0 - .3, v0 + k * Wd / nd); MQ.push([CY(.28, .32, h * .75, 8), '#f1ece0', cx2, b1 + h * .375, cz2]); } }
+      if (!minarets.some(m => Math.hypot(m[0] - cx, m[1] - cz) < 50)) { const n = area > 1800 ? 4 : area > 450 ? 2 : 1, sc = Math.max(0.6, Math.min(1.3, Math.sqrt(area) / 25)), lev = area > 1800 ? 3 : area > 450 ? 2 : 1;
+        const cs = n == 4 ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : n == 2 ? [[-1, 1], [-1, -1]] : [[-1, 1]];
+        for (const [su, sv] of cs) { const [px, pz] = W2(uc + su * (L / 2 + 2), vc + sv * (Wd / 2 + 2)); minarets.push([px, pz, sc, lev]); } }
     }
     BL.push({pts, b1, cx, cz, x0, x1, z0, z1});
     const wp = pts.map(p => [p[0] + ax, p[1] + az]);
@@ -508,7 +539,10 @@ function buildTile(key, T) {
   for (const q of PTS[30] || []) add('bench', q[0], q[1], ang(q[0], q[1]));
   for (const q of PTS[31] || []) add('bin', q[0], q[1]);
   for (const q of PTS[33] || []) add('hydrant', q[0], q[1]);
-  for (const m of minarets) add('minaret', m[0], m[1], 0, m[2] || 1, -0.5);
+  for (const m of minarets) add(m[3] == 3 ? 'minaret3' : m[3] == 2 ? 'minaret2' : 'minaret', m[0], m[1], 0, m[2] || 1, -0.5);
+  if (MQ.length) { const g = proto(MQ); grp.add(new THREE.Mesh(g, propMat)); }
+  for (const m of T.m || []) if (m[0] == 12 && T.n[m[1]]) { const q = decode(m, 2, ox, oy)[0]; if (!q) continue; const e = toEdge(q[0] - ax, q[1] - az, 1.5), nm0 = T.n[m[1]], nm = /cami|mescid/i.test(nm0) ? nm0 : nm0 + ' Camii';
+    add('msign', e[0], e[1], e[2] + Math.PI / 2); for (const sd of [0.07, -0.07]) { const pl = new THREE.Mesh(signGeo, mosqueSign(nm)); pl.scale.set(3.5, .82, 1); pl.position.set(e[0], hl(e[0], e[1]) + 2.6, e[1]); pl.rotation.y = e[2] + Math.PI / 2 + (sd < 0 ? Math.PI : 0); pl.translateZ(.07); grp.add(pl); } }
   // yaya geçitleri: yola dik beyaz şeritler
   const zebra = {p: [], u: [], i: []};
   for (const q of PTS[25] || []) { const n = nearRoad(q[0], q[1]); if (!n || n[1] > 8) continue; const a = n[0], w = n[2].w, ux = Math.sin(a), uz = Math.cos(a), vx = uz, vz = -ux;
