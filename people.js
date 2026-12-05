@@ -192,7 +192,10 @@ async function load(base) {
   }
 }
 function pick(o = {}) {
-  const c = READY.filter(t => o.kid == null || (t.H < 1.45) == o.kid); return c.length ? c[Math.floor(Math.random() * c.length)] : null;
+  const c = READY.filter(t => o.kid == null || (t.H < 1.45) == o.kid); if (!c.length) return null;
+  // kırsal kişiler (köylü, çiftçi) köyde sık, şehirde seyrek; meslek kıyafetliler şehirde
+  const wt = t => { const m = t.m || {}, k = m.bolge == 'kirsal'; return o.rural ? (k ? 4 : m.meslek_kiyafeti && m.profil != 'insaat' ? .3 : 1) : (k ? .2 : 1); };
+  let s = 0; for (const t of c) s += wt(t); let r = Math.random() * s; for (const t of c) { r -= wt(t); if (r <= 0) return t; } return c[c.length - 1];
 }
 // yumuşak temas gölgesi (paylaşımlı)
 const SHG = new T.PlaneGeometry(.95, .75), SHM = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32);

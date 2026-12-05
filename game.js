@@ -977,7 +977,7 @@ function walkY(x, z) { const [d, sg] = nearRoad(x, z, 1), g = GH(x, z); if (sg &
 function freeHuman(h) { S.remove(h.g); h.g.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); }
 // yaya üret: fotoğraf insan (varsa) ya da fotoğraf yüzlü / çizim insan
 function mkPed(o = {}) {
-  if (window.People && People.READY.length && Math.random() < .65) { const tp = People.pick(o.kid != null ? {kid: o.kid} : {}); if (tp) return People.make(tp); }
+  if (window.People && People.READY.length && Math.random() < .65) { let nb = 0; for (const t of tiles.values()) nb += t.blds ? t.blds.length : 0; const tp = People.pick({kid: o.kid, rural: nb < 400}); if (tp) return People.make(tp); }
   if (o.kid) return Human.make({age: 'kid'});
   const fm = Math.random() < .5, face = Human.pickFace({fem: fm}); return Human.make(face ? {face} : {fem: fm});
 }

@@ -37,13 +37,30 @@ def segment(path):
     # gölge ve zemin: renk tonu nötr, yalnız alt bölgede; koyu gölge ya da açık zemin
     shadow = low & (chroma < 14) & (lum > blum * .55) & (lum < blum * 1.25)
     gx = np.abs(nd.sobel(lum, 1)) + np.abs(nd.sobel(lum, 0))
-    cand = ((d < 16) & (gx < 40)) | (low & (drow < 18) & (gx < 45)) | shadow
+    # yerel doku: düz arka plan çok pürüzsüz; beyaz önlük gibi arka planla aynı renkte giysi kıvrım/kenar taşır
+    mu = nd.uniform_filter(lum, 5); sd5 = np.sqrt(np.maximum(nd.uniform_filter(lum * lum, 5) - mu * mu, 0))
+    dark = (shadow & (lum < blum * .97)) | ((np.arange(h)[:, None] > h * .86) & (chroma < 10) & (lum > blum * .85) & (lum < blum * 1.2) & (sd5 < 6) & (gx < 60))  # gölge ve açık zemin            # gölge: arka plandan koyu (önlük/beyaz giysi değil)
+    cand = (((d < 16) & (gx < 40)) | (low & (drow < 18) & (gx < 45)) | (shadow & (gx < 45))) & (sd5 < 2.5) | dark
     # kenardan bağlı arka plan
-    lab, _ = nd.label(cand)
+    # dar kanalları kes (önlük gibi arka planla aynı renkli giysiye sızma olmasın), sonra kenardan bağlı olanı geri büyüt
+    co = nd.binary_opening(cand, iterations=3)
+    lab, _ = nd.label(co)
     border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     bgm = np.isin(lab, list(border))
+    for _ in range(4): bgm = nd.binary_dilation(bgm) & cand
+    # alt bölge (bacak arası zemin): kanal kesmeden, kenara/arka plana bağlı aday bölgeler
+    lab2, _ = nd.label(cand & low)
+    hit = set(np.unique(lab2[bgm & low])) | set(np.unique(np.concatenate([lab2[-1], lab2[:, 0], lab2[:, -1]])))
+    hit.discard(0); bgm |= np.isin(lab2, list(hit))
+    # zemin lekeleri: alt bölgede, bacak hizasının dışındaki nötr açık pikseller
+    ys = int(h * .84); cols = np.where(~bgm[ys])[0]
+    if len(cols):
+        mg = int(h * .08); out = np.ones(w, bool); out[max(0, cols.min() - mg):cols.max() + mg] = False
+        bgm |= low & (chroma < 14) & (lum > blum * .85) & out[None, :]
     fg = ~bgm
     fg = nd.binary_opening(fg, iterations=1)
+    # alt bölgede ince yatay çizgiler (zemin-duvar birleşimi) gitsin
+    thin = fg & ~nd.binary_opening(fg, structure=np.ones((7, 1), bool)); fg &= ~(thin & low)
     lab, n = nd.label(fg)
     if n == 0: raise RuntimeError('kişi yok ' + path)
     sizes = nd.sum(fg, lab, range(1, n + 1)); fg = lab == (1 + int(np.argmax(sizes)))
