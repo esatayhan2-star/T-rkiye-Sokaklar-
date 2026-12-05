@@ -46,10 +46,14 @@ def area_kind(t):
     n, l, le = t.get('natural'), t.get('landuse'), t.get('leisure')
     if n == 'water' or l in ('reservoir', 'basin') or t.get('waterway') == 'riverbank':
         return 'w'
-    if le in ('park', 'garden', 'pitch', 'golf_course') or l in ('grass', 'recreation_ground', 'cemetery', 'meadow', 'village_green'):
+    if l == 'cemetery' or t.get('amenity') == 'grave_yard':
+        return 'c'
+    if le in ('park', 'garden', 'pitch', 'golf_course') or l in ('grass', 'recreation_ground', 'meadow', 'village_green'):
         return 'p'
     if n == 'wood' or l == 'forest':
         return 'n' if t.get('leaf_type') == 'needleleaved' else ('m' if t.get('leaf_type') == 'mixed' else 'f')
+    if t.get('aeroway') == 'apron':
+        return 'r'
     if l in ('farmland', 'orchard', 'vineyard'):
         return 'g'
     return None
@@ -88,6 +92,12 @@ def pcat(t):
     sh = t.get('shop')
     if sh:
         return SHOP.get(sh, 11)
+    if t.get('railway') == 'subway_entrance' or (t.get('railway') == 'entrance' and t.get('subway') == 'yes'):
+        return 43
+    if t.get('railway') in ('station', 'halt', 'tram_stop') or (t.get('public_transport') == 'station' and t.get('railway')):
+        return 44
+    if t.get('public_transport') == 'platform' and t.get('bus') == 'yes' and t.get('highway') != 'bus_stop':
+        return 24
     hw = t.get('highway')
     if hw in STREET:
         return STREET[hw]
@@ -140,7 +150,7 @@ class H(osmium.SimpleHandler):
             return
         lon, lat = nd.location.lon, nd.location.lat
         tx, ty = tile(lon, lat, 14)
-        nm = clean(t.get('name') or t.get('subject') or '') if c in (28, 34, 35, 36, 38) else ''
+        nm = clean(t.get('name') or t.get('subject') or '') if c in (28, 34, 35, 36, 38, 44) else ''
         out(tx, ty, f"P\t{tx}\t{ty}\t{c}\t{int(round(lon*1e6))},{int(round(lat*1e6))}\t{nm}\n")
         self.n[3] += 1
 
@@ -198,6 +208,25 @@ class H(osmium.SimpleHandler):
                     out(tx, ty, f"P\t{tx}\t{ty}\t{c}\t{int(round(cx*1e6))},{int(round(cy*1e6))}\n")
                 out(tx, ty, f"B\t{tx}\t{ty}\t{h}\t{bk}\t{';'.join(f'{a},{b}' for a, b in pts[:-1])}\n")
                 self.n[1] += 1
+            elif (t.get('railway') in ('rail', 'subway', 'light_rail', 'tram', 'narrow_gauge', 'monorail') or t.get('aeroway') in ('runway', 'taxiway')) and len(w.nodes) >= 2 and not w.is_closed():
+                rw, aw = t.get('railway'), t.get('aeroway')
+                tun = t.get('tunnel') not in (None, 'no') or t.get('location') == 'underground' or t.get('layer', '0').startswith('-')
+                if aw:
+                    k = 11 if aw == 'runway' else 12
+                elif tun:
+                    k = 13 if rw in ('subway', 'light_rail', 'rail') else 0
+                else:
+                    k = {'rail': 7, 'narrow_gauge': 7, 'subway': 8, 'monorail': 8, 'light_rail': 9, 'tram': 10}[rw]
+                if not k:
+                    return
+                if t.get('bridge') not in (None, 'no') and k != 13:
+                    k += 20
+                pts = [(int(round(n.lon * 1e6)), int(round(n.lat * 1e6))) for n in w.nodes]
+                for i in range(0, len(pts) - 1, 30):
+                    seg = pts[i:i + 31]
+                    tx, ty = tile(seg[0][0] / 1e6, seg[0][1] / 1e6, 14)
+                    out(tx, ty, f"L\t{tx}\t{ty}\t{k}\t{';'.join(f'{a},{b}' for a, b in seg)}\n")
+                self.n[4] += 1
             elif (t.get('barrier') in LKIND or t.get('natural') == 'tree_row') and len(w.nodes) >= 2:
                 k = 5 if t.get('natural') == 'tree_row' else LKIND[t.get('barrier')]
                 pts = [(int(round(n.lon * 1e6)), int(round(n.lat * 1e6))) for n in w.nodes]
