@@ -221,5 +221,5 @@ function pose(h, dt, v) {
   J.wrL.rotation.x = J.wrR.rotation.x = .05;
   if (h.phone && run < .3) { J.shR.rotation.x = .35; J.shR.rotation.z = .12; J.elR.rotation.x = 1.45; J.wrR.rotation.x = .1; J.wrR.rotation.y = -.4; }
 }
-window.Human = {make, pose, MAT, merge};
+window.Human = {make, pose, MAT, merge, lathe};
 })();

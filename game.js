@@ -818,19 +818,18 @@ const P = {y: 0, pitch: 0, x: 0, z: 0, h: 0, v: 0, steer: 0, nitro: 0.6, cam: 0,
 // İstanbul Adaları: motorlu araç yok — atlı faytonlar (iki at, siyah fayton, katlanır körük, arabacı)
 const ADALAR = (x, z) => { const lon = iMX(x), lat = iMZ(z); return lat > 40.84 && lat < 40.92 && lon > 29.03 && lon < 29.14; };
 const FAYTON = (() => { const P = [], brown = ['#5a3a22', '#7a5230', '#2e2420', '#c9b8a0'];
-  for (const [hx, hc] of [[-.45, 0], [.45, 1]]) { const c = brown[hc], z0 = -3.1; // at: gövde, boyun, baş, bacaklar, kuyruk, koşum
-    P.push([CY(.36, .38, 1.7, 10), c, hx, 1.35, z0, Math.PI / 2], [SP(.38), c, hx, 1.35, z0 - .85], [SP(.4), c, hx, 1.38, z0 + .82], [CY(.17, .26, .95, 8), c, hx, 1.85, z0 - 1.05, -.75], [BX(.24, .26, .62), c, hx, 2.2, z0 - 1.48, .5],
-      [BX(.06, .1, .5), '#1d1d1d', hx, 2.1, z0 - .95, -.7], [CY(.05, .1, .9, 6), '#1d1d1d', hx, 1.15, z0 + 1.25, .5]);
-    for (const [lx, lz] of [[-.17, -.7], [.17, -.7], [-.17, .7], [.17, .7]]) P.push([CY(.065, .085, 1.15, 6), c, hx + lx, .58, z0 + lz], [BX(.12, .1, .16), '#222', hx + lx, .05, z0 + lz]);
-    P.push([BX(.05, .05, 2.6), '#3a2a1e', hx, 1.3, z0 + 1.6], [BX(.72, .12, .1), '#7a1d1d', hx, 1.55, z0 - .3]); }
+  P.push([BX(.07, .07, 3.0), '#3a2a1e', 0, 1.05, -2.2], [BX(1.3, .05, .05), '#3a2a1e', 0, 1.05, -1.0]); // ok ve kıyı (atlar Horse modülünden)
   P.push([BX(1.5, .7, 2.4), '#151515', 0, 1.05, .4], [BX(1.55, .08, 2.45), '#c9a24a', 0, 1.42, .4], [BX(1.3, .5, .9), '#6e1414', 0, 1.6, 1.0], [BX(1.05, .5, .5), '#151515', 0, 1.65, -.95], [BX(.9, .12, .4), '#6e1414', 0, 1.95, -.95],
     [new THREE.CylinderGeometry(.9, .9, 1.45, 12, 1, true, 0, Math.PI), '#1a1a1a', 0, 2.0, 1.2, 0, Math.PI / 2], [CY(.04, .04, 2.2), '#888', 0, 2.25, -1.45, 0, 0]);
   for (const [wx, wz, r] of [[-.82, 1.25, .62], [.82, 1.25, .62], [-.78, -.55, .42], [.78, -.55, .42]]) P.push([new THREE.TorusGeometry(r, .05, 5, 16), '#2a2a2a', wx, r + .02, wz, 0, 0, Math.PI / 2], [CY(.08, .08, .1, 8), '#c9a24a', wx, r + .02, wz, 0, Math.PI / 2]);
-  P.push(...man(1.75, '#2b3a55', 0, -1.0, .55)); // arabacı
   const g = proto(P); g.userData.keep = true; return g; })();
 window.__fay = () => { const f = traffic.find(c => c.ada); return f ? [iMZ(f.z), iMX(f.x)] : null; };
 window.__dbg = () => JSON.stringify({ada: ADALAR(P.x, P.z), lat: iMZ(P.z), n: traffic.length, na: traffic.filter(c => c.ada).length, running, roads: [...tiles.values()].reduce((s, t) => s + t.roads.length, 0), cand: [...tiles.values()].reduce((s, t) => s + t.roads.filter(r => { const p = r.pts[0], d = Math.hypot(p[0] - P.x, p[1] - P.z); return d > 120 && d < 450; }).length, 0)});
-function makeFayton() { window.__traffic = traffic; const g = new THREE.Group(); g.add(new THREE.Mesh(FAYTON, propMat)); return g; }
+function makeFayton() { const g = new THREE.Group(); g.add(new THREE.Mesh(FAYTON, propMat)); const hs = [];
+  for (const hx of [-.48, .48]) { const h = Horse.make({harness: true}); h.g.position.set(hx, 0, -3.05); g.add(h.g); hs.push(h); } g.userData.horses = hs;
+  const d = Human.make({fem: false, style: 'jacket', phone: false, bag: false, backpack: false}); d.g.position.set(0, .98, -.95); const J = d.J; // oturan arabacı, dizgin elinde
+  J.thighL.rotation.x = J.thighR.rotation.x = 1.45; J.kneeL.rotation.x = J.kneeR.rotation.x = -1.4; J.shL.rotation.x = J.shR.rotation.x = .7; J.elL.rotation.x = J.elR.rotation.x = .9; J.shL.rotation.z = -.15; J.shR.rotation.z = .15; g.add(d.g);
+  return g; }
 window.__traffic = null; const traffic = [], TCOL = ['#ffd23f', '#2f7de1', '#ffffff', '#3cbf5a', '#f28c28', '#9b59d0', '#1e1e1e', '#e8e8e8', '#ffcf00'];
 function spawnTraffic() {
   if (traffic.length >= 22) return;
@@ -859,7 +858,7 @@ function stepTraffic(dt) {
     const dp = Math.hypot(c.x - P.x, c.z - P.z), ahead = Math.sin(c.h) * (P.x - c.x) - Math.cos(c.h) * (P.z - c.z);
     let v = dp < 12 && ahead > 0 ? 0 : c.v;
     if (!c.ada && tick % 4 == (k & 3)) c.stop = redAhead(c.x, c.z, b[0] - a[0], b[1] - a[1], L); if (c.stop) v = 0;
-    c.cv = (c.cv || 0) + (v - (c.cv || 0)) * Math.min(1, dt * 3); c.t += c.cv * dt / L; spin(c.m, c.cv * dt); if (c.m.userData.siren) siren(c.m, false);
+    c.cv = (c.cv || 0) + (v - (c.cv || 0)) * Math.min(1, dt * 3); c.t += c.cv * dt / L; spin(c.m, c.cv * dt); if (c.m.userData.siren) siren(c.m, false); if (c.m.userData.horses && dp < 160) for (const h of c.m.userData.horses) Horse.pose(h, dt, c.cv);
     if (c.t >= 1) { c.t = 0; c.i = j; continue; }
     const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, off = c.r.ow ? 0 : c.r.w / 4;
     c.x = a[0] + (b[0] - a[0]) * c.t + nx * off; c.z = a[1] + (b[1] - a[1]) * c.t + nz * off;
