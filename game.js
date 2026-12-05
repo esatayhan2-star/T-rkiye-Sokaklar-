@@ -560,8 +560,8 @@ function buildTile(key, T) {
       let best = 0, th = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > best) { best = l; th = Math.atan2(q[1] - p[1], q[0] - p[0]); } }
       const ux = Math.cos(th), uz = Math.sin(th); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const p of pts) { const u = p[0] * ux + p[1] * uz, v = -p[0] * uz + p[1] * ux; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
       const W2 = (u, v) => [u * ux - v * uz, u * uz + v * ux], tw = Math.max(3, Math.min(8, (v1 - v0) * .35)), [tx2, tz2] = W2(u0 + tw / 2, (v0 + v1) / 2), top = b1 + h, ry = -th;
-      MQ.push([BX(tw, 12, tw), '#e2d9c6', tx2, top + 6 - 2, tz2, 0, 0, ry], [BX(tw * .6, 2.2, .1), '#2e3a44', tx2, top + 7, tz2, 0, 0, ry], [CO(tw * .78, tw * 1.4, 4), '#7f8b94', tx2, top + 10 + tw * .7, tz2, 0, 0, ry + Math.PI / 4]);
-      const [rx2, rz2] = W2((u0 + u1) / 2 + tw / 2, (v0 + v1) / 2); MQ.push([new THREE.CylinderGeometry(0.01, (v1 - v0) * .55, u1 - u0 - tw, 4, 1).rotateZ(Math.PI / 2).rotateX(Math.PI / 4).scale(1, .45, 1), '#a4553c', rx2, top + (v1 - v0) * .12, rz2, 0, 0, ry]);
+      MQ.push([BX(tw, 12, tw), '#e2d9c6', tx2, top + 6 - 2, tz2, 0, 0, ry], [BX(tw * .6, 2.2, .1), '#2e3a44', tx2, top + 7, tz2, 0, 0, ry], [CO(tw * .78, tw * 1.4, 4), '#7f8b94', tx2, top + 10 + tw * .7, tz2, 0, 0, ry + Math.PI / 4], [BX(.18, 2.2, .18), '#d4a83a', tx2, top + 10 + tw * 1.4 + 1.1, tz2, 0, 0, ry], [BX(1.3, .18, .18), '#d4a83a', tx2, top + 10 + tw * 1.4 + 1.5, tz2, 0, 0, ry]);
+      const [rx2, rz2] = W2((u0 + u1) / 2 + tw / 2, (v0 + v1) / 2); MQ.push([new THREE.CylinderGeometry((v1 - v0) * .58, (v1 - v0) * .58, u1 - u0 - tw, 3, 1).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).scale(1, .55, 1), '#a4553c', rx2, top + (v1 - v0) * .12, rz2, 0, 0, ry]);
     }
     if (kind == 5 && area > 40 && !b.noProc) { // gerçekçi cami: binanın yönüne göre (en uzun kenar) yerleşen kubbe düzeni
       let best = 0, th = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > best) { best = l; th = Math.atan2(q[1] - p[1], q[0] - p[0]); } }
@@ -773,7 +773,11 @@ function buildStep() { // her karede en fazla bir karo kur
   for (const [x, y] of wantKeys) {
     const k = x + '_' + y; if (tiles.has(k)) continue;
     const B = getBundle((x >> 2) + '_' + (y >> 2)); if (!B) { missing++; continue; }
-    if (B[k]) { buildTile(k, B[k]); return missing + 1; } else tiles.set(k, {grp: new THREE.Group(), segs: [], blds: [], keysS: [], keysB: [], roads: []});
+    if (B[k]) { buildTile(k, B[k]); return missing + 1; } else { // verisi olmayan karo: çoğunlukla açık deniz
+      const t = {grp: new THREE.Group(), segs: [], blds: [], keysS: [], keysB: [], roads: []}, n = 2 ** 14, ax = ((x / n) - 0.5) * TWOPI_RE, az = ((y / n) - 0.5) * TWOPI_RE, w = TWOPI_RE / n;
+      const empty = !Object.keys(B).length, hc = empty ? -5 : H(ax + w / 2, az + w / 2);
+      if (hc < 0.5) { const g = new THREE.PlaneGeometry(w * 1.01, w * 1.01); g.rotateX(-Math.PI / 2); g.translate(w / 2, 0.02, w / 2); t.grp.add(new THREE.Mesh(g, seaMat)); t.grp.position.set(ax - OX, 0, az - OZ); S.add(t.grp); }
+      tiles.set(k, t); }
   }
   return missing;
 }
