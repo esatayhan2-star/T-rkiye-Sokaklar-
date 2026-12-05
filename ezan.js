@@ -9,7 +9,7 @@
   const fixA = a => a - 360 * Math.floor(a / 360), fixH = a => a - 24 * Math.floor(a / 24);
   // Diyanet: imsak 18°, yatsı 17°, ikindi asr-ı evvel (gölge = boy), temkinler (dk)
   const CFG = {fajr: 18, isha: 17, asr: 1, tz: 3, off: {sunrise: -7, dhuhr: 5, asr: 4, maghrib: 7, fajr: 0, isha: 0},
-    sabahSonra: 60, sabahGunesOncesi: 30}; // Ramazan dışında sabah ezanı: imsak + 60 dk (en geç güneşten 30 dk önce) — varsayım, ayarlanabilir
+    sabahSonra: 60, sabahGunesOncesi: 30}; // olağan düzen (Ramazan ve kış düzeni dışında): sabah ezanı imsak + ~60 dk (en geç güneşten 30 dk önce)
   const julian = (y, m, d) => { if (m <= 2) { y--; m += 12; } const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; };
   function sunPos(jd) {
     const D = jd - 2451545, g = fixA(357.529 + 0.98560028 * D), q = fixA(280.459 + 0.98564736 * D), L = fixA(q + 1.915 * sin(g) + 0.02 * sin(2 * g)), e = 23.439 - 0.00000036 * D;
@@ -36,16 +36,38 @@
   }
   const NAMES = {sabah: 'Sabah', ogle: 'Öğle', ikindi: 'İkindi', aksam: 'Akşam', yatsi: 'Yatsı'};
   // Diyanet'in ilan ettiği Ramazan aralıkları (ilk oruç günü, son oruç günü); bilinmeyen yıllarda tablo usulü − 1 gün
-  const RAMAZAN = {2026: ['2026-02-19', '2026-03-19']};
+  const RAMAZAN = {2025: ['2025-03-01', '2025-03-29'], 2026: ['2026-02-19', '2026-03-19'], 2027: ['2027-02-08', '2027-03-08']};
   function isRamazan(y, m, d) {
     const s = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'), r = RAMAZAN[y];
     if (r) return s >= r[0] && s <= r[1];
     const p = new Date(Date.UTC(y, m - 1, d - 1)); return hijri(p.getUTCFullYear(), p.getUTCMonth() + 1, p.getUTCDate()).m == 9;
   }
+  // ---- sabah ezanı düzeni (data/sabah_ezani.json; kaynaklar dosyada)
+  // Ramazan'da ve il müftülüklerinin her yıl ilan ettiği "kış düzeni"nde (kasım başı → Ramazan Bayramı sabahı) sabah ezanı imsak vaktinde okunur,
+  // cemaatle namaz ezandan 30 dk sonra kılınır. Yılın geri kalanında ezan imsaktan sonra okunur (olağan düzen).
+  let SE = null; fetch('data/sabah_ezani.json').then(r => r.json()).then(j => { SE = j; cache = {}; }).catch(() => {});
+  const pipLL = (ring, lon, lat) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > lat) != (b[1] > lat) && lon < (b[0] - a[0]) * (lat - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const inReg = (g, lon, lat) => !(lon < g.kutu[0] || lon > g.kutu[2] || lat < g.kutu[1] || lat > g.kutu[3]) && g.halkalar.some(r => pipLL(r, lon, lat));
+  const iso = (y, m, d) => y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  const bayramC = {};
+  function bayram(y) { // y yılının ilk yarısında biten Ramazan'ın bayram günü ('YYYY-AA-GG'); yoksa null
+    if (y in bayramC) return bayramC[y]; let last = null;
+    for (let t = Date.UTC(y, 0, 1); t < Date.UTC(y, 6, 1); t += 864e5) { const D = new Date(t); if (isRamazan(y, D.getUTCMonth() + 1, D.getUTCDate())) last = t; }
+    return bayramC[y] = last == null ? null : new Date(last + 864e5).toISOString().slice(0, 10);
+  }
+  function kisDuzeni(lat, lon, y, m, d) { // -> {uygula, bolge, kesinlik, bas, bit}
+    if (!SE) return {uygula: false, bolge: null, kesinlik: 'veri yok'};
+    const s = iso(y, m, d), Y0 = m >= 7 ? y : y - 1; // kış mevsiminin başladığı yıl
+    const g = SE.bolgeler.find(b => inReg(b, lon, lat)) || (lon < SE.varsayilan.batiSinir ? SE.varsayilan : {ad: SE.varsayilan.ad, uygula: false, kesinlik: 'tahmini'});
+    if (g.uygula === false) return {uygula: false, bolge: g.ad, kesinlik: g.kesinlik || 'kaynaklı'};
+    const R = bayram(Y0 + 1), kuralBit = R && R >= (Y0 + 1) + '-02-01' && R <= (Y0 + 1) + '-04-30' ? R : (Y0 + 1) + '-03-01'; // Ramazan şubat–nisanda bitiyorsa bayram sabahına, yoksa 1 Mart'a kadar
+    const dn = g.donem && g.donem[Y0], bas = dn ? dn[0] : Y0 + '-' + g.bas, bit = dn && dn[1] ? dn[1] : kuralBit;
+    return {uygula: s >= bas && s < bit, bolge: g.ad, kesinlik: dn ? 'kaynaklı' : (g.kesinlik || 'tahmini'), bas, bit};
+  }
   function vakitler(lat, lon, y, m, d) {
-    const t = times(lat, lon, y, m, d), ram = isRamazan(y, m, d);
-    const sabah = ram ? t.fajr : Math.max(t.fajr, Math.min(t.fajr + CFG.sabahSonra, t.sunrise - CFG.sabahGunesOncesi));
-    return {imsak: t.fajr, gunes: t.sunrise, ramazan: ram, ezan: {sabah, ogle: t.dhuhr, ikindi: t.asr, aksam: t.maghrib, yatsi: t.isha}};
+    const t = times(lat, lon, y, m, d), ram = isRamazan(y, m, d), kis = kisDuzeni(lat, lon, y, m, d);
+    const sabah = ram || kis.uygula ? t.fajr : Math.max(t.fajr, Math.min(t.fajr + CFG.sabahSonra, t.sunrise - CFG.sabahGunesOncesi));
+    return {imsak: t.fajr, gunes: t.sunrise, ramazan: ram, kis, ezan: {sabah, ogle: t.dhuhr, ikindi: t.asr, aksam: t.maghrib, yatsi: t.isha}};
   }
 
   // ---------- ses
@@ -114,7 +136,7 @@
   }
   function setVol(v) { vol = Math.max(0, Math.min(100, v)); localStorage.setItem('ezanVol', vol); if (master) master.gain.setTargetAtTime(vol / 100, ctx.currentTime, 0.1); if (vol <= 0 && ctx) stopAll(); }
   const fmt = mn => String(Math.floor(mn / 60) % 24).padStart(2, '0') + ':' + String(((mn % 60) + 60) % 60).padStart(2, '0');
-  window.Ezan = {times, hijri, isRamazan, vakitler, update, setVol, unlock, fmt, NAMES, CFG,
+  window.Ezan = {times, hijri, isRamazan, vakitler, kisDuzeni, bayram, update, setVol, unlock, fmt, NAMES, CFG,
     get vol() { return vol; }, get state() { return state; }, get playing() { return nodes.size; },
     get _dbg() { return {ctx, master, buf, n: nodes.size, mosques: mq.length}; },
     _shift(ms) { shift = ms; stopAll(); }}; // test için: saati kaydır

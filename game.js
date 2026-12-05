@@ -1230,7 +1230,7 @@ function ezanMenu() { // menüde ezan ayarı ve bugünün gerçek vakitleri (oyu
   if (!window.Ezan || !$('ezvol')) return; $('ezvol').value = Ezan.vol; $('ezv').textContent = Ezan.vol ? '%' + Ezan.vol : 'kapalı';
   if (!place) { $('ezvt').textContent = ''; return; }
   const L = new Date(Date.now() + 3 * 3600e3), v = Ezan.vakitler(iMZ(P.z), iMX(P.x), L.getUTCFullYear(), L.getUTCMonth() + 1, L.getUTCDate());
-  $('ezvt').textContent = 'Bugün ' + place + ': ' + Object.entries(v.ezan).map(([k, m]) => Ezan.NAMES[k] + ' ' + Ezan.fmt(m)).join(' · ') + (v.ramazan ? ' · Ramazan (sabah ezanı imsakta)' : '');
+  $('ezvt').textContent = 'Bugün ' + place + ': ' + Object.entries(v.ezan).map(([k, m]) => Ezan.NAMES[k] + ' ' + Ezan.fmt(m)).join(' · ') + (v.ramazan ? ' · Ramazan (sabah ezanı imsakta)' : v.kis && v.kis.uygula ? ' · Kış düzeni (sabah ezanı imsakta)' : '');
 }
 if ($('ezvol')) $('ezvol').oninput = e => { Ezan.setVol(+e.target.value); Ezan.unlock(); ezanMenu(); };
 $('cities').innerHTML = Object.keys(CITIES).map(c => `<button data-c="${c}">${c}</button>`).join('');
