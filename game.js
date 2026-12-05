@@ -393,10 +393,10 @@ function buildTile(key, T) {
     const name = r[1] >= 0 ? T.n[r[1]] : '';
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i];
-      const s = [a[0] + ax, a[1] + az, b[0] + ax, b[1] + az, w, name, cls, ow, bh ? bh[i - 1] : null, bh ? bh[i] : null];
+      const s = [a[0] + ax, a[1] + az, b[0] + ax, b[1] + az, w, name, cls, ow, bh ? bh[i - 1] : null, bh ? bh[i] : null, sideW && !bh ? sideW : 0];
       tile.segs.push(s); gadd(segGrid, s[0], s[1], s[2], s[3], s, tile.keysS);
     }
-    tile.roads.push({pts: pts.map(p => [p[0] + ax, p[1] + az]), w, cls, ow, name});
+    tile.roads.push({pts: pts.map(p => [p[0] + ax, p[1] + az]), w, cls, ow, name, sw: sideW && !bh ? sideW : 0});
     // kavşak diskleri
     for (const p of [pts[0], pts[pts.length - 1]]) { const k = Math.round(p[0] * 2) + ',' + Math.round(p[1] * 2); if (nodeCount.get(k) > 1) disc(geo[3], p, w / 2 * 1.02, y + 0.002); }
   });
@@ -794,7 +794,7 @@ function makeCar(color) {
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 4.6), new THREE.MeshBasicMaterial({map: softShadow, transparent: true, opacity: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4})); sh.scale.set(1.25, 1.15, 1); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.22; g.add(sh);
   return g;
 }
-const car = makeCar('#e30a17'); S.add(car);
+let car = makeCar('#e30a17'); S.add(car);
 const P = {y: 0, pitch: 0, x: 0, z: 0, h: 0, v: 0, steer: 0, nitro: 0.6, cam: 0, off: false, slip: 0};
 // ---------- trafik
 // İstanbul Adaları: motorlu araç yok — atlı faytonlar (iki at, siyah fayton, katlanır körük, arabacı)
@@ -845,13 +845,105 @@ function stepTraffic(dt) {
     const th = Math.atan2(b[0] - a[0], -(b[1] - a[1])); let d = ((th - c.h + Math.PI * 3) % (Math.PI * 2)) - Math.PI; c.h += d * Math.min(1, dt * 8);
     c.m.position.set(c.x - OX, H(c.x, c.z) + 0.15, c.z - OZ); c.m.rotation.y = -c.h;
     if (dp > 650) { S.remove(c.m); traffic.splice(k, 1); continue; }
-    if (dp < 3.6) { const ux = (P.x - c.x) / (dp || 1), uz = (P.z - c.z) / (dp || 1); P.x += ux * (3.6 - dp); P.z += uz * (3.6 - dp); P.v *= 0.6; shake = 0.5; }
+    const cr = onFoot ? 2.2 : 3.6; if (dp < cr) { const ux = (P.x - c.x) / (dp || 1), uz = (P.z - c.z) / (dp || 1); P.x += ux * (cr - dp); P.z += uz * (cr - dp); P.v *= 0.6; if (!onFoot) shake = 0.5; }
+  }
+}
+// ---------- insanlar: oyuncu yaya modu (G: in / bin) ve kaldırımlarda yürüyen insanlar
+const ME = Human.make({fem: false, old: false, style: 'jacket', hairStyle: 'short', glasses: false, phone: false, backpack: false, bag: false, beard: false, watch: true, h: 1.78, jacket: '#1d2026', top: '#e9e6df', pants: '#2f4a72', shoes: ['#f4f4f2', '#d8d8d4']});
+ME.g.visible = false; S.add(ME.g);
+let onFoot = false; const PK = {x: 0, z: 0, h: 0, y: 0, pitch: 0}; // inilen (park edilmiş) araba
+const parked = []; // daha önce bırakılan arabalar {m, x, z, h, y}
+const peds = [], PED_MAX = MOBILE ? 10 : 18;
+function toast(t) { const e = $('st'); e.style.display = 'block'; e.textContent = t; clearTimeout(toast.k); toast.k = setTimeout(() => { e.style.display = 'none'; }, 2200); }
+function walkY(x, z) { const [d, sg] = nearRoad(x, z, 1), g = GH(x, z); if (sg && sg[8] != null && d < 1.5) return g + .2; if (sg && sg[10] && d > .02 && d < sg[10] + .3) return g + .37; if (sg && d <= .02) return g + .2; return g + .1; }
+function freeHuman(h) { S.remove(h.g); h.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+function toggleFoot() {
+  if (!running) return;
+  if (!onFoot) {
+    if (Math.abs(P.v) > 3) { toast('Önce dur, sonra in'); return; }
+    PK.x = P.x; PK.z = P.z; PK.h = P.h; PK.y = P.y; PK.pitch = P.pitch;
+    let ex = P.x - Math.cos(P.h) * 1.7, ez = P.z - Math.sin(P.h) * 1.7; // sürücü kapısı: sol
+    if (inBuilding(ex, ez)) { ex = P.x + Math.cos(P.h) * 1.7; ez = P.z + Math.sin(P.h) * 1.7; }
+    P.x = ex; P.z = ez; P.v = 0; P.steer = 0; P.slip = 0; P.pitch = 0; onFoot = true; ME.g.visible = true; LOOK.yaw = 0; $('bg').textContent = '🚗 Arabaya bin (G)';
+    return;
+  }
+  let best = null, bd = 4.2;
+  { const d = Math.hypot(PK.x - P.x, PK.z - P.z); if (d < bd) { best = {own: 1}; bd = d; } }
+  for (const c of parked) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (d < bd) { best = {pk: c}; bd = d; } }
+  for (const c of traffic) { if (c.ada) continue; const d = Math.hypot(c.x - P.x, c.z - P.z); if (d < bd) { best = {tr: c}; bd = d; } }
+  if (!best) { toast('Bir arabaya yaklaş (4 m)'); return; }
+  if (!best.own) { // başka arabaya geç: eski araba olduğu yerde park halinde kalır
+    parked.push({m: car, x: PK.x, z: PK.z, h: PK.h, y: PK.y}); if (parked.length > 6) S.remove(parked.shift().m);
+    const c = best.pk || best.tr;
+    if (best.pk) parked.splice(parked.indexOf(c), 1);
+    else { traffic.splice(traffic.indexOf(c), 1); const dh = Human.make(); dh.g.position.set(c.x - OX, 0, c.z - OZ); S.add(dh.g); // sürücü iner, kaldırıma yürür
+      peds.push({h: dh, r: c.r, i: c.i, dir: c.dir, t: c.t, side: 1, v: 1.4, x: c.x - Math.cos(c.h) * 1.7, z: c.z - Math.sin(c.h) * 1.7, hd: c.h, ox: 0, oz: 0, wait: 0, free: 3}); }
+    car = c.m; PK.x = c.x; PK.z = c.z; PK.h = c.h;
+  }
+  P.x = PK.x; P.z = PK.z; P.h = PK.h; P.v = 0; onFoot = false; ME.g.visible = false; $('bg').textContent = '🚶 Arabadan in (G)';
+}
+function stepFoot(dt) {
+  const f = K.w || K.arrowup || K.tf, b = K.s || K.arrowdown || K.tb, l = K.a || K.arrowleft || K.tl, r = K.d || K.arrowright || K.tr, run = K.shift || K.n || K.tn;
+  const ana = Math.abs(K.ts || 0) > .05 ? K.ts : 0;
+  P.h += (ana || ((r ? 1 : 0) - (l ? 1 : 0))) * 2.4 * dt;
+  const tv = f ? (run ? 5.4 : 1.6) : b ? -1.1 : 0; P.v += (tv - P.v) * Math.min(1, dt * 5);
+  const nx = P.x + Math.sin(P.h) * P.v * dt, nz = P.z - Math.cos(P.h) * P.v * dt;
+  let blocked = inBuilding(nx, nz) || H(nx, nz) < -0.5;
+  if (!blocked) { const cs = [{x: PK.x, z: PK.z, h: PK.h}, ...parked]; for (const c of cs) { const dx = nx - c.x, dz = nz - c.z, fw = Math.abs(dx * Math.sin(c.h) - dz * Math.cos(c.h)), sd = Math.abs(dx * Math.cos(c.h) + dz * Math.sin(c.h)); if (fw < 2.3 && sd < 1.15) blocked = true; } }
+  if (!blocked) { P.x = nx; P.z = nz; } else P.v *= .2;
+  const [od, seg] = nearRoad(P.x, P.z); P.off = od > 3; if (seg && od < 4) { curName = seg[5]; curCls = seg[6]; } else { curName = ''; curCls = 0; }
+  return false;
+}
+function spawnPed() {
+  if (peds.length >= PED_MAX) return;
+  const cands = []; for (const t of tiles.values()) for (const r of t.roads) if (r.sw && r.pts.length > 1) { const p = r.pts[r.pts.length >> 1], d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > 25 && d < 120) cands.push(r); }
+  if (!cands.length) return;
+  for (let k = 0; k < 3; k++) {
+    const r = cands[Math.floor(Math.random() * cands.length)], i = Math.floor(Math.random() * (r.pts.length - 1)), dir = Math.random() < .5 ? 1 : -1, side = Math.random() < .5 ? 1 : -1, t = Math.random();
+    const a = r.pts[i], b = r.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, off = side * (r.w / 2 + r.sw * .55);
+    const x = a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * off, z = a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * off;
+    if (inBuilding(x, z) || Math.hypot(x - P.x, z - P.z) < 20) continue;
+    const h = Human.make(); S.add(h.g); const ii = dir > 0 ? i : i + 1;
+    peds.push({h, r, i: ii, dir, t: dir > 0 ? t : 1 - t, side, v: h.old ? .85 + Math.random() * .25 : 1.1 + Math.random() * .5, x, z, hd: 0, ox: 0, oz: 0, wait: Math.random() < .15 ? 4 + Math.random() * 10 : 0}); return;
+  }
+}
+function pedNext(p) {
+  const end = p.r.pts[p.i], opts = [];
+  for (const t of tiles.values()) for (const r of t.roads) { if (r === p.r || !r.sw) continue; const a = r.pts[0], b = r.pts[r.pts.length - 1];
+    if (Math.abs(a[0] - end[0]) < 1 && Math.abs(a[1] - end[1]) < 1) opts.push([r, 1]); else if (Math.abs(b[0] - end[0]) < 1 && Math.abs(b[1] - end[1]) < 1) opts.push([r, -1]); }
+  if (!opts.length || Math.random() < .15) { p.dir *= -1; p.side *= -1; return; }
+  const [r, d] = opts[Math.floor(Math.random() * opts.length)]; p.r = r; p.dir = d; p.i = d > 0 ? 0 : r.pts.length - 1;
+}
+window.__ped = () => { let b = null, bd = 1e9; for (const p of peds) { const d = Math.hypot(p.x - P.x, p.z - P.z); if (d < bd && p.wait <= 0) { bd = d; b = p; } } return b ? [iMZ(b.z), iMX(b.x), peds.length, onFoot] : [0, 0, peds.length, onFoot]; };
+function stepPeds(dt) {
+  for (let k = peds.length - 1; k >= 0; k--) {
+    const p = peds[k], dp = Math.hypot(p.x - P.x, p.z - P.z);
+    if (dp > 170) { freeHuman(p.h); peds.splice(k, 1); continue; }
+    let v = p.v;
+    if (p.wait > 0) { p.wait -= dt; v = 0; }
+    else if (p.free > 0) { p.free -= dt; const a = p.r.pts[p.i]; p.x += Math.sin(p.hd) * v * dt; p.z -= Math.cos(p.hd) * v * dt; if (p.free <= 0) { p.t = 0; p.i = Math.max(0, Math.min(p.r.pts.length - 1, p.i)); } }
+    else {
+      let j = p.i + p.dir; if (j < 0 || j >= p.r.pts.length) { pedNext(p); p.t = 0; j = p.i + p.dir; if (j < 0 || j >= p.r.pts.length) continue; }
+      const a = p.r.pts[p.i], b = p.r.pts[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || .01;
+      p.t += v * dt / L; if (p.t >= 1) { p.t = 0; p.i = j; continue; }
+      const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, off = p.side * p.dir * (p.r.w / 2 + p.r.sw * .55);
+      const tx = a[0] + (b[0] - a[0]) * p.t + nx * off, tz = a[1] + (b[1] - a[1]) * p.t + nz * off;
+      if (inBuilding(tx, tz)) { p.dir *= -1; p.side *= -1; p.i = j; p.t = 1 - p.t; continue; }
+      p.x += (tx - p.x) * Math.min(1, dt * 4); p.z += (tz - p.z) * Math.min(1, dt * 4);
+      const th = Math.atan2(b[0] - a[0], -(b[1] - a[1])); let d = ((th - p.hd + Math.PI * 3) % (Math.PI * 2)) - Math.PI; p.hd += d * Math.min(1, dt * 5);
+    }
+    // arabadan kaçınma: yaklaşan araba varsa kenara çekil
+    if (!onFoot && dp < 4.5 && Math.abs(P.v) > 1.5) { const ux = (p.x - P.x) / (dp || 1), uz = (p.z - P.z) / (dp || 1); p.ox += ux * (4.5 - dp) * dt * 4; p.oz += uz * (4.5 - dp) * dt * 4; }
+    p.ox *= 1 - Math.min(1, dt * .8); p.oz *= 1 - Math.min(1, dt * .8);
+    const wx = p.x + p.ox, wz = p.z + p.oz, vis = dp < 110; p.h.g.visible = vis;
+    if (vis) { p.h.g.position.set(wx - OX, walkY(wx, wz), wz - OZ); p.h.g.rotation.y = -p.hd; Human.pose(p.h, dt, v); }
+    if (onFoot && dp < .7) { const ux = (P.x - p.x) / (dp || 1), uz = (P.z - p.z) / (dp || 1); P.x += ux * (.7 - dp); P.z += uz * (.7 - dp); }
   }
 }
 // ---------- girdi
 const K = {};
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); K[k] = 1; if (k.startsWith('arrow') || k == ' ') e.preventDefault();
-  if (k == 'm') toggleMap(); if (k == 'c') P.cam = (P.cam + 1) % 3; if (k == 'r') snapToRoad(); if (k == 'escape') { closeMap(); openMenu(); } });
+  if (k == 'm') toggleMap(); if (k == 'c') P.cam = (P.cam + 1) % 3; if (k == 'r') snapToRoad(); if (k == 'g' || k == 'enter') toggleFoot(); if (k == 'escape') { closeMap(); openMenu(); } });
 addEventListener('keyup', e => K[e.key.toLowerCase()] = 0);
 addEventListener('blur', () => { for (const k in K) K[k] = 0; });
 for (const b of document.querySelectorAll('#touch button')) { const k = 't' + b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); K[k] = 1; if (navigator.vibrate) navigator.vibrate(8); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => K[k] = 0); b.addEventListener('contextmenu', e => e.preventDefault()); }
@@ -861,7 +953,7 @@ for (const b of document.querySelectorAll('#touch button')) { const k = 't' + b.
   st.addEventListener('pointermove', e => { if (e.pointerId === sid) upd(e.clientX); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) st.addEventListener(ev, e => { if (e.pointerId !== sid) return; sid = null; K.ts = 0; kn.style.transform = ''; kn.style.left = '50%'; }); }
 $('mini').addEventListener('click', () => { if (place) openMap(); });
-$('bc').onclick = () => P.cam = (P.cam + 1) % 3; $('bm').onclick = openMenu; $('br').onclick = snapToRoad; $('bdl').onclick = e => downloadAll(e.currentTarget); $('bopen').onclick = () => { openMap(); };
+$('bc').onclick = () => P.cam = (P.cam + 1) % 3; $('bg').onclick = toggleFoot; $('bm').onclick = openMenu; $('br').onclick = snapToRoad; $('bdl').onclick = e => downloadAll(e.currentTarget); $('bopen').onclick = () => { openMap(); };
 // ---------- yol sorguları
 function nearRoad(x, z, rad = 1) {
   let best = 1e9, seg = null; const i0 = Math.floor(x / GC), j0 = Math.floor(z / GC);
@@ -889,7 +981,7 @@ function openMenu() { running = false; $('menu').style.display = 'flex'; }
 $('cities').innerHTML = Object.keys(CITIES).map(c => `<button data-c="${c}">${c}</button>`).join('');
 $('cities').onclick = e => { const b = e.target.closest('button'); if (b) teleport(...CITIES[b.dataset.c], b.dataset.c); };
 function teleport(lat, lon, name) {
-  for (const k of [...tiles.keys()]) dropTile(k); for (const c of traffic) S.remove(c.m); traffic.length = 0;
+  for (const k of [...tiles.keys()]) dropTile(k); for (const c of traffic) S.remove(c.m); traffic.length = 0; for (const p of peds) freeHuman(p.h); peds.length = 0; for (const c of parked) S.remove(c.m); parked.length = 0; if (onFoot) { onFoot = false; ME.g.visible = false; $('bg').textContent = '🚶 Arabadan in (G)'; }
   OX = MX(lon); OZ = MZ(lat); P.x = OX; P.z = OZ; P.v = 0; P.h = 0; place = name || (lat.toFixed(3) + '°K ' + lon.toFixed(3) + '°D');
   $('menu').style.display = 'none'; closeMap(); spawnPending = true; running = false; updateTiles();
   cam.position.set(0, 6, 12);
@@ -940,11 +1032,12 @@ const LOOK = {yaw: 0, pitch: 0, drag: null, idle: 0};
   addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k == 'q') { LOOK.yaw += 0.15; LOOK.idle = 0; } if (k == 'e') { LOOK.yaw -= 0.15; LOOK.idle = 0; } if (k == 'v') LOOK.yaw = 0; }); }
 function camUpdate(dt, n) {
   const fx = Math.sin(P.h + LOOK.yaw), fz = -Math.cos(P.h + LOOK.yaw), sp = Math.abs(P.v), lx = P.x - OX, lz = P.z - OZ;
-  const cfg = [[9, 3.6], [16, 7.5], [0.3, 1.25]][P.cam];
+  const cfg = onFoot ? [[3.6, 1.95], [7.5, 3.6], [0.12, 1.62]][P.cam] : [[9, 3.6], [16, 7.5], [0.3, 1.25]][P.cam];
+  if (!LOOK.drag) { LOOK.idle += dt; if (LOOK.idle > 1.6 && (sp > 1 || onFoot && sp > .3)) { const k = Math.min(1, dt * 2.2); LOOK.yaw -= (((LOOK.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * k; LOOK.pitch -= LOOK.pitch * k; } } // bakmayı bırakınca gidiş yönüne dön
   if (P.cam == 2) cam.position.set(lx + fx * 0.3, P.y + cfg[1], lz + fz * 0.3);
   else { const k = LOOK.drag ? 1 : Math.min(1, dt * 5), cp = Math.cos(LOOK.pitch); cam.position.x += (lx - fx * cfg[0] * cp - cam.position.x) * k; cam.position.z += (lz - fz * cfg[0] * cp - cam.position.z) * k; cam.position.y += (Math.max(P.y + cfg[1] + Math.sin(LOOK.pitch) * cfg[0], H(cam.position.x + OX, cam.position.z + OZ) + 1.5) - cam.position.y) * k; }
   if (shake > 0) { cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake * 0.5; shake = Math.max(0, shake - dt * 2); }
-  cam.lookAt(lx + fx * 8, P.y + 1.3 + Math.sin(P.pitch) * 8 - (P.cam == 2 ? Math.sin(LOOK.pitch) * 8 : 0), lz + fz * 8); if (window.__fly) { const f = window.__fly; const [hx, hz] = [MX(f[1]) - OX, MZ(f[0]) - OZ]; cam.position.set(hx + f[3], H(MX(f[1]), MZ(f[0])) + f[2], hz + f[4]); cam.lookAt(hx, H(MX(f[1]), MZ(f[0])) + (f[2] < 20 ? 1.2 : 15), hz); }
+  cam.lookAt(lx + fx * 8, P.y + (onFoot ? 1.45 : 1.3) + Math.sin(P.pitch) * 8 - (P.cam == 2 ? Math.sin(LOOK.pitch) * 8 : 0), lz + fz * 8); if (window.__fly) { const f = window.__fly; const [hx, hz] = [MX(f[1]) - OX, MZ(f[0]) - OZ]; cam.position.set(hx + f[3], H(MX(f[1]), MZ(f[0])) + f[2], hz + f[4]); cam.lookAt(hx, H(MX(f[1]), MZ(f[0])) + (f[2] < 20 ? 1.2 : 15), hz); }
   const fov = 60 + sp * 0.16 + (n ? 12 : 0); cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix();
 }
 // ---------- mini harita
@@ -956,7 +1049,13 @@ function mini() {
   for (const pass of [0, 1]) for (const t of tiles.values()) for (const s of t.segs) { if (Math.abs(s[0] - P.x) > 380 || Math.abs(s[1] - P.z) > 380) continue;
     g.strokeStyle = pass ? (s[6] <= 2 ? '#f6a623' : s[6] <= 4 ? '#ffe17a' : '#fff') : '#8a8478'; g.lineWidth = Math.max(5, s[4]) + (pass ? 0 : 3); g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(s[2], s[3]); g.stroke(); }
   g.fillStyle = '#ffd23f'; for (const tc of traffic) { g.fillRect(tc.x - 3, tc.z - 3, 6, 6); }
-  g.restore(); g.fillStyle = '#e30a17'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, w / 2 - 9); g.lineTo(w / 2 + 7, w / 2 + 7); g.lineTo(w / 2 - 7, w / 2 + 7); g.closePath(); g.fill(); g.stroke();
+  g.restore();
+  { // bakış yönü: oktan ayrı, hafif parıltılı ışık konisi
+    const R0 = w * .44, pul = .85 + Math.sin(performance.now() / 380) * .15, gr = g.createRadialGradient(w / 2, w / 2, 4, w / 2, w / 2, R0);
+    gr.addColorStop(0, `rgba(255,246,190,${.75 * pul})`); gr.addColorStop(.45, `rgba(255,226,120,${.35 * pul})`); gr.addColorStop(1, 'rgba(255,214,90,0)');
+    g.save(); g.translate(w / 2, w / 2); g.rotate(LOOK.yaw); g.translate(-w / 2, -w / 2); g.globalCompositeOperation = 'lighter'; g.shadowColor = 'rgba(255,230,140,.9)'; g.shadowBlur = 10;
+    g.fillStyle = gr; g.beginPath(); g.moveTo(w / 2, w / 2); g.arc(w / 2, w / 2, R0, -Math.PI / 2 - .48, -Math.PI / 2 + .48); g.closePath(); g.fill(); g.restore(); }
+  g.fillStyle = onFoot ? '#2f7de1' : '#e30a17'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, w / 2 - 9); g.lineTo(w / 2 + 7, w / 2 + 7); g.lineTo(w / 2 - 7, w / 2 + 7); g.closePath(); g.fill(); g.stroke();
 }
 // ---------- büyük harita (genel bakış verisi)
 const OV = new Map(); let ovLoading = false, mapView = {cx: 35, cy: 39, s: 70};
@@ -1052,9 +1151,13 @@ function loop(now) {
     if (spawnPending) { $('st').style.display = 'block'; $('st').textContent = 'Harita yükleniyor…'; loadWait += dt;
       if ((wantKeys.length && tiles.has(wantKeys[0][0] + '_' + wantKeys[0][1]) && tiles.get(wantKeys[0][0] + '_' + wantKeys[0][1]).segs.length) || (missing == 0 && wantKeys.every(([x, y]) => tiles.has(x + '_' + y))) || loadWait > 20) { spawnPending = false; loadWait = 0; if (!snapToRoad()) { $('st').textContent = 'Burada yol yok, haritadan başka bir yer seç.'; setTimeout(() => $('st').style.display = 'none', 3000); } else $('st').style.display = 'none'; running = true; } }
     else if (missing && !tiles.has(wantKeys[0][0] + '_' + wantKeys[0][1])) { $('st').style.display = 'block'; $('st').textContent = 'Bölge yükleniyor…'; } else $('st').style.display = 'none';
-    if (running) { n = step(dt); if (tick % 20 == 0) { updateTiles(); rebase(); } if (tick % 40 == 0) spawnTraffic(); stepTraffic(dt); tick++; }
-    P.y = GH(P.x, P.z) + 0.15; lastH = H(P.x, P.z); { const fx = Math.sin(P.h), fz = -Math.cos(P.h); P.pitch += (Math.atan2(GH(P.x + fx * 2, P.z + fz * 2) - GH(P.x - fx * 2, P.z - fz * 2), 4) - P.pitch) * 0.3; }
-    car.position.set(P.x - OX, P.y, P.z - OZ); car.rotation.order = 'YXZ'; car.rotation.x = P.pitch; car.rotation.y = -(P.h - P.slip); car.rotation.z = -P.steer * Math.min(1, Math.abs(P.v) / 40) * 0.06;
+    if (running) { n = onFoot ? stepFoot(dt) : step(dt); if (tick % 25 == 0) spawnPed(); stepPeds(dt); if (tick % 20 == 0) { updateTiles(); rebase(); } if (tick % 40 == 0) spawnTraffic(); stepTraffic(dt); tick++; }
+    if (onFoot) { P.y += (walkY(P.x, P.z) - P.y) * Math.min(1, dt * 12); P.pitch = 0; lastH = H(P.x, P.z);
+      car.position.set(PK.x - OX, PK.y, PK.z - OZ); car.rotation.order = 'YXZ'; car.rotation.x = PK.pitch; car.rotation.y = -PK.h; car.rotation.z = 0;
+      ME.g.position.set(P.x - OX, P.y, P.z - OZ); ME.g.rotation.y = -P.h; ME.g.visible = P.cam != 2; Human.pose(ME, dt, Math.abs(P.v)); }
+    else { P.y = GH(P.x, P.z) + 0.15; lastH = H(P.x, P.z); { const fx = Math.sin(P.h), fz = -Math.cos(P.h); P.pitch += (Math.atan2(GH(P.x + fx * 2, P.z + fz * 2) - GH(P.x - fx * 2, P.z - fz * 2), 4) - P.pitch) * 0.3; }
+    car.position.set(P.x - OX, P.y, P.z - OZ); car.rotation.order = 'YXZ'; car.rotation.x = P.pitch; car.rotation.y = -(P.h - P.slip); car.rotation.z = -P.steer * Math.min(1, Math.abs(P.v) / 40) * 0.06; }
+    for (const c of parked) { c.m.position.set(c.x - OX, c.y, c.z - OZ); c.m.rotation.y = -c.h; }
     camUpdate(dt, n); sun.position.set(P.x - OX + 300, 500, P.z - OZ + 150); sun.target.position.set(P.x - OX, 0, P.z - OZ); sun.target.updateMatrixWorld();
     ground.position.set(P.x - OX, P.y - 40, P.z - OZ);
     $('sv').textContent = Math.round(Math.abs(P.v) * 3.6); $('nf').style.width = (P.nitro * 100) + '%';

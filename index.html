@@ -57,7 +57,7 @@ button:hover,button:focus-visible{background:#e30a17;outline:none}
 <div class="hud" id="st"></div>
 <div class="hud" id="spd"><div class="v" id="sv">0</div><div>km/s</div><div id="nb"><div id="nf"></div></div></div>
 <canvas id="mini"></canvas>
-<div id="tb"><button id="bm">☰ Menü</button><button id="bc">🎥 Kamera (C)</button><button id="br">↺ Sıfırla (R)</button><a id="bph" style="font:inherit;font-size:15px;padding:6px 11px;min-height:38px;border-radius:10px;background:#e30a17;color:#fff;text-decoration:none;display:inline-flex;align-items:center;font-weight:800">📷 Gerçek fotoğraf</a></div>
+<div id="tb"><button id="bm">☰ Menü</button><button id="bc">🎥 Kamera (C)</button><button id="br">↺ Sıfırla (R)</button><button id="bg">🚶 Arabadan in (G)</button><a id="bph" style="font:inherit;font-size:15px;padding:6px 11px;min-height:38px;border-radius:10px;background:#e30a17;color:#fff;text-decoration:none;display:inline-flex;align-items:center;font-weight:800">📷 Gerçek fotoğraf</a></div>
 <div id="touch"><div id="steer"><div id="knob"></div><span>parmağını koy, sağa-sola kaydır</span></div><div class="ped"><button data-k="n" class="pn">N</button><button data-k="b" class="pb">▼</button><button data-k="f" class="pf">▲</button></div></div>
 <div id="attr">Harita verisi © OpenStreetMap katkıcıları (ODbL)</div>
 <div id="map"><div id="maph"><span class="small">Bir yere dokun, sonra “Buraya git”. Sürükle: kaydır · iki parmak / tekerlek: yakınlaştır</span><span style="display:flex;gap:6px"><button id="mzi">＋</button><button id="mzo">－</button><button id="mme">◎ Konumum</button><button id="mapx">Kapat</button></span></div><div id="mgo" style="display:none;position:absolute;left:50%;bottom:24px;transform:translateX(-50%);gap:8px;z-index:2"><button id="mgoy" class="big">Buraya git</button><button id="mgon">Vazgeç</button></div><canvas id="mapc"></canvas></div>
@@ -69,14 +69,15 @@ button:hover,button:focus-visible{background:#e30a17;outline:none}
 <div id="menu"><div class="box">
 <h1>Türkiye Sokakları</h1>
 <p class="small">Türkiye'nin gerçek yolları ve binaları (OpenStreetMap). İstediğin şehirde başla ya da haritadan herhangi bir yeri seç; otoyollardan şehirden şehre sürebilirsin.<br>
-Ekranı sürükle: her yöne bak (Q/E; çift dokun: düz bak) · W/↑ gaz · S/↓ fren-geri · A/D ←/→ direksiyon · Boşluk el freni · Shift/N nitro · C kamera · M harita · R yola dön</p>
+Ekranı sürükle: her yöne bak (Q/E; çift dokun: düz bak) · W/↑ gaz · S/↓ fren-geri · A/D ←/→ direksiyon · Boşluk el freni · Shift/N nitro · C kamera · M harita · R yola dön · G arabadan in / arabaya bin (yürürken W yürü, Shift koş)</p>
 <div class="btns" id="cities"></div>
 <button class="big" id="bopen">🗺 Haritadan seç</button>
 <button class="big" id="bdl">⬇ Tüm Türkiye haritasını indir (bir kez, ~250 MB)</button>
 <div id="prog"><i></i></div><p class="small" id="lst">Veri dizini yükleniyor…</p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="config.js?v=19"></script>
-<script src="game.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="human.js?v=20"></script>
+<script src="game.js?v=20"></script>
 </body>
 </html>
