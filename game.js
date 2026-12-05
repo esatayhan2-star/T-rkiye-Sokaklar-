@@ -869,7 +869,7 @@ function stepTraffic(dt) {
   }
 }
 // ---------- insanlar: oyuncu yaya modu (G: in / bin) ve kaldırımlarda yürüyen insanlar
-Human.loadFaces('faces/');
+Human.loadFaces('faces/'); if (window.People) People.load('people/');
 const ME = Human.make({fem: false, old: false, style: 'jacket', hairStyle: 'short', glasses: false, phone: false, backpack: false, bag: false, beard: false, watch: true, h: 1.78, jacket: '#1d2026', top: '#e9e6df', pants: '#2f4a72', shoes: ['#f4f4f2', '#d8d8d4']});
 ME.g.visible = false; S.add(ME.g);
 let onFoot = false; const PK = {x: 0, z: 0, h: 0, y: 0, pitch: 0}; // inilen (park edilmiş) araba
@@ -877,7 +877,13 @@ const parked = []; // daha önce bırakılan arabalar {m, x, z, h, y}
 const peds = [], PED_MAX = MOBILE ? 10 : 18;
 function toast(t) { const e = $('st'); e.style.display = 'block'; e.textContent = t; clearTimeout(toast.k); toast.k = setTimeout(() => { e.style.display = 'none'; }, 2200); }
 function walkY(x, z) { const [d, sg] = nearRoad(x, z, 1), g = GH(x, z); if (sg && sg[8] != null && d < 1.5) return g + .2; if (sg && sg[10] && d > .02 && d < sg[10] + .3) return g + .37; if (sg && d <= .02) return g + .2; return g + .1; }
-function freeHuman(h) { S.remove(h.g); h.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+function freeHuman(h) { S.remove(h.g); h.g.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); }
+// yaya üret: fotoğraf insan (varsa) ya da fotoğraf yüzlü / çizim insan
+function mkPed(o = {}) {
+  if (window.People && People.READY.length && Math.random() < .65) { const tp = People.pick(o.kid != null ? {kid: o.kid} : {}); if (tp) return People.make(tp); }
+  if (o.kid) return Human.make({age: 'kid'});
+  const fm = Math.random() < .5, face = Human.pickFace({fem: fm}); return Human.make(face ? {face} : {fem: fm});
+}
 function toggleFoot() {
   if (!running) return;
   if (!onFoot) {
@@ -897,7 +903,7 @@ function toggleFoot() {
     parked.push({m: car, x: PK.x, z: PK.z, h: PK.h, y: PK.y}); if (parked.length > 6) S.remove(parked.shift().m);
     const c = best.pk || best.tr;
     if (best.pk) parked.splice(parked.indexOf(c), 1);
-    else { traffic.splice(traffic.indexOf(c), 1); const dh = Human.make(); dh.g.position.set(c.x - OX, 0, c.z - OZ); S.add(dh.g); // sürücü iner, kaldırıma yürür
+    else { traffic.splice(traffic.indexOf(c), 1); const dh = mkPed(); dh.g.position.set(c.x - OX, 0, c.z - OZ); S.add(dh.g); // sürücü iner, kaldırıma yürür
       peds.push({h: dh, r: c.r, i: c.i, dir: c.dir, t: c.t, side: 1, v: 1.4, x: c.x - Math.cos(c.h) * 1.7, z: c.z - Math.sin(c.h) * 1.7, hd: c.h, ox: 0, oz: 0, wait: 0, free: 3}); }
     car = c.m; PK.x = c.x; PK.z = c.z; PK.h = c.h;
   }
@@ -924,9 +930,9 @@ function spawnPed() {
     const a = r.pts[i], b = r.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, off = side * (r.w / 2 + r.sw * .55);
     const x = a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * off, z = a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * off;
     if (inBuilding(x, z) || Math.hypot(x - P.x, z - P.z) < 20) continue;
-    const fm = Math.random() < .5, face = Human.pickFace({fem: fm}), h = Human.make(face ? {face} : {fem: fm}); S.add(h.g); const ii = dir > 0 ? i : i + 1;
+    const h = mkPed(); S.add(h.g); const ii = dir > 0 ? i : i + 1;
     peds.push({h, r, i: ii, dir, t: dir > 0 ? t : 1 - t, side, v: h.old ? .85 + Math.random() * .25 : 1.1 + Math.random() * .5, x, z, hd: 0, ox: 0, oz: 0, wait: Math.random() < .15 ? 4 + Math.random() * 10 : 0});
-    const par = peds[peds.length - 1]; if (!h.kid && !h.old && Math.random() < .28) { const k = Human.make({age: 'kid'}); S.add(k.g); peds.push({h: k, follow: par, x, z, hd: 0, ox: 0, oz: 0, v: 0, wait: 0}); } return;
+    const par = peds[peds.length - 1]; if (!h.kid && !h.old && Math.random() < .28) { const k = mkPed({kid: true}); S.add(k.g); peds.push({h: k, follow: par, x, z, hd: 0, ox: 0, oz: 0, v: 0, wait: 0}); } return;
   }
 }
 function pedNext(p) {
@@ -936,7 +942,7 @@ function pedNext(p) {
   if (!opts.length || Math.random() < .15) { p.dir *= -1; p.side *= -1; return; }
   const [r, d] = opts[Math.floor(Math.random() * opts.length)]; p.r = r; p.dir = d; p.i = d > 0 ? 0 : r.pts.length - 1;
 }
-window.__ped = () => { let b = null, bd = 1e9; for (const p of peds) { const d = Math.hypot(p.x - P.x, p.z - P.z); if (d < bd && p.wait <= 0) { bd = d; b = p; } } return b ? [iMZ(b.z), iMX(b.x), peds.length, onFoot] : [0, 0, peds.length, onFoot]; };
+window.__ped = () => { let b = null, bd = 1e9; for (const p of peds) { const d = Math.hypot(p.x - P.x, p.z - P.z); if (p.wait <= 0 && (d - (p.h.photo ? 1000 : 0)) < bd) { bd = d - (p.h.photo ? 1000 : 0); b = p; } } return b ? [iMZ(b.z), iMX(b.x), peds.length, onFoot] : [0, 0, peds.length, onFoot]; };
 function stepPeds(dt) {
   for (let k = peds.length - 1; k >= 0; k--) {
     const p = peds[k], dp = Math.hypot(p.x - P.x, p.z - P.z);

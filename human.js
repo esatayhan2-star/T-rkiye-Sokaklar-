@@ -258,6 +258,7 @@ function make(o = {}) {
 }
 // yürüme / koşma döngüsü: v (m/s)
 function pose(h, dt, v) {
+  if (h.photo) return window.People.pose(h, dt, v);
   const J = h.J; h.t += dt;
   const walk = Math.min(1, v / 1.1), run = Math.max(0, Math.min(1, (v - 2.6) / 2)), stride = 1.3 + run * 1.3;
   h.ph += dt * v / stride * PI * 2; const p = h.ph, sn = Math.sin(p), cs = Math.cos(p);
