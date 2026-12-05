@@ -180,6 +180,9 @@ function build(m, imgs) {
   return {m, geos, mats, H, hr, kneeY, hipY, shY, lx: {L: pivX(geos.thighL ? 'thighL' : 'shinL'), R: pivX(geos.thighR ? 'thighR' : 'shinR')}, ax: {L: pivX('armL'), R: pivX('armR')}};
 }
 
+// gövde kurulumu sıraya alınır: her 120 ms'de bir kişi (oyun takılmasın)
+const BQ = []; let bTimer = 0;
+function pumpB() { if (bTimer || !BQ.length) return; bTimer = setTimeout(() => { bTimer = 0; const [m, imgs] = BQ.shift(); try { READY.push(build(m, imgs)); } catch (e) { console.warn('people', m.id, e); } pumpB(); }, 120); }
 async function load(base) {
   let list = []; try { list = await (await fetch(base + 'people.json', {cache: 'no-cache'})).json(); } catch (e) { return; }
   // çok sayıda kişi olunca hepsini değil rastgele bir alt küme kur (bellek)
@@ -187,7 +190,7 @@ async function load(base) {
   list = list.slice(0, 30);
   for (const m of list) {
     const imgs = {}; let left = 3;
-    for (const v of ['on', 'yan', 'arka']) { const im = new Image(); im.onload = () => { imgs[v] = im; if (--left == 0) { try { const t = build(m, imgs); READY.push(t); } catch (e) { console.warn('people', m.id, e); } } }; im.src = base + m.v[v][0]; }
+    for (const v of ['on', 'yan', 'arka']) { const im = new Image(); im.onload = () => { imgs[v] = im; if (--left == 0) { BQ.push([m, imgs]); pumpB(); } }; im.src = base + m.v[v][0]; }
     LIST.push(m);
   }
 }

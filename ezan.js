@@ -58,7 +58,7 @@
       verb = ctx.createConvolver(); const L = Math.floor(ctx.sampleRate * 2.8), ir = ctx.createBuffer(2, L, ctx.sampleRate);
       for (let c = 0; c < 2; c++) { const a = ir.getChannelData(c); for (let i = 0; i < L; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2) * (i < ctx.sampleRate * 0.03 ? i / (ctx.sampleRate * 0.03) : 1); }
       verb.buffer = ir; verb.connect(master); }
-    if (ctx.state == 'suspended') ctx.resume(); load(); }
+    if (ctx.state == 'suspended') ctx.resume(); } // ses dosyası açılışta değil, vakte yakın inilir (yükleme hızı)
   for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, unlock, {passive: true});
   function load() { if (buf || loading || !ctx) return; loading = true;
     fetch('sound/ezan.mp3').then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a)).then(b => { buf = b; }).catch(() => { loading = false; }); }
@@ -81,7 +81,9 @@
     const y = L.getUTCFullYear(), mo = L.getUTCMonth() + 1, d = L.getUTCDate(), key = y + '-' + mo + '-' + d + '@' + lat.toFixed(2) + ',' + lon.toFixed(2);
     if (cache.key != key) cache = {key, v: vakitler(lat, lon, y, mo, d), dayStart: Date.UTC(y, mo - 1, d) - CFG.tz * 3600e3};
     const dur = buf ? buf.duration : 153; let akt = null, el = 0;
-    for (const k in cache.v.ezan) { const st = cache.dayStart + cache.v.ezan[k] * 60e3, e = (now - st) / 1000; if (e >= -2 && e < dur + 2.5) { akt = k; el = e; break; } }
+    let soon = false;
+    for (const k in cache.v.ezan) { const st = cache.dayStart + cache.v.ezan[k] * 60e3, e = (now - st) / 1000; if (e >= -900 && e < dur + 2.5) soon = true; if (e >= -2 && e < dur + 2.5) { akt = k; el = e; break; } }
+    if (soon) load(); // vakte 15 dk kala ya da okunurken indir
     state = {aktif: akt, gecen: el, vakit: cache.v};
     if (!akt || !ctx || !buf || vol <= 0) { if (nodes.size) stopAll(); return; }
     const ms = gather(o.tiles), lx = o.cam.position.x, lz = o.cam.position.z, px = lx + o.OX, pz = lz + o.OZ;

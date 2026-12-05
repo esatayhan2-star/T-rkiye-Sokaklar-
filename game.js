@@ -44,10 +44,12 @@ function ctex(w, h, f) { const c = document.createElement('canvas'); c.width = w
 const noise = (g, w, h, b, n) => { for (let i = 0; i < n; i++) { const v = b + Math.random() * 25; g.fillStyle = `rgb(${v},${v},${v + 2})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } };
 const asph = (g, w, h) => { if (PHOTO.asph) { const s = 128; for (let y = 0; y < h; y += s) for (let x = 0; x < w; x += s) g.drawImage(PHOTO.asph, x, y, s, s); g.fillStyle = 'rgba(40,40,44,.25)'; g.fillRect(0, 0, w, h); return; } g.fillStyle = '#3e3f42'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 40; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(20,20,22,.05)' : 'rgba(110,108,104,.04)'; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 10 + Math.random() * 40, 10 + Math.random() * 60, Math.random() * 3, 0, 7); g.fill(); }
-  for (let i = 0; i < w * h / 3; i++) { const v = 45 + Math.random() * 45; g.fillStyle = `rgba(${v},${v},${v + 3},.55)`; g.fillRect(Math.random() * w, Math.random() * h, 1, 1); }
+  { const id = g.getImageData(0, 0, w, h), d = id.data; for (let i = 0, n = w * h / 3; i < n; i++) { const p = ((Math.random() * w | 0) + (Math.random() * h | 0) * w) * 4, v = (45 + Math.random() * 45) * .55; d[p] = d[p] * .45 + v; d[p + 1] = d[p + 1] * .45 + v; d[p + 2] = d[p + 2] * .45 + v + 1.6; } g.putImageData(id, 0, 0); } // tane dokusu: tek seferde piksel verisiyle (eskiden 87 bin ayrı fillRect)
   g.strokeStyle = 'rgba(15,15,15,.45)'; g.lineWidth = 1; for (let i = 0; i < 4; i++) { let x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (Math.random() - .5) * 16; y += Math.random() * 14; g.lineTo(x, y); } g.stroke(); }
   };
-const wear = (g, x, y, ww, hh) => { for (let i = 0; i < ww * hh / 5; i++) { g.fillStyle = 'rgba(62,63,66,.8)'; g.fillRect(x + Math.random() * ww, y + Math.random() * hh, 1.5, 1.5); } };
+const wear = (g, x, y, ww, hh) => { const X = Math.floor(x), Y = Math.floor(y), W = Math.ceil(ww) + 1, Hh = Math.ceil(hh) + 1, id = g.getImageData(X, Y, W, Hh), d = id.data; // çizgi aşınması: tek seferde piksel verisiyle (eskiden binlerce fillRect)
+  for (let i = 0, n = ww * hh / 5; i < n; i++) { const px = Math.random() * ww | 0, py = Math.random() * hh | 0; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const p = ((py + b) * W + px + a) * 4; d[p] = d[p] * .2 + 49.6; d[p + 1] = d[p + 1] * .2 + 50.4; d[p + 2] = d[p + 2] * .2 + 52.8; } }
+  g.putImageData(id, X, Y); };
 const LN = (g, x, y, ww, hh, c) => { g.fillStyle = c || '#e9e7df'; g.fillRect(x, y, ww, hh); wear(g, x, y, ww, hh); };
 const tTwo = ctex(256, 1024, (g, w, h) => { asph(g, w, h); LN(g, 6, 0, 5, h); LN(g, w - 11, 0, 5, h); LN(g, w / 2 - 3, 0, 6, h * .45); });
 const tOne = ctex(256, 1024, (g, w, h) => { asph(g, w, h); LN(g, 6, 0, 5, h); LN(g, w - 11, 0, 5, h); LN(g, w / 3 - 2, 0, 5, h * .4); LN(g, 2 * w / 3 - 2, 0, 5, h * .4); });
@@ -113,10 +115,21 @@ const AREA_COL = {c: '#5e7448', r: '#9b9d9a', w: '#3f8fd2', p: '#76b34f', f: '#4
 // harita dosyaları cihazda saklanır (Cache API): bir kez inen bölge bir daha internetten beklenmez
 const CN = 'ts-harita', HAS_CACHE = typeof caches != 'undefined';
 const fkey = fid => 'data/p/' + fid + '.txt?s=' + (INDEX && INDEX.sz[fid] || 0);
-async function fetchFile(fid, keepText = true) {
+const inflight = new Map(), dlProg = new Map(); // aynı dosya aynı anda iki kez inmesin; indirme oranı (yükleme çubuğu için)
+function fetchFile(fid, keepText = true) {
+  const f = inflight.get(fid); if (f) return keepText ? f.catch(() => {}).then(() => fetchFile0(fid, true)) : f.then(() => ''); // inmekte olanı bekle, sonra önbellekten oku
+  const p = fetchFile0(fid, keepText).finally(() => inflight.delete(fid)); inflight.set(fid, p); return p;
+}
+async function fetchFile0(fid, keepText) {
   const url = 'data/p/' + fid + '.txt';
-  if (HAS_CACHE) { try { const c = await caches.open(CN), hit = await c.match(fkey(fid)); if (hit) return keepText ? hit.text() : ''; const r = await fetch(url); if (!r.ok) throw r.status; const t = await r.text(); await c.put(fkey(fid), new Response(t)).catch(() => {}); return t; } catch (e) { if (typeof e == 'number') throw e; } }
-  const r = await fetch(url); if (!r.ok) throw r.status; return r.text();
+  if (HAS_CACHE) { try { const c = await caches.open(CN), hit = await c.match(fkey(fid)); if (hit) return keepText ? hit.text() : ''; const r = await fetch(url); if (!r.ok) throw r.status; const t = await readText(r, fid); await c.put(fkey(fid), new Response(t)).catch(() => {}); return t; } catch (e) { if (typeof e == 'number') throw e; } }
+  const r = await fetch(url); if (!r.ok) throw r.status; return readText(r, fid);
+}
+async function readText(r, fid) { // parça parça oku, inen oranı say (sunucu gzip'le gönderse de akış açılmış metni verir; metin ≈ ham JSON × 0,47)
+  if (!r.body || !r.body.getReader) return r.text();
+  const exp = Math.max(1, (INDEX && INDEX.sz[fid] || 2e6) * .47), rd = r.body.getReader(), parts = []; let n = 0; dlProg.set(fid, 0);
+  try { for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); n += value.length; dlProg.set(fid, Math.min(.99, n / exp)); } } finally { dlProg.set(fid, 1); }
+  const u = new Uint8Array(n); let o = 0; for (const p of parts) { u.set(p, o); o += p.length; } return new TextDecoder().decode(u);
 }
 const prefetching = new Set(), prefQueue = [];
 function prefetch(fid) { if (!HAS_CACHE || pending.has(fid) || prefetching.has(fid) || prefQueue.includes(fid)) return; prefQueue.push(fid); pumpPrefetch(); }
@@ -134,6 +147,8 @@ const cemNear = (x, z, r) => { let b = null, bd = r; const gx = Math.floor(x / 5
 let REL = []; // araştırılmış önemli dini yapılar: minare/şerefe sayısı, kubbe çapı ve yüksekliği
 fetch('data/rel.json').then(r => r.json()).then(j => { REL = j.map(e => ({x: MX(e[1]), z: MZ(e[0]), t: e[2], m: e[3], se: e[4], dd: e[5], dh: e[6], semi: e[7], mh: e[8], n: e[9]})); }).catch(() => {});
 let INDEX = null; const bundles = new Map(), pending = new Map();
+{ const ver = (/[?&]v=(\d+)/.exec((document.currentScript || {}).src || '') || [])[1] || '0'; // sürüm: bu betiğin adresindeki ?v=
+  if ('serviceWorker' in navigator && (location.protocol == 'https:' || location.hostname == 'localhost')) { const reg = () => setTimeout(() => navigator.serviceWorker.register('sw.js?v=' + ver).catch(() => {}), 3000); document.readyState == 'complete' ? reg() : addEventListener('load', reg); } }
 fetch('data/index.json').then(r => { if (!r.ok) throw new Error('dizin ' + r.status); return r.json(); }).then(j => { INDEX = j; $('lst').textContent = 'Hazır: ' + Object.keys(j.sz).length + ' harita dosyası (' + Math.round(Object.values(j.sz).reduce((a, b) => a + b, 0) / 1e6) + ' MB). Türkiye\'nin tamamı.'; $('prog').firstChild.style.width = '100%'; })
   .catch(e => showErr('Veri dizini yüklenemedi: ' + e.message));
 async function downloadAll(btn) {
@@ -152,7 +167,7 @@ function getBundle(k) {
   if (!(k in INDEX.t)) { bundles.set(k, {}); return bundles.get(k); }
   const fid = INDEX.t[k];
   if (!pending.has(fid)) pending.set(fid, loadBin(fid)
-    .then(j => { for (const kk in j) { const e = j[kk]._e; if (e) for (let i = 1; i < e.length; i++) e[i] += e[i - 1]; bundles.set(kk, j[kk]); } pending.delete(fid); })
+    .then(j => { for (const kk in j) { const e = j[kk]._e; if (e) for (let i = 1; i < e.length; i++) e[i] += e[i - 1]; bundles.set(kk, j[kk]); } pending.delete(fid); dlProg.delete(fid); })
     .catch(() => { setTimeout(() => pending.delete(fid), 8000); }));
   return null;
 }
@@ -170,10 +185,10 @@ function decode(arr, start, ox, oy) { // -> dünya metre noktaları
 }
 // ---------- arazi yüksekliği (z12 paketi başına 33x33 ızgara, SRTM)
 const TWOPI_RE = 2 * Math.PI * RE;
-let curAx = 0, curAz = 0, lastH = 0;
+let curAx = 0, curAz = 0, lastH = 0, hTx = NaN, hTy = NaN, hE = null;
 function H(x, z) {
   const fx = (x / TWOPI_RE + 0.5) * 4096, fy = (z / TWOPI_RE + 0.5) * 4096, tx = Math.floor(fx), ty = Math.floor(fy);
-  const B = bundles.get(tx + '_' + ty), e = B && B._e; if (!e) return lastH;
+  let e; if (tx === hTx && ty === hTy && hE) e = hE; else { const B = bundles.get(tx + '_' + ty); e = B && B._e; if (!e) return lastH; hTx = tx; hTy = ty; hE = e; } // son ızgara hatırlanır: her çağrıda metin anahtarı üretilmez
   const gx = (fx - tx) * 32, gy = (fy - ty) * 32, i = Math.min(31, Math.floor(gx)), j = Math.min(31, Math.floor(gy)), u = gx - i, v = gy - j;
   const a = e[j * 33 + i], b = e[j * 33 + i + 1], c = e[(j + 1) * 33 + i], d = e[(j + 1) * 33 + i + 1];
   return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
@@ -373,10 +388,10 @@ function handMosque(m, ax, az, MQ, minarets, polys) {
   // minareler: [u çarpanı (salon yarı boyu), v çarpanı, yükseklik, şerefe]
   for (const [su, sv, mh, lv] of m.mins) { const u = Math.abs(su) <= 1.05 ? su * (L / 2 + 2.5) : -L / 2 - (m.court ? m.court[0] : 10) - 2.5, v = sv * (Math.abs(su) <= 1.05 ? Wd / 2 + 2.5 : (m.court ? m.court[1] : Wd) / 2 + 2.5), [px, pz] = W2(u, v); minarets.push([px, pz, mh / (34 + 9 * lv), lv, 1]); }
 }
-function buildTile(key, T) {
+function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() süre dolunca yield), karo ancak bitince sahneye eklenir
   const [ox, oy] = T.o, ax = MX(ox / 1e6), az = MZ(oy / 1e6);
   const grp = new THREE.Group(); grp.userData.ax = ax; grp.userData.az = az; grp.position.set(ax - OX, 0, az - OZ);
-  const tile = {grp, segs: [], blds: [], keysS: [], keysB: [], keysJ: [], roads: [], mosq: []};
+  const tile = {grp, segs: [], blds: [], keysS: [], keysB: [], keysJ: [], roads: [], mosq: []}; btTile = tile;
   const nB = (T.b || []).length, urban = nB > 40; curAx = ax; curAz = az;
   // yollar
   const geo = [[], [], [], []].map(() => ({p: [], u: [], i: []})), walk = {p: [], u: [], i: []}, kerb = {p: [], u: [], i: []}, med = {p: [], u: [], i: []}, medG = {p: [], u: [], i: []}, trees = [], walkJobs = [];
@@ -386,7 +401,7 @@ function buildTile(key, T) {
     roadsPts.push(pts);
     for (const p of pts) { const k = Math.round(p[0] * 2) + ',' + Math.round(p[1] * 2); nodeCount.set(k, (nodeCount.get(k) || 0) + 1); }
   }
-  (T.r || []).forEach((r, ri) => {
+  const roadFn = (r, ri) => {
     const cls = r[0], pts = roadsPts[ri], lanes = r[2], ow = r[3];
     let w = WID[cls] || 6; if (lanes >= 3) w = Math.max(w, lanes * 3.4 * (ow ? 1 : 1)); if (lanes >= 2 && ow) w = Math.max(w, lanes * 3.5 + 1);
     const mi = cls == 1 || cls == 2 ? 2 : cls == 9 || cls == 8 || w < 5.5 ? 3 : ow ? 1 : 0;
@@ -410,27 +425,33 @@ function buildTile(key, T) {
     tile.roads.push({pts: pts.map(p => [p[0] + ax, p[1] + az]), w, cls, ow, name, sw: sideW && !bh ? sideW : 0});
     // kavşak diskleri
     for (const p of [pts[0], pts[pts.length - 1]]) { const k = Math.round(p[0] * 2) + ',' + Math.round(p[1] * 2); if (nodeCount.get(k) > 1) disc(geo[3], p, w / 2 * 1.02, y + 0.002); }
-  });
+  };
+  { const TR = T.r || []; for (let ri = 0; ri < TR.length; ri++) { roadFn(TR[ri], ri); if ((ri & 15) == 15 && btOver()) { yield; curAx = ax; curAz = az; } } }
+  btFrac = .15;
   geo.forEach((g, i) => addMesh(grp, g, roadMats[i]));
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   { // kaldırımlar: başka yolun üstüne taşan kısımlar kesilir (kavşaklar)
     const RG = new Map(), C = 12, ck = (x, z) => Math.floor(x / C) + ',' + Math.floor(z / C);
     (T.r || []).forEach((r, ri) => { const p = roadsPts[ri], w = tile.roads[ri].w; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], e = w / 2 + 3;
       for (let gx = Math.floor((Math.min(a[0], b[0]) - e) / C); gx <= Math.floor((Math.max(a[0], b[0]) + e) / C); gx++) for (let gz = Math.floor((Math.min(a[1], b[1]) - e) / C); gz <= Math.floor((Math.max(a[1], b[1]) + e) / C); gz++) { const k = gx + ',' + gz; let L = RG.get(k); if (!L) RG.set(k, L = []); L.push([ri, a, b, w]); } } });
     const onOther = (x, z, ri, m) => { for (const [rj, a, b, w] of RG.get(ck(x, z)) || []) { if (rj == ri) continue; const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l2)); if (Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z) < w / 2 + m) return true; } return false; };
-    for (const [ri, pts, w, y, sideW] of walkJobs) { const hw = w / 2, yt = y + 0.17;
+    for (const [ri, pts, w, y, sideW] of walkJobs) { if (btOver()) { yield; curAx = ax; curAz = az; } const hw = w / 2, yt = y + 0.17;
       for (const sg of [1, -1]) {
         const ok = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
           for (const o of [hw + 0.2, hw + sideW * .5, hw + sideW]) if (onOther(p[0] - dz * o * sg, p[1] + dx * o * sg, ri, 1.2)) return false; return true; });
         strip(kerb, pts, sg * hw, sg * hw, y - 0.02, yt, 3, ok); strip(kerb, pts, sg * hw, sg * (hw + 0.25), yt, yt, 3, ok); strip(walk, pts, sg * (hw + 0.25), sg * (hw + sideW), yt, yt, 4, ok); } }
   }
+  if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .25;
   { // refüj: karşılıklı tek yönlü yol çiftlerinin arası — yükseltilmiş, çimli, araçla geçilemez
     const R = (T.r || []).map((r, i) => ({i, r, pts: roadsPts[i], w: tile.roads[i].w})).filter(o => o.r[3] && o.r[0] <= 7 && !(o.r[4] & 3));
     const bb = o => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const p of o.pts) { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); } return [a, b, c, d]; };
     R.forEach(o => o.bb = bb(o));
     const foot = (pts, x, z) => { let bd = 1e9, f = null; for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l2)), fx = a[0] + dx * t, fz = a[1] + dz * t, d = Math.hypot(fx - x, fz - z); if (d < bd) { bd = d; f = [fx, fz, d, dx / Math.sqrt(l2), dz / Math.sqrt(l2)]; } } return f; };
-    const others = (x, z, A, B) => { for (let k = 0; k < roadsPts.length; k++) { if (k == A || k == B) continue; const f = foot(roadsPts[k], x, z); if (f && f[2] < tile.roads[k].w / 2 + 3) return true; } return false; };
+    const RB = roadsPts.map((pts, k) => { const o = bb({pts}), m = tile.roads[k].w / 2 + 3; return [o[0] - m, o[1] + m, o[2] - m, o[3] + m]; }); // yol sınır kutuları (hızlı eleme)
+    const others = (x, z, A, B) => { for (let k = 0; k < roadsPts.length; k++) { if (k == A || k == B) continue; const q = RB[k]; if (x < q[0] || x > q[1] || z < q[2] || z > q[3]) continue; const f = foot(roadsPts[k], x, z); if (f && f[2] < tile.roads[k].w / 2 + 3) return true; } return false; };
     for (let ia = 0; ia < R.length; ia++) for (let ib = ia + 1; ib < R.length; ib++) {
       const A = R[ia], B = R[ib], m = 35; if (A.bb[0] > B.bb[1] + m || B.bb[0] > A.bb[1] + m || A.bb[2] > B.bb[3] + m || B.bb[2] > A.bb[3] + m) continue;
+      if (btOver()) { yield; curAx = ax; curAz = az; }
       const P = densify(A.pts, 4); let run = [];
       const flush = () => { if (run.length > 1) { const gap = run.reduce((s, q) => s + q[4], 0) / run.length, G = gap > 1.6 ? medG : med;
           for (let k = 1; k < run.length; k++) { const a0 = [run[k - 1][0], run[k - 1][1]], a1 = [run[k][0], run[k][1]], b0 = [run[k - 1][2], run[k - 1][3]], b1 = [run[k][2], run[k][3]], yt = 0.36, o = G.p.length / 3;
@@ -453,7 +474,9 @@ function buildTile(key, T) {
       flush();
     }
   }
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   addMesh(grp, walk, walkMat); addMesh(grp, kerb, kerbMat); addMesh(grp, med, kerbMat); addMesh(grp, medG, medGrass);
+  if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .32;
   { // arazi: 48x48 ızgara, karo boyunca
     const [tx, ty] = key.split('_').map(Number), n = 2 ** 14, x1 = (((tx + 1) / n) - 0.5) * TWOPI_RE - ax, z1 = (((ty + 1) / n) - 0.5) * TWOPI_RE - az, N = 48;
     const pos = [], col = [], idx = [], base = new THREE.Color(urban ? '#8d8a83' : '#7f8652'), alt = new THREE.Color(urban ? '#85827b' : '#8c8a58');
@@ -464,9 +487,10 @@ function buildTile(key, T) {
     grp.add(new THREE.Mesh(g, terrMat));
     if (minH < 0.3) { const wg = new THREE.PlaneGeometry(Math.abs(x1), Math.abs(z1), 1, 1); wg.rotateX(-Math.PI / 2); wg.translate(x1 / 2, 0.02, z1 / 2); const wm = new THREE.Mesh(wg, seaMat); grp.add(wm); }
   }
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   // alanlar + ağaçlar
   const ap = [], ac = [], gp = [], gc = [], cemW = [], graves = [], PLAT = [];
-  for (const a of T.a || []) {
+  for (const a of T.a || []) { if (btOver()) { yield; curAx = ax; curAz = az; }
     const pts = decode(a, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]), col = new THREE.Color(AREA_COL[a[0]] || '#999');
     if (a[0] == 'q' || a[0] == 'Q') { if (pts.length >= 3) PLAT.push([pts, a[0] == 'Q', null]); continue; } // tren/metro peronu
     const y = a[0] == 'w' ? 0.09 : 0.06;
@@ -490,8 +514,10 @@ function buildTile(key, T) {
       for (let i = 0; i < n * 2 && trees.length < 400; i++) { const x = x0 + hash(i, ox) * (x1 - x0), z = z0 + hash(oy, i) * (z1 - z0); if (pip(pts, x, z)) trees.push([x, z, 0.7 + hash(i, i) * 0.6, tk]); }
     }
   }
+  if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .42;
   if (gp.length) { const g = new THREE.BufferGeometry(), uv = []; for (let i = 0; i < gp.length; i += 3) uv.push(gp[i] / 5, gp[i + 2] / 5); g.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(gc, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, grassMat)); }
   if (ap.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ap, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(ac, 3)); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, areaMat)); }
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   const PTS = {}; for (const p of T.p || []) PTS[p[0]] = decode(p, 1, ox, oy).map(q => [q[0] - ax, q[1] - az]);
   const LNS = (T.l || []).map(l => [l[0], decode(l, 1, ox, oy).map(q => [q[0] - ax, q[1] - az])]);
   for (const [c, tk] of [[20, 'S'], [39, 'C'], [40, 'Y'], [42, 'Z']]) for (const q of PTS[c] || []) if (trees.length < 1500) trees.push([q[0], q[1], 0.8 + hash(q[0] | 0, q[1] | 0) * 0.5, tk]);
@@ -505,8 +531,9 @@ function buildTile(key, T) {
       else if (t[3] == 'P') k = h < .35 ? 'broad' : h < .55 ? 'plane' : h < .7 ? 'linden' : h < .82 ? 'stonepine' : h < .92 ? 'cypress' : 'conifer';
       else k = h < .45 ? 'broad' : h < .7 ? 'plane' : h < .9 ? 'linden' : 'stonepine';
       (TL[k] = TL[k] || []).push([t[0], hl(t[0], t[1]) - 0.15, t[1], h * 6.28, t[2]]); });
-    for (const k in TL) instance(grp, TREE[k], TL[k]);
+    for (const k in TL) { instance(grp, TREE[k], TL[k]); if (btOver()) { yield; curAx = ax; curAz = az; } }
   }
+  if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .46;
   // binalar
   const W = [0, 1, 2, 3, 4].map(() => ({p: [], u: [], c: []})), rp = [], rc = [];
   const PAST = ['#efe3c4', '#f2d2b0', '#e9d98f', '#e8b9a0', '#cfdcb3', '#c9d9e3', '#f4f1ea', '#e6c8c8', '#d8c9a8'];
@@ -531,7 +558,7 @@ function buildTile(key, T) {
   const inHand = (x, z) => HX.some(e => { const m = e[3], b = m.q * Math.PI / 180, dx = Math.sin(b), dz = -Math.cos(b), rx = x - e[0], rz = z - e[1], u = rx * dx + rz * dz, v = -rx * dz + rz * dx; return u > -m.hall[0] / 2 - (m.court ? m.court[0] : 0) - 4 && u < m.hall[0] / 2 + 4 && Math.abs(v) < Math.max(m.hall[1], m.court ? m.court[1] : 0) / 2 + 4; });
   for (let i = QP.length - 1; i >= 0; i--) if (inHand(QP[i].cx, QP[i].cz)) QP.splice(i, 1);
   for (let i = minarets.length - 1; i >= 0; i--) if (inHand(minarets[i][0], minarets[i][1]) || HX.some(e => Math.hypot(minarets[i][0] - e[0], minarets[i][1] - e[1]) < e[2])) minarets.splice(i, 1);
-  (T.b || []).forEach((b, bi) => {
+  const bldFn = (b, bi) => {
     const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) return;
     if (HX.length) { let c0 = 0, c1 = 0; for (const p of pts) { c0 += p[0]; c1 += p[1]; } const ccx = c0 / pts.length, ccz = c1 / pts.length; if (inHand(ccx, ccz) || ((b[0] & 15) == 5 && HX.some(e => Math.hypot(ccx - e[0], ccz - e[1]) < e[2] * 1.3))) return; }
     if (QP.length && QP.some(o => o.q[2] != 0 || o.q[1] > 0) && QP.some(o => pip(pts, o.cx, o.cz)) && !QP.every(o => Math.abs(o.cx - pts[0][0]) > 400)) { // parçaları olan bina: dış çizgi çizilmez, parçalar çizilir
@@ -650,7 +677,9 @@ function buildTile(key, T) {
     BL.push({pts, b1, cx, cz, x0, x1, z0, z1});
     const wp = pts.map(p => [p[0] + ax, p[1] + az]);
     tile.blds.push(wp); gadd(bldGrid, x0 + ax, z0 + az, x1 + ax, z1 + az, wp, tile.keysB);
-  });
+  };
+  { const TB = T.b || []; for (let bi = 0; bi < TB.length; bi++) { bldFn(TB[bi], bi); if ((bi & 15) == 15 && btOver()) { btFrac = .46 + .32 * bi / TB.length; yield; curAx = ax; curAz = az; } } }
+  btFrac = .78;
   // binası olmayan saat kuleleri (yalnızca nokta): taş gövde, dört kadran, külah
   for (const q of CLK) if (!q[2]) { const gy = hl(q[0], q[1]), hh = 18, e = 1.8, r = 1.2, fy = gy + hh - 2;
     MQ.push([BX(e * 2, hh, e * 2), '#e3dccb', q[0], gy + hh / 2, q[1]], [CO(e * 2, 3.5, 4), '#6d7a83', q[0], gy + hh + 1.75, q[1], 0, 0, Math.PI / 4]);
@@ -659,7 +688,7 @@ function buildTile(key, T) {
   for (const [k, ps] of LNS) if ((k == 14 || k == 15) && ps.length >= 2) { const L = [], R = []; // çizgi olarak çizilmiş peron → 4,2 m genişlikte şerit
     for (let i = 0; i < ps.length; i++) { const p0 = ps[Math.max(0, i - 1)], p1 = ps[Math.min(ps.length - 1, i + 1)], dx = p1[0] - p0[0], dz = p1[1] - p0[1], l = Math.hypot(dx, dz) || 1; L.push([ps[i][0] - dz / l * 2.1, ps[i][1] + dx / l * 2.1]); R.push([ps[i][0] + dz / l * 2.1, ps[i][1] - dx / l * 2.1]); }
     PLAT.push([L.concat(R.reverse()), k == 15, ps]); }
-  for (const [pp, cov, ctr] of PLAT) { if (PLAT.length > 200) break; const ar2 = ringArea(pp), sg = ar2 > 0 ? 1 : -1, yt = q => hl(q[0], q[1]) + .76;
+  for (const [pp, cov, ctr] of PLAT) { if (PLAT.length > 200) break; if (btOver()) { yield; curAx = ax; curAz = az; } const ar2 = ringArea(pp), sg = ar2 > 0 ? 1 : -1, yt = q => hl(q[0], q[1]) + .76;
     const conc = new THREE.Color('#bab6ad'), side = new THREE.Color('#8b877f'), yel = new THREE.Color('#e8c22c');
     flatPoly(pp, [], yt, conc, true);
     for (let i = 0; i < pp.length; i++) { const a = pp[i], c = pp[(i + 1) % pp.length], dx = c[0] - a[0], dz = c[1] - a[1], l = Math.hypot(dx, dz); if (l < .05) continue;
@@ -684,7 +713,7 @@ function buildTile(key, T) {
         else MQ.push([BX(.06, 1.8, .06), '#4a4f54', x, p[1] - .9, z], [BX(.6, .1, 1.3), '#2f3438', x, p[1] - 1.85, z, 0, 0, ry]); } }
       along += L; } }
     if (cp.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); grp.add(new THREE.LineSegments(g, cableMat)); } }
-  for (const o of QP) { const [mh, hh, rs, rh, ci, rci] = o.q.slice(0, 6).map((v, i) => i == 2 || i >= 4 ? v : v / 10), pts = o.pts;
+  for (const o of QP) { if (btOver()) { yield; curAx = ax; curAz = az; } const [mh, hh, rs, rh, ci, rci] = o.q.slice(0, 6).map((v, i) => i == 2 || i >= 4 ? v : v / 10), pts = o.pts;
     let area = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], c = pts[(i + 1) % pts.length]; area += a[0] * c[1] - c[0] * a[1]; } const ccw = area > 0; area = Math.abs(area / 2);
     const req = Math.sqrt(area / Math.PI), base = Math.min(...pts.map(p => hl(p[0], p[1]))), rel = o.rel || rs == 1 || rs == 2 || rs == 5;
     if (rs == 3 && req < 3.6 && hh > 18 && hh / req > 7) { const LM = REL.find(e => Math.hypot(e.x - (o.cx + ax), e.z - (o.cz + az)) < 120), lv = LM && LM.se ? Math.min(3, Math.max(...LM.se)) : hh > 60 ? 3 : hh > 35 ? 2 : 1; minarets.push([o.cx, o.cz, hh / (34 + 9 * lv), lv]); continue; }
@@ -697,22 +726,36 @@ function buildTile(key, T) {
     else if (rs == 3) cones.push([o.cx, top, o.cz, Math.max(.4, req * 1.02), roofH, rcol]);
     else try { for (const t of THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[1])), [])) for (const k of (ccw ? [t[0], t[2], t[1]] : [t[0], t[1], t[2]])) { rp.push(pts[k][0], top, pts[k][1]); rc.push(rcol.r, rcol.g, rcol.b); } } catch (e) {}
   }
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   for (const [list, geo] of [[cupolas, domeGeo], [cones, coneGeo]]) if (list.length) { const im = new THREE.InstancedMesh(geo, domeMatI, list.length), m4 = new THREE.Matrix4(); list.forEach((d, i) => { m4.makeScale(d[3], d[4], d[3]); m4.setPosition(d[0], d[1], d[2]); im.setMatrixAt(i, m4); im.setColorAt(i, d[5]); }); grp.add(im); }
   for (const m of HT) { const polys = []; handMosque(m, ax, az, MQ, minarets, polys); for (const pl of polys) { const wp = pl.map(p => [p[0] + ax, p[1] + az]); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of wp) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } tile.blds.push(wp); gadd(bldGrid, x0, z0, x1, z1, wp, tile.keysB); } }
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   W.forEach((G, i) => { if (!G.p.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(G.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(G.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(G.c, 3)); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, wallMats[i])); });
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   if (rp.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, roofMat)); }
+  if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .84;
   // ---- sokak donatıları
   const L = {}; const add = (k, x, z, r, sc, y) => { (L[k] = L[k] || []).push([x, (y || 0) + hl(x, z), z, r || 0, sc || 1]); };
-  const nearRoad = (x, z) => { let best = null, bd = 1e9; for (const rd of tile.roads) { const p = rd.pts; for (let i = 1; i < p.length; i++) { const a = [p[i - 1][0] - ax, p[i - 1][1] - az], b = [p[i][0] - ax, p[i][1] - az]; const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1; const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l2)); const d = Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z); if (d < bd) { bd = d; best = [Math.atan2(dx, dz), d, rd, a[0] + dx * t, a[1] + dz * t]; } } } return best; };
+  // yol parçaları ızgarası (yerel koordinat, 40 m): 'en yakın yol' sorguları her seferinde karodaki bütün yolları taramasın. Sonuç tam taramayla aynıdır (eşitlikte tarama sırası korunur).
+  const RSG = new Map(), RC = 40, RSL = []; { let ord = 0; for (const rd of tile.roads) { const p = rd.pts; for (let i = 1; i < p.length; i++) { const a0 = p[i - 1][0] - ax, a1 = p[i - 1][1] - az, b0 = p[i][0] - ax, b1 = p[i][1] - az, sg = [rd, a0, a1, b0, b1, ord++]; RSL.push(sg);
+    for (let gx = Math.floor(Math.min(a0, b0) / RC); gx <= Math.floor(Math.max(a0, b0) / RC); gx++) for (let gz = Math.floor(Math.min(a1, b1) / RC); gz <= Math.floor(Math.max(a1, b1) / RC); gz++) { const k = gx * 100003 + gz; let l = RSG.get(k); if (!l) RSG.set(k, l = []); l.push(sg); } } } }
+  const nearRoad = (x, z) => { const cx = Math.floor(x / RC), cz = Math.floor(z / RC);
+    for (const R of [1, 3, 0]) { let best = null, bd = 1e9, bo = 1e9;
+      const see = sg => { const dx = sg[3] - sg[1], dz = sg[4] - sg[2], l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - sg[1]) * dx + (z - sg[2]) * dz) / l2)), d = Math.hypot(sg[1] + dx * t - x, sg[2] + dz * t - z); if (d < bd || (d == bd && sg[5] < bo)) { bd = d; bo = sg[5]; best = [Math.atan2(dx, dz), d, sg[0], sg[1] + dx * t, sg[2] + dz * t]; } };
+      if (!R) { for (const sg of RSL) see(sg); return best; } // uzakta yol yok: tam tarama
+      for (let gx = cx - R; gx <= cx + R; gx++) for (let gz = cz - R; gz <= cz + R; gz++) { const l = RSG.get(gx * 100003 + gz); if (l) for (const sg of l) see(sg); }
+      if (best && bd <= R * RC) return best; } };
   const ang = (x, z) => { const n = nearRoad(x, z); return n ? n[0] : 0; };
   const toEdge = (x, z, ex) => { // yol üstündeki noktayı (OSM'de kavşak düğümü) en yakın kaldırım kenarına taşı
     const n = nearRoad(x, z); if (!n || n[1] > n[2].w / 2 + 0.3) return [x, z, n ? n[0] : 0];
     const a = n[0], dx = Math.sin(a), dz = Math.cos(a); let sx = dz, sz = -dx; const lx = x - n[3], lz = z - n[4]; if (n[1] > 0.2 && lx * sx + lz * sz < 0) { sx = -sx; sz = -sz; }
     let px = n[3] + sx * (n[2].w / 2 + ex), pz = n[4] + sz * (n[2].w / 2 + ex);
-    for (let it = 0; it < 4; it++) { let hit = null; for (const rd of tile.roads) { if (rd == n[2]) continue; const p = rd.pts; for (let i = 1; i < p.length; i++) { const a0 = [p[i - 1][0] - ax, p[i - 1][1] - az], b0 = [p[i][0] - ax, p[i][1] - az], ddx = b0[0] - a0[0], ddz = b0[1] - a0[1], l2 = ddx * ddx + ddz * ddz || 1, t = Math.max(0, Math.min(1, ((px - a0[0]) * ddx + (pz - a0[1]) * ddz) / l2)), fx = a0[0] + ddx * t, fz = a0[1] + ddz * t; if (Math.hypot(fx - px, fz - pz) < rd.w / 2 + 0.8) { hit = [rd, fx, fz]; break; } } if (hit) break; }
+    for (let it = 0; it < 4; it++) { let hit = null, ho = 1e9; const cx = Math.floor(px / RC), cz = Math.floor(pz / RC); // başka bir yolun üstüne düştüyse (ızgaradan; tarama sırasındaki ilk yol)
+      for (let gx = cx - 1; gx <= cx + 1; gx++) for (let gz = cz - 1; gz <= cz + 1; gz++) { const l = RSG.get(gx * 100003 + gz); if (l) for (const sg of l) { if (sg[0] == n[2] || sg[5] >= ho) continue; const ddx = sg[3] - sg[1], ddz = sg[4] - sg[2], l2 = ddx * ddx + ddz * ddz || 1, t = Math.max(0, Math.min(1, ((px - sg[1]) * ddx + (pz - sg[2]) * ddz) / l2)), fx = sg[1] + ddx * t, fz = sg[2] + ddz * t; if (Math.hypot(fx - px, fz - pz) < sg[0].w / 2 + 0.8) { hit = [sg[0], fx, fz]; ho = sg[5]; } } }
       if (!hit) break; const sgn = ((px - hit[1]) * dx + (pz - hit[2]) * dz) >= 0 ? 1 : -1; px += dx * sgn * (hit[0].w / 2 + 1.5); pz += dz * sgn * (hit[0].w / 2 + 1.5); }
     return [px, pz, a];
   };
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   for (const q of PTS[21] || []) { const e = toEdge(q[0], q[1], 0.6); add('lamp', e[0], e[1], e[2] + Math.PI / 2); }
   const sigL = []; for (const q of PTS[22] || []) { const e = toEdge(q[0], q[1], 1.0); add('signal', e[0], e[1], e[2]); sigL.push([e[0], hl(e[0], e[1]), e[1], e[2], q[0] + ax, q[1] + az]); }
   if (sigL.length) { // kavşak kümeleri (35 m) ve yanan lamba katmanı
@@ -738,12 +781,14 @@ function buildTile(key, T) {
   const TAKSIM = special(41.03695, 28.98515);
   const MNM = {28: 'monument', 34: 'bust', 35: 'obelisk', 36: 'horse', 37: 'plaque', 38: 'memorial'}, MH = {28: 1.3, 34: .9, 35: 1.5, 36: 1.8, 37: 0, 38: 2};
   const MW = {28: [3.2, 0], 34: [.75, 0], 35: [2, 0], 36: [4.2, 0], 38: [6, -0.4]};
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   for (const c in MNM) for (const q of PTS[c] || []) { if (Math.hypot(q[0] - TAKSIM[0], q[1] - TAKSIM[1]) < 40) continue; add(MNM[c], q[0], q[1], ROT(q)); }
   for (const m of T.m || []) { const c = m[0], q = decode(m, 2, ox, oy)[0]; if (!q || !MNM[c]) continue; const x = q[0] - ax, z = q[1] - az, r = ROT([x, z]);
     if (Math.hypot(x - TAKSIM[0], z - TAKSIM[1]) < 40) continue; add(MNM[c], x, z, r);
     const nm = T.n[m[1]]; if (!nm || !MW[c]) continue; const d = MW[c][0] / 2 + 0.03 + MW[c][1], pl = new THREE.Mesh(plateGeo, getNameMat(nm));
     pl.position.set(x + Math.sin(r) * d, hl(x, z) + MH[c], z + Math.cos(r) * d); pl.rotation.y = r; pl.scale.setScalar(c == 34 ? 0.6 : 1.4); grp.add(pl); }
   { const [x, z] = TAKSIM, ts = TWOPI_RE / 16384; if (x >= 0 && z >= 0 && x < ts && z < ts) add('cumhuriyet', x, z, 0.2); }
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   for (const q of PTS[29] || []) add('fountain', q[0], q[1]);
   for (const q of PTS[30] || []) add('bench', q[0], q[1], ang(q[0], q[1]));
   for (const q of PTS[31] || []) add('bin', q[0], q[1]);
@@ -752,9 +797,12 @@ function buildTile(key, T) {
   if (CEM.length) for (let i = minarets.length - 1; i >= 0; i--) if (cemNear(minarets[i][0] + ax, minarets[i][1] + az, 35)) minarets.splice(i, 1);
   for (const m of minarets) add(m[3] == 3 ? 'minaret3' : m[3] == 2 ? 'minaret2' : 'minaret', m[0], m[1], 0, m[2] || 1, -0.5);
   for (const m of minarets) tile.mosq.push([m[0] + ax, m[1] + az]); // ezan sesi kaynakları
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   if (MQ.length) { const g = proto(MQ); grp.add(new THREE.Mesh(g, propMat)); }
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   for (const m of T.m || []) if ((m[0] == 45 || m[0] == 46) && T.n[m[1]]) { const q = decode(m, 2, ox, oy)[0]; if (!q) continue; const e = toEdge(q[0] - ax, q[1] - az, 1.5);
     add('msign', e[0], e[1], e[2] + Math.PI / 2); for (const sd of [1, -1]) { const pl = new THREE.Mesh(signGeo, relSign(T.n[m[1]], m[0])); pl.scale.set(3.5, .82, 1); pl.position.set(e[0], hl(e[0], e[1]) + 2.6, e[1]); pl.rotation.y = e[2] + Math.PI / 2 + (sd < 0 ? Math.PI : 0); pl.translateZ(.07); grp.add(pl); } }
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   const cemDone = new Set();
   for (const m of T.m || []) if ((m[0] == 12 || m[0] == 47) && T.n[m[1]]) { const q = decode(m, 2, ox, oy)[0]; if (!q) continue; const e = toEdge(q[0] - ax, q[1] - az, 1.5), nm0 = T.n[m[1]];
     const cm = m[0] == 47 || /cem\s*-?\s*ev/i.test(nm0) ? (cemNear(q[0], q[1], 60) || {n: nm0}) : cemNear(q[0], q[1], 30); if (cm) cemDone.add(cm); else tile.mosq.push([q[0], q[1]]);
@@ -765,12 +813,14 @@ function buildTile(key, T) {
     add('msign', e[0], e[1], e[2] + Math.PI / 2); for (const sd of [0.07, -0.07]) { const pl = new THREE.Mesh(signGeo, cemSign(nm)); pl.scale.set(3.5, .82, 1); pl.position.set(e[0], hl(e[0], e[1]) + 2.6, e[1]); pl.rotation.y = e[2] + Math.PI / 2 + (sd < 0 ? Math.PI : 0); pl.translateZ(.07); grp.add(pl); } }
   // yaya geçitleri: yola dik beyaz şeritler
   const zebra = {p: [], u: [], i: []};
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   for (const q of PTS[25] || []) { const n = nearRoad(q[0], q[1]); if (!n || n[1] > 8) continue; const a = n[0], w = n[2].w, ux = Math.sin(a), uz = Math.cos(a), vx = uz, vz = -ux;
     for (let k = -w / 2 + 0.4; k < w / 2 - 0.3; k += 1) { const cx = q[0] + vx * k, cz = q[1] + vz * k, y = 0.25 + hl(cx, cz), o = zebra.p.length / 3;
       for (const [s1, s2] of [[-1.5, 0], [1.5, 0], [1.5, 0.5], [-1.5, 0.5]]) zebra.p.push(cx + ux * s1 + vx * s2, y, cz + uz * s1 + vz * s2);
       zebra.u.push(0, 0, 0, 0, 0, 0, 0, 0); zebra.i.push(o, o + 2, o + 1, o, o + 3, o + 2); } }
   if (zebra.p.length) addMesh(grp, zebra, zebraMat);
   // raylar (tren/metro/hafif raylı/tramvay) ve havalimanı pist/taksi yolları
+  if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .9;
   { const RG = {track: {p: [], u: [], i: []}, tram: {p: [], u: [], i: []}, runway: {p: [], u: [], i: []}, taxi: {p: [], u: [], i: []}}; const poles = [];
     tile.rails = [];
     for (const [k0, ps0] of LNS) { if (k0 < 7 || (k0 >= 14 && k0 <= 17)) continue; const br = k0 > 20, k = br ? k0 - 20 : k0; const ps = densify(ps0, 10);
@@ -784,12 +834,13 @@ function buildTile(key, T) {
   }
   // çizgisel engeller
   const jcol = [];
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   for (const [k, ps] of LNS) { if (k == 5 || k > 6) continue; const nm = {1: 'jersey', 2: 'rail', 3: 'wall', 4: 'fence', 6: 'hedge'}[k], step = k == 2 ? 4 : 2;
     for (let i = 1; i < ps.length; i++) { const a = ps[i - 1], b = ps[i], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), n = Math.max(1, Math.round(l / step)), r = Math.atan2(-dz, dx);
       for (let t = 0; t < n && (L[nm] || []).length < 1500; t++) { const f = (t + 0.5) / n; add(nm, a[0] + dx * f, a[1] + dz * f, r, 1); if (k == 1) jcol.push(((L[nm].length) & 1) ? '#ffffff' : '#d42a2a'); } } }
   // turuncu plastik ayırıcılar ve sokak tabelaları
   let plates = 0; const plSeen = new Set();
-  for (const rd of tile.roads) {
+  for (const rd of tile.roads) { if (btOver()) { yield; curAx = ax; curAz = az; }
     const p = rd.pts.map(q => [q[0] - ax, q[1] - az]);
     if (urban && !rd.ow && rd.cls >= 3 && rd.cls <= 5 && rd.w >= 10.5) for (const q of densify(p, 3)) if ((L.delin || []).length < 700) add('delin', q[0], q[1]);
     if (rd.name && rd.cls >= 3 && rd.cls <= 8 && urban) for (const e of [0, p.length - 1]) {
@@ -801,6 +852,7 @@ function buildTile(key, T) {
   }
   // dükkan tabelaları (isim yok, sadece tür)
   let signs = 0;
+  if (btOver()) { yield; curAx = ax; curAz = az; }
   for (const [sx, sz, c] of SHOPP) { if (signs > 60) break;
     let best = null, bd = 18;
     for (const B of BL) { if (sx < B.x0 - 18 || sx > B.x1 + 18 || sz < B.z0 - 18 || sz > B.z1 + 18) continue;
@@ -813,16 +865,21 @@ function buildTile(key, T) {
     else { m.scale.set(4, 0.8, 1); m.position.set(sx, hl(sx, sz) + 4.2, sz); m.rotation.y = ang(sx, sz) + Math.PI / 2; add('platepost', sx, sz, 0, 1.5); }
     grp.add(m); signs++; }
   // sokak hayvanları (temsili)
+  if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .95;
   if (urban) { const sw = tile.roads.filter(r => r.cls >= 3 && r.cls <= 8);
     for (let i = 0; i < Math.min(14, sw.length * 2); i++) { const rd = sw[Math.floor(hash(i, ox) * sw.length)], p = rd.pts, k = Math.min(p.length - 2, Math.floor(hash(oy, i) * (p.length - 1))), a = p[k], b = p[k + 1];
       const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, f = hash(i, i + 7), sd = (hash(i, 99) < 0.5 ? -1 : 1) * (rd.w / 2 + 1.2);
       const x = a[0] + dx * f - dz / l * sd - ax, z = a[1] + dz * f + dx / l * sd - az, kind = i % 3 == 0 ? 'dog' : i % 3 == 1 ? 'cat' : 'pigeon';
       if (kind == 'pigeon') for (let j = 0; j < 6; j++) add('pigeon', x + (hash(i, j) - 0.5) * 3, z + (hash(j, i) - 0.5) * 3, hash(j, j + i) * 6, 1, 0.12);
       else add(kind, x, z, hash(i, 3) * 6, 1, 0.12); } }
-  for (const k in L) instance(grp, PROTO[k], L[k], k == 'jersey' ? jcol : k == 'cat' ? L[k].map((_, i) => ['#e0a060', '#ffffff', '#5a5a5a', '#d9a86c'][i % 4]).map(c => c) : null);
+  if (btOver()) { yield; curAx = ax; curAz = az; }
+  for (const k in L) { instance(grp, PROTO[k], L[k], k == 'jersey' ? jcol : k == 'cat' ? L[k].map((_, i) => ['#e0a060', '#ffffff', '#5a5a5a', '#d9a86c'][i % 4]).map(c => c) : null); if (btOver()) { yield; curAx = ax; curAz = az; } }
   if (bridgeP.length) { const im = new THREE.InstancedMesh(pillarGeo, bridgeMat, bridgeP.length), m4 = new THREE.Matrix4(); bridgeP.forEach((b, i) => { const lo = Math.min(b[2], -2); m4.makeScale(1, b[3] - lo - 0.8, 1); m4.setPosition(b[0], lo, b[1]); im.setMatrixAt(i, m4); }); grp.add(im); }
   if (domes.length) { const im = new THREE.InstancedMesh(domeGeo, domeMat, domes.length), m4 = new THREE.Matrix4(); domes.forEach((d, i) => { m4.makeScale(d[3], d[3], d[3]); m4.setPosition(d[0], d[1] - 0.2, d[2]); im.setMatrixAt(i, m4); }); grp.add(im); }
-  S.add(grp); tiles.set(key, tile);
+  // sahneye parça parça ekle: ekran kartına yükleme (ve ilk kez görülen malzemelerin derlenmesi) tek kareye yığılmasın
+  { btFrac = .97; const kids = grp.children.filter(c => c.visible); for (const c of kids) c.visible = false; grp.position.set(ax - OX, 0, az - OZ); S.add(grp); let wgt = 0;
+    for (const c of kids) { c.visible = true; const pa = c.geometry && c.geometry.attributes.position; wgt += (pa ? pa.count : 0) + 4000; if (wgt > 120000 * Math.max(1, frameMs / 33)) { wgt = 0; yield; } } } // yavaş karede daha büyük lokma
+  btFrac = 1; grp.position.set(ax - OX, 0, az - OZ); tiles.set(key, tile); // konum sonda: kurulurken başlangıç noktası kaymış olabilir (rebase)
 }
 function pip(p, x, z) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if ((zi > z) != (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; }
 function ribbon(G, pts, w, y, vs, bh) {
@@ -850,20 +907,22 @@ function strip(G, pts, o0, o1, ya, yb, vs, ok) { // yolun ekseninden o0..o1 yana
 }
 function disc(G, p, r, y) { y += hl(p[0], p[1]); const o = G.p.length / 3; G.p.push(p[0], y, p[1]); G.u.push(0.5, 0.5); for (let k = 0; k <= 14; k++) { const a = k / 14 * Math.PI * 2; G.p.push(p[0] + Math.cos(a) * r, y, p[1] + Math.sin(a) * r); G.u.push(0.5, 0.5); if (k) G.i.push(o, o + k + 1, o + k); } }
 function addMesh(grp, G, mat) { if (!G.p.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(G.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(G.u, 2)); g.setIndex(G.i); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, mat)); }
-function dropTile(key) {
-  const t = tiles.get(key); if (!t) return; S.remove(t.grp);
+function disposeTile(t) { // karonun sahnedeki ve ızgaralardaki her şeyini sil (yarım kurulmuş karo için de çalışır)
+  S.remove(t.grp);
   t.grp.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose && o.dispose(); });
-  gremove(segGrid, t.keysS, new Set(t.segs)); if (t.junc) gremove(juncGrid, t.keysJ, new Set(t.junc)); gremove(bldGrid, t.keysB, new Set(t.blds)); tiles.delete(key);
+  gremove(segGrid, t.keysS, new Set(t.segs)); if (t.junc) gremove(juncGrid, t.keysJ, new Set(t.junc)); gremove(bldGrid, t.keysB, new Set(t.blds));
 }
+function dropTile(key) { const t = tiles.get(key); if (!t) return; disposeTile(t); tiles.delete(key); }
 let wantKeys = [];
 function updateTiles() {
   const lon = iMX(P.x), lat = iMZ(P.z), [tx, ty] = tileOf(lon, lat, 14);
   const want = []; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) want.push([tx + dx, ty + dy]);
-  want.sort((a, b) => Math.hypot(a[0] - tx, a[1] - ty) - Math.hypot(b[0] - tx, b[1] - ty));
+  { const fx = (P.x / TWOPI_RE + .5) * 16384 - .5, fy = (P.z / TWOPI_RE + .5) * 16384 - .5, d = a => a[0] == tx && a[1] == ty ? -1 : Math.hypot(a[0] - fx, a[1] - fy); want.sort((a, b) => d(a) - d(b)); } // oyuncunun karosu, sonra konumuna en yakın komşular
   wantKeys = want;
   for (const k of [...tiles.keys()]) { const [x, y] = k.split('_').map(Number); if (Math.abs(x - tx) > 2 || Math.abs(y - ty) > 2) dropTile(k); }
-  for (const k of [...bundles.keys()]) { const [x, y] = k.split('_').map(Number); if (Math.abs(x - (tx >> 2)) > 3 || Math.abs(y - (ty >> 2)) > 3) bundles.delete(k); }
-  if (INDEX) { // gidilen yöne doğru 4 karo (≈10 km) ilerisini ve çevreyi şimdiden indir
+  if (BGEN) { const [x, y] = btKey.split('_').map(Number); if (Math.abs(x - tx) > 2 || Math.abs(y - ty) > 2) btAbort(); }
+  for (const k of [...bundles.keys()]) { const [x, y] = k.split('_').map(Number); if (Math.abs(x - (tx >> 2)) > 3 || Math.abs(y - (ty >> 2)) > 3) { bundles.delete(k); hE = null; } }
+  if (INDEX && !spawnPending) { // gidilen yöne doğru 4 karo (≈10 km) ilerisini ve çevreyi şimdiden indir (açılışta değil: önce oyuncunun karosu insin)
     const fx = Math.sin(P.h), fz = Math.cos(P.h), seen = new Set();
     const ask = (x, y) => { const k = (x >> 2) + '_' + (y >> 2); if (seen.has(k)) return; seen.add(k); if (bundles.has(k) || !(k in INDEX.t)) return; prefetch(INDEX.t[k]); };
     for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) ask(tx + dx, ty + dy);
@@ -872,12 +931,21 @@ function updateTiles() {
     for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) getBundle(((tx + dx) >> 2) + '_' + ((ty + dy) >> 2));
   }
 }
-function buildStep() { // her karede en fazla bir karo kur
+let BGEN = null, btTile = null, btDeadline = 0, btFrac = 0, btKey = '', btSlice = 0, frameMs = 16; const btOver = () => performance.now() > btDeadline;
+function btBudget(k, base) { // bu karede karo kurulumuna ayrılan süre (ms). Açılışta geniş. Sürerken: karo oyuncuya yakınsa daha geniş; kare süresiyle orantılı (yavaş cihazda kurulum sürünmesin)
+  if (spawnPending) return 100; const [x, y] = k.split('_').map(Number), n = 2 ** 14, w = TWOPI_RE / n, ax = ((x / n) - 0.5) * TWOPI_RE, az = ((y / n) - 0.5) * TWOPI_RE;
+  const d = Math.hypot(Math.max(ax - P.x, 0, P.x - ax - w), Math.max(az - P.z, 0, P.z - az - w)); return Math.min(120, d < 500 ? Math.max(26, base) : d < 1100 ? Math.max(13, base * .5) : Math.max(7, base * .3)); }
+function btRun(base) { const t0 = performance.now(); btDeadline = t0 + btBudget(btKey, base); const done = BGEN.next().done; btSlice += performance.now() - t0; if (done) { BGEN = null; btTile = null; } return done; }
+function btAbort() { if (!BGEN) return; BGEN = null; if (btTile) disposeTile(btTile); btTile = null; } // yarım karoyu bırak (ışınlanma / çok uzaklaşma)
+function buildStep() { // her karede bir dilim: karo kurulumu karelere bölünür (oyun takılmasın)
+  const base = Math.min(200, Math.max(0, frameMs - btSlice)); btSlice = 0; // oyunun kendi kare süresi (önceki karedeki kurulum dilimi hariç)
+  if (BGEN && !btRun(base)) return 1;
   let missing = 0;
-  for (const [x, y] of wantKeys) {
+  const first = spawnPending && wantKeys.length && !tiles.has(wantKeys[0][0] + '_' + wantKeys[0][1]); // açılış: yalnız oyuncunun karosu (bant genişliği ona kalsın)
+  for (const [x, y] of first ? wantKeys.slice(0, 1) : wantKeys) {
     const k = x + '_' + y; if (tiles.has(k)) continue;
     const B = getBundle((x >> 2) + '_' + (y >> 2)); if (!B) { missing++; continue; }
-    if (B[k]) { buildTile(k, B[k]); return missing + 1; } else { // verisi olmayan karo: çoğunlukla açık deniz
+    if (B[k]) { btKey = k; btFrac = 0; BGEN = buildTileG(k, B[k]); btRun(base); return missing + 1; } else { // verisi olmayan karo: çoğunlukla açık deniz
       const t = {grp: new THREE.Group(), segs: [], blds: [], keysS: [], keysB: [], keysJ: [], roads: []}, n = 2 ** 14, ax = ((x / n) - 0.5) * TWOPI_RE, az = ((y / n) - 0.5) * TWOPI_RE, w = TWOPI_RE / n;
       const empty = !Object.keys(B).length, hc = empty ? -5 : H(ax + w / 2, az + w / 2);
       if (hc < 0.5) { const g = new THREE.PlaneGeometry(w * 1.01, w * 1.01); g.rotateX(-Math.PI / 2); g.translate(w / 2, 0.02, w / 2); t.grp.add(new THREE.Mesh(g, seaMat)); t.grp.position.set(ax - OX, 0, az - OZ); S.add(t.grp); }
@@ -966,7 +1034,7 @@ function stepTraffic(dt) {
   }
 }
 // ---------- insanlar: oyuncu yaya modu (G: in / bin) ve kaldırımlarda yürüyen insanlar
-Human.loadFaces('faces/'); if (window.People) People.load('people/');
+let peopleLoaded = false; const loadPeople = () => { Human.loadFaces('faces/'); if (window.People) People.load('people/'); }; // harita açıldıktan sonra (yükleme hızı)
 const ME = Human.make({fem: false, old: false, style: 'jacket', hairStyle: 'short', glasses: false, phone: false, backpack: false, bag: false, beard: false, watch: true, h: 1.78, jacket: '#1d2026', top: '#e9e6df', pants: '#2f4a72', shoes: ['#f4f4f2', '#d8d8d4']});
 ME.g.visible = false; S.add(ME.g);
 let onFoot = false; const PK = {x: 0, z: 0, h: 0, y: 0, pitch: 0}; // inilen (park edilmiş) araba
@@ -1144,7 +1212,7 @@ function nearRoad(x, z, rad = 1) {
 }
 function GH(x, z) { const h = H(x, z); const [d, sg] = nearRoad(x, z, 1); if (sg && sg[8] != null && d < 1.5) { const dx = sg[2] - sg[0], dz = sg[3] - sg[1], l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - sg[0]) * dx + (z - sg[1]) * dz) / l2)); return sg[8] + (sg[9] - sg[8]) * t; } return h; }
 function inBuilding(x, z) { const a = bldGrid.get(gkey(x, z)); if (!a) return false; for (const p of a) if (pip(p, x, z)) { if (p.cem) { const [d, sg] = nearRoad(x, z, 1); if (sg && d < sg[4] / 2 && sg[6] <= 8) continue; } return true; } return false; }
-let spawnPending = false;
+let spawnPending = false, lpMax = 0;
 function snapToRoad() {
   let [d, s] = nearRoad(P.x, P.z, 6);
   if (!s) { // en yakın ana yolu bul
@@ -1168,9 +1236,9 @@ if ($('ezvol')) $('ezvol').oninput = e => { Ezan.setVol(+e.target.value); Ezan.u
 $('cities').innerHTML = Object.keys(CITIES).map(c => `<button data-c="${c}">${c}</button>`).join('');
 $('cities').onclick = e => { const b = e.target.closest('button'); if (b) teleport(...CITIES[b.dataset.c], b.dataset.c); };
 function teleport(lat, lon, name) {
-  for (const k of [...tiles.keys()]) dropTile(k); for (const c of traffic) S.remove(c.m); traffic.length = 0; for (const p of peds) freeHuman(p.h); peds.length = 0; for (const c of parked) S.remove(c.m); parked.length = 0; if (onFoot) { onFoot = false; ME.g.visible = false; $('bg').textContent = '🚶 Arabadan in (G)'; } if (wanted) { wanted = null; $('wanted').style.display = 'none'; }
+  btAbort(); for (const k of [...tiles.keys()]) dropTile(k); for (const c of traffic) S.remove(c.m); traffic.length = 0; for (const p of peds) freeHuman(p.h); peds.length = 0; for (const c of parked) S.remove(c.m); parked.length = 0; if (onFoot) { onFoot = false; ME.g.visible = false; $('bg').textContent = '🚶 Arabadan in (G)'; } if (wanted) { wanted = null; $('wanted').style.display = 'none'; }
   OX = MX(lon); OZ = MZ(lat); P.x = OX; P.z = OZ; P.v = 0; P.h = 0; place = name || (lat.toFixed(3) + '°K ' + lon.toFixed(3) + '°D');
-  $('menu').style.display = 'none'; closeMap(); spawnPending = true; running = false; updateTiles();
+  $('menu').style.display = 'none'; closeMap(); spawnPending = true; lpMax = 0; running = false; updateTiles();
   cam.position.set(0, 6, 12);
 }
 function rebase() { // kayan başlangıç: büyük koordinatlarda titremeyi önler
@@ -1330,14 +1398,22 @@ $('phsave').onclick = () => { const t = $('phtok').value.trim(); if (!t) return;
 addEventListener('keydown', e => { if (e.key.toLowerCase() == 'f' && e.target.tagName != 'INPUT') { photoOn ? closePhoto() : openPhoto(); } });
 if (INGAME_PHOTO) { const b = $('bph'); b.removeAttribute('href'); b.removeAttribute('target'); b.removeAttribute('rel'); b.style.cursor = 'pointer'; b.textContent = MOBILE ? '📷' : '📷 Fotoğraf (F)'; b.onclick = e => { e.preventDefault(); openPhoto(); }; }
 // ---------- döngü
+function loadProgress() { // açılış yükleme çubuğu: dizin → oyuncunun karosunun dosyası (indirme) → açma → kurulum
+  let t = 'Harita yükleniyor…', f = .03;
+  if (INDEX && wantKeys.length) { const bk = (wantKeys[0][0] >> 2) + '_' + (wantKeys[0][1] >> 2), fid = INDEX.t[bk], d = fid == null ? null : dlProg.get(fid);
+    if (bundles.has(bk) || fid == null) { t = 'Şehir kuruluyor…'; f = .86 + .13 * btFrac; } else if (d == 1) { t = 'Harita açılıyor…'; f = .86; } else if (d != null) f = .05 + .78 * d; else f = .05; }
+  lpMax = Math.max(lpMax, f); return [t, lpMax];
+}
 let last = performance.now(), loadWait = 0;
 function loop(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; let n = false;
+  const dt = Math.min(0.05, (now - last) / 1000); frameMs = now - last; last = now; let n = false;
   if (place) {
+    if (window.__warp) { P.x += window.__warp[0]; P.z += window.__warp[1]; window.__warp = null; updateTiles(); rebase(); } // hata ayıklama: oyuncuyu metre cinsinden kaydır (karo akışı testi)
     const missing = buildStep();
-    if (spawnPending) { $('st').style.display = 'block'; $('st').textContent = 'Harita yükleniyor…'; loadWait += dt;
-      if ((wantKeys.length && tiles.has(wantKeys[0][0] + '_' + wantKeys[0][1]) && tiles.get(wantKeys[0][0] + '_' + wantKeys[0][1]).segs.length) || (missing == 0 && wantKeys.every(([x, y]) => tiles.has(x + '_' + y))) || loadWait > 20) { spawnPending = false; loadWait = 0; if (!snapToRoad()) { $('st').textContent = 'Burada yol yok, haritadan başka bir yer seç.'; setTimeout(() => $('st').style.display = 'none', 3000); } else $('st').style.display = 'none'; running = true; } }
+    if (spawnPending) { const [lt, lf] = loadProgress(); $('st').style.display = 'block'; $('st').classList.add('ld'); $('st').textContent = lt + ' %' + Math.round(lf * 100); $('lb').style.display = 'block'; $('lb').firstChild.style.width = (lf * 100).toFixed(1) + '%'; loadWait += dt;
+      if ((wantKeys.length && tiles.has(wantKeys[0][0] + '_' + wantKeys[0][1]) && tiles.get(wantKeys[0][0] + '_' + wantKeys[0][1]).segs.length) || (missing == 0 && wantKeys.every(([x, y]) => tiles.has(x + '_' + y))) || loadWait > 20) { spawnPending = false; loadWait = 0; $('lb').style.display = 'none'; $('st').classList.remove('ld'); if (!snapToRoad()) { $('st').textContent = 'Burada yol yok, haritadan başka bir yer seç.'; setTimeout(() => $('st').style.display = 'none', 3000); } else $('st').style.display = 'none'; running = true; } }
     else if (missing && !tiles.has(wantKeys[0][0] + '_' + wantKeys[0][1])) { $('st').style.display = 'block'; $('st').textContent = 'Bölge yükleniyor…'; } else $('st').style.display = 'none';
+    if (!spawnPending && !peopleLoaded && missing == 0) { peopleLoaded = true; setTimeout(loadPeople, 1500); }
     if (running) { n = onFoot ? stepFoot(dt) : step(dt); checkRedLight(dt); earn(dt); if (tick % 6 == 0) updateSignals(); if (!onFoot) spin(car, P.v * dt); if (tick % 25 == 0) spawnPed(); stepPeds(dt); if (tick % 20 == 0) { updateTiles(); rebase(); } if (tick % 40 == 0) spawnTraffic(); stepTraffic(dt); tick++; }
     if (onFoot) { P.y += (walkY(P.x, P.z) - P.y) * Math.min(1, dt * 12); P.pitch = 0; lastH = H(P.x, P.z);
       car.position.set(PK.x - OX, PK.y, PK.z - OZ); car.rotation.order = 'YXZ'; car.rotation.x = PK.pitch; car.rotation.y = -PK.h; car.rotation.z = 0;

@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Türkiye Sokakları</title>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* VOICE: arcade açık dünya, gündüz, güneşli Türkiye sokakları
    IDEA: GTA tarzı serbest sürüş; harita gerçek OSM verisi
@@ -23,6 +24,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
 #info b{font-size:24px;color:#ffd23f;font-weight:800;display:block;line-height:1.1}
 #mini{position:fixed;left:14px;bottom:14px;width:190px;height:190px;border-radius:50%;border:3px solid #fff9;background:#cfc8b4;z-index:2}
 #st{top:14px;left:50%;transform:translateX(-50%);background:#000b;padding:5px 14px;border-radius:20px;display:none}
+#st.ld{top:calc(50% - 56px);font-size:20px;padding:8px 20px;z-index:3}
+#lb{position:fixed;top:50%;left:50%;transform:translateX(-50%);width:min(420px,78vw);height:12px;background:#0009;border:1px solid #fff6;border-radius:4px;overflow:hidden;display:none;z-index:3}#lb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e30a17,#ffd23f);transition:width .25s}
 #menu,#map{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#123d5cee,#000f)}
 #map{display:none;background:#0d1a22;flex-direction:column}
 #mapc{width:100%;flex:1;cursor:crosshair;touch-action:none}
@@ -55,7 +58,7 @@ button:hover,button:focus-visible{background:#e30a17;outline:none}
 <body>
 <div id="g"></div>
 <div class="hud" id="info"><b id="ist">Türkiye</b><span id="isn">&nbsp;</span></div>
-<div class="hud" id="st"></div>
+<div class="hud" id="st"></div><div id="lb"><i></i></div>
 <div class="hud" id="para" style="left:14px;top:86px;font-size:18px;font-weight:800;background:#0008;padding:4px 10px;border-radius:8px">💰 0 ₺</div><div class="hud" id="wanted" style="display:none;left:50%;top:64px;transform:translateX(-50%);background:#b00c;padding:6px 14px;border-radius:10px;font-weight:800">🚔 Polis peşinde — dur!</div><div class="hud" id="spd"><div class="v" id="sv">0</div><div>km/s</div><div id="nb"><div id="nf"></div></div></div>
 <canvas id="mini"></canvas>
 <div id="tb"><button id="bm">☰ Menü</button><button id="bc">🎥 Kamera (C)</button><button id="br">↺ Sıfırla (R)</button><button id="bg">🚶 Arabadan in (G)</button><a id="bph" style="font:inherit;font-size:15px;padding:6px 11px;min-height:38px;border-radius:10px;background:#e30a17;color:#fff;text-decoration:none;display:inline-flex;align-items:center;font-weight:800">📷 Gerçek fotoğraf</a></div>
@@ -80,12 +83,12 @@ Ekranı sürükle: her yöne bak (Q/E; çift dokun: düz bak) · W/↑ gaz · S/
 <div id="prog"><i></i></div><p class="small" id="lst">Veri dizini yükleniyor…</p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="config.js?v=31"></script>
-<script src="human.js?v=31"></script>
-<script src="horse.js?v=31"></script>
-<script src="cars.js?v=31"></script>
-<script src="ezan.js?v=31"></script>
-<script src="people.js?v=31"></script>
-<script src="game.js?v=31"></script>
+<script src="config.js?v=32"></script>
+<script src="human.js?v=32"></script>
+<script src="horse.js?v=32"></script>
+<script src="cars.js?v=32"></script>
+<script src="ezan.js?v=32"></script>
+<script src="people.js?v=32"></script>
+<script src="game.js?v=32"></script>
 </body>
 </html>
