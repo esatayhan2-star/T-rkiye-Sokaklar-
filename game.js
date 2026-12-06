@@ -690,7 +690,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   for (let i = QP.length - 1; i >= 0; i--) if (inHand(QP[i].cx, QP[i].cz)) QP.splice(i, 1);
   for (let i = minarets.length - 1; i >= 0; i--) if (inHand(minarets[i][0], minarets[i][1]) || HX.some(e => Math.hypot(minarets[i][0] - e[0], minarets[i][1] - e[1]) < e[2])) minarets.splice(i, 1);
   const bldFn = (b, bi) => {
-    const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) return;
+    const pts = b.pts || decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) return;
     if (HX.length) { let c0 = 0, c1 = 0; for (const p of pts) { c0 += p[0]; c1 += p[1]; } const ccx = c0 / pts.length, ccz = c1 / pts.length; if (inHand(ccx, ccz) || ((b[0] & 15) == 5 && HX.some(e => Math.hypot(ccx - e[0], ccz - e[1]) < e[2] * 1.3))) return; }
     if (QP.length && QP.some(o => o.q[2] != 0 || o.q[1] > 0) && QP.some(o => pip(pts, o.cx, o.cz)) && !QP.every(o => Math.abs(o.cx - pts[0][0]) > 400)) { // parçaları olan bina: dış çizgi çizilmez, parçalar çizilir
       const inside = QP.filter(o => pip(pts, o.cx, o.cz)), pa = ps => { let a = 0; for (let i = 0; i < ps.length; i++) { const p = ps[i], c = ps[(i + 1) % ps.length]; a += p[0] * c[1] - c[0] * p[1]; } return Math.abs(a / 2); };
@@ -810,6 +810,36 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     tile.blds.push(wp); gadd(bldGrid, x0 + ax, z0 + az, x1 + ax, z1 + az, wp, tile.keysB);
   };
   { const TB = T.b || []; for (let bi = 0; bi < TB.length; bi++) { bldFn(TB[bi], bi); if ((bi & 15) == 15 && btOver()) { btFrac = .46 + .32 * bi / TB.length; yield; curAx = ax; curAz = az; } } }
+  // üretilmiş dolgu binalar: OSM'de bina çizilmemiş ama çevresi yapılı sokak kenarlarına 4-6 katlı apartman (b.gen = 1; gerçek veri gelince yerini ona bırakır)
+  if (urban && QA.noinfill != '1') { const GN = 1024, tk = key.split('_').map(Number), n14 = 2 ** 14, x1 = (((tk[0] + 1) / n14) - 0.5) * TWOPI_RE - ax, z1 = (((tk[1] + 1) / n14) - 0.5) * TWOPI_RE - az, kx = GN / x1, kz = GN / z1;
+    const cv = document.createElement('canvas'); cv.width = cv.height = GN; const g = cv.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.lineJoin = g.lineCap = 'round';
+    const path = pts => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0] * kx, q[1] * kz) : g.moveTo(q[0] * kx, q[1] * kz)); };
+    roadsPts.forEach((pts, ri) => { if (!pts || pts.length < 2 || !tile.roads[ri]) return; g.lineWidth = (tile.roads[ri].w + 9) * kx; path(pts); g.stroke(); });
+    const DN = 32, den = new Uint16Array(DN * DN); g.lineWidth = 7 * kx;
+    for (const b of T.b || []) { const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; path(pts); g.closePath(); g.fill(); g.stroke(); const i = Math.floor(pts[0][0] / x1 * DN), j = Math.floor(pts[0][1] / z1 * DN); if (i >= 0 && j >= 0 && i < DN && j < DN) den[j * DN + i]++; }
+    g.lineWidth = 4 * kx; for (const a of T.a || []) { const pts = decode(a, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; path(pts); g.closePath(); g.fill(); g.stroke(); }
+    g.lineWidth = 14 * kx; for (const [, ps] of LNS) if (ps.length > 1) { path(ps); g.stroke(); }
+    if (btOver()) { yield; curAx = ax; curAz = az; }
+    const im = g.getImageData(0, 0, GN, GN).data, occ = new Uint8Array(GN * GN); for (let i = 0; i < GN * GN; i++) occ[i] = im[i * 4] > 128 ? 1 : 0;
+    const free = (x, z) => { const px = x * kx | 0, pz = z * kz | 0; return px >= 1 && pz >= 1 && px < GN - 1 && pz < GN - 1 && !occ[pz * GN + px]; };
+    const dens = (x, z) => { const i = Math.floor(x / x1 * DN), j = Math.floor(z / z1 * DN); let n = 0; for (let b = j - 2; b <= j + 2; b++) for (let a = i - 2; a <= i + 2; a++) if (a >= 0 && b >= 0 && a < DN && b < DN) n += den[b * DN + a]; return n; };
+    const GEN = [], TB0 = (T.b || []).length;
+    for (let ri = 0; ri < roadsPts.length && GEN.length < 350; ri++) { const r = T.r[ri], cls = r[0]; if (cls < 3 || cls > 8 || roadsH[ri] || (r[4] & 3) || !tile.roads[ri]) continue;
+      const pts = densify(roadsPts[ri], 2), w = tile.roads[ri].w, nx = {1: 8, '-1': 8}; let d = 0;
+      for (let i = 1; i < pts.length - 1; i++) { d += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        for (const sg of [1, -1]) { if (d < nx[sg]) continue; const p = pts[i], a = pts[i - 1], c = pts[i + 1]; let dx = c[0] - a[0], dz = c[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+          const h1 = hash(p[0] + ax | 0, p[1] + az | 0), h2 = hash(p[1] + az | 0, (p[0] + ax | 0) + sg); let F, D, cx, cz, ok = false;
+          for (const [f, dd, sb] of [[15 + h1 * 7, 12 + h2 * 4, 7.6], [12, 9.5, 6.4]]) { F = f; D = dd; const off = w / 2 + sb + D / 2; cx = p[0] - dz * sg * off; cz = p[1] + dx * sg * off; // dar parselde küçük ayak izi denenir
+            ok = dens(cx, cz) >= 10 && hl(cx, cz) > 2 && !inHand(cx, cz);
+            for (let u = -F / 2 - 2; ok && u <= F / 2 + 2.01; u += 2.5) for (let v = -D / 2 - 1.5; v <= D / 2 + 2.01; v += 2.5) if (!free(cx + dx * u - dz * sg * v, cz + dz * u + dx * sg * v)) { ok = false; break; }
+            if (ok) break; }
+          if (!ok) { nx[sg] = d + 4; continue; }
+          const cr = [[-F / 2, -D / 2], [F / 2, -D / 2], [F / 2, D / 2], [-F / 2, D / 2]].map(([u, v]) => [cx + dx * u - dz * sg * v, cz + dz * u + dx * sg * v]), hs = cr.map(q => hl(q[0], q[1]));
+          if (Math.max(...hs) - Math.min(...hs) > 2.5) { nx[sg] = d + 6; continue; }
+          for (let u = -F / 2 - 3; u <= F / 2 + 3; u += 1.5) for (let v = -D / 2 - 3; v <= D / 2 + 3; v += 1.5) { const px = (cx + dx * u - dz * sg * v) * kx | 0, pz = (cz + dz * u + dx * sg * v) * kz | 0; if (px >= 0 && pz >= 0 && px < GN && pz < GN) occ[pz * GN + px] = 1; }
+          const b = [((4 + (h2 * 3 | 0)) * 30 + 5) << 4, 0, cx + ax | 0, cz + az | 0]; b.pts = cr; b.gen = 1; GEN.push(b); nx[sg] = d + F + 3 + h1 * 3; } }
+      if ((ri & 7) == 7 && btOver()) { yield; curAx = ax; curAz = az; } }
+    tile.gen = GEN.length; for (let k = 0; k < GEN.length; k++) { bldFn(GEN[k], TB0 + k); if ((k & 15) == 15 && btOver()) { yield; curAx = ax; curAz = az; } } }
   btFrac = .78;
   // binası olmayan saat kuleleri (yalnızca nokta): taş gövde, dört kadran, külah
   for (const q of CLK) if (!q[2]) { const gy = hl(q[0], q[1]), hh = 18, e = 1.8, r = 1.2, fy = gy + hh - 2;
@@ -1267,6 +1297,7 @@ function pedNext(p) {
   if (!opts.length || Math.random() < .15) { p.dir *= -1; p.side *= -1; return; }
   const [r, d] = opts[Math.floor(Math.random() * opts.length)]; p.r = r; p.dir = d; p.i = d > 0 ? 0 : r.pts.length - 1;
 }
+window.__gen = () => { let n = 0; for (const t of tiles.values()) n += t.gen || 0; return n; }; // sahnedeki üretilmiş (OSM'de olmayan) bina sayısı
 window.__peds = () => [peds.length, peds.filter(p => p.h.photo).length, !!ME.photo, window.People ? People.READY.length : 0]; // denetim: [yaya, fotoğraf yaya, oyuncu fotoğraf mı, hazır kişi]
 window.__ped = () => { let b = null, bd = 1e9; for (const p of peds) { const d = Math.hypot(p.x - P.x, p.z - P.z); if (p.wait <= 0 && (d - (p.h.photo ? 1000 : 0)) < bd) { bd = d - (p.h.photo ? 1000 : 0); b = p; } } return b ? [iMZ(b.z), iMX(b.x), peds.length, onFoot] : [0, 0, peds.length, onFoot]; };
 function stepPeds(dt) {

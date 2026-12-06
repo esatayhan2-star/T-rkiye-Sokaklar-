@@ -16,6 +16,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 
 - v43: kişi çeşitleme katmanları (giysi rengi, saç tonu, gözlük, kasket); aynı kimlik sahnedeyse çeşitlemesi gelir; yaya üst sınırı 18 → 32 (mobil 12). Bıyık / sakal kapalı: yüz hattı verisi olmadan konumu tutmuyor.
 
+- v44: üretilmiş dolgu binalar (OSM'de bina olmayan, çevresi yapılı sokak kenarlarına 4-6 katlı apartman; `b.gen` işaretli, `window.__gen()` sayar, `&noinfill=1` kapatır). Eksik: bazı büyük boş parseller hâlâ dolmuyor; dolgu binanın çevresi parke değil çim.
+
 ## Sürüyor
 1. Serbest lisanslı fotoğraf indirme (Bursa, 1.995 fotoğraf; arka planda, bekçi süreçli; Wikimedia 429 ile yavaşlatıyor)
 
