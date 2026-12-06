@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 103;
+window.__qaVersion = 104;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -1064,7 +1064,12 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
         wall(W[6], a, c, b1, b1 + gt, u0, u1, 0, 0.001, gl); wall(W[6], a, c, b1 + gt, b1 + h, u0, u1, 0, 0.001, col); }
       else if (kind == 5 || kind == 9 || kind == 10 || kind == 11 || kind == 15 || clk) wall(W[4], a, c, b1, b1 + h, u0, u1, 0, Math.max(1, Math.round(h / 7)), lc ? col : new THREE.Color('#ffffff'));
       else if (flat) wall(W[6], a, c, b1 + gh, b1 + h, u0, u1, 0, 0.001, kind == 4 ? new THREE.Color('#b9bcbf') : col);
-      else { { const uo = (hash(bi, 21) < .5 ? 1 : 0) + (i & 1), vo = hash(bi, 22) < .5 ? 1 : 0, mir = hash(bi * 7 + i, 23) < .5; // Q24: atlas kayması bina başına, ayna duvar başına (aks paritesi korunur → balkonlar hizalı)
+      else { if (depOK && l > 2.5 && floors - (gh ? 1 : 0) > 0) { const gs = ov && ov.s != null ? ov.s : Math.floor(hash(bi, 3) * 3); if (gs != 1) { // G4b: pencere yuvaları (doku ızgarasıyla hizalı): 60 m içinde denizlik/söve/lento geometrisi
+          let ux = -(c[1] - a[1]) / l, uz = (c[0] - a[0]) / l; if (pip(pts, (a[0] + c[0]) / 2 + ux * .5, (a[1] + c[1]) / 2 + uz * .5)) { ux = -ux; uz = -uz; }
+          const nb = Math.max(1, Math.round(l / 3.5)), ryw = Math.atan2(ux, uz), sx = Math.min(1.25, l / nb / 3.5), WM = tile.win = tile.win || new Map(), nf = Math.round((h - gh) / 3);
+          for (let k = 0; k < nb; k++) { const t = (k + .5) / nb, wx = a[0] + (c[0] - a[0]) * t + ax, wz = a[1] + (c[1] - a[1]) * t + az, ck = Math.floor(wx / 32) + ',' + Math.floor(wz / 32); let arr = WM.get(ck); if (!arr) WM.set(ck, arr = []);
+            for (let f = 0; f < nf; f++) arr.push(wx + ux * .01, b1 + gh + f * 3 + (gs == 2 ? 1.57 : 1.55), wz + uz * .01, ryw, sx, gs); } } }
+        { const uo = (hash(bi, 21) < .5 ? 1 : 0) + (i & 1), vo = hash(bi, 22) < .5 ? 1 : 0, mir = hash(bi * 7 + i, 23) < .5; // Q24: atlas kayması bina başına, ayna duvar başına (aks paritesi korunur → balkonlar hizalı)
         wall(G, a, c, b1 + gh, b1 + h, mir ? .5 - u0 - uo : u0 + uo, mir ? .5 - u1 - uo : u1 + uo, vo, vo + (h - gh) / 3, col); }
         if (l >= 6.5 && h - gh >= 5.5 && (BALC.length < 30000 || b.gen) && !MOBILE && QA.nobalc != '1' && !b.noProc) { // balkonlar: her katta, 7 m'lik akslarda (Türkiye apartmanı)
           const dx = (c[0] - a[0]) / l, dz = (c[1] - a[1]) / l; let nx = dz, nz = -dx; if (pip(pts, (a[0] + c[0]) / 2 + nx * .6, (a[1] + c[1]) / 2 + nz * .6)) { nx = -nx; nz = -nz; }
@@ -1549,6 +1554,15 @@ function kerbCars() { if (!place || typeof P == 'undefined') return; const near 
   let made = 0; for (const [k, s] of want) if (!KP.has(k) && made < 2) { made++; const W = CAR_W.reduce((a, c) => a + c[1], 0); let n = s[3] * 2 * W % W, type = 'atmaca'; for (const [t, w] of CAR_W) if ((n -= w) < 0) { type = t; break; } if (s[4]) type = s[4];
     const m = makeCar(s[4] ? null : Cars.COLORS[Math.floor(s[3] * 977 % Cars.COLORS.length)], type); S.add(m); KP.set(k, {m, x: s[0], z: s[1], h: s[2], y: H(s[0], s[1]) + .2, bus: !!s[4]}); } }
 setInterval(kerbCars, 600);
+// G4b: yakın pencere geometrisi havuzu (LOD0, 60 m). Doku düz kalır; üstüne dışa taşan denizlik, söveler, lento ve girinti gölgesi örneklenir.
+const WING = [[1.64, 1.69], [1.64, 1.69], [2.52, 1.45]].map(([w, h]) => proto([[BX(w + .34, .07, .22), '#e9e7df', 0, -h / 2 - .1, .11], [BX(w + .34, .03, .24), '#c9c6bc', 0, -h / 2 - .15, .12], [BX(w + .22, .1, .1), '#f1efe8', 0, h / 2 + .09, .05], [BX(.1, h + .1, .1), '#f1efe8', -(w / 2 + .05), 0, .05], [BX(.1, h + .1, .1), '#f1efe8', w / 2 + .05, 0, .05], [BX(w, .13, .02), '#1a2229', 0, h / 2 - .065, .012], [BX(.09, h - .13, .02), '#222c35', -(w / 2 - .045), -.065, .012], [BX(.05, h, .05), '#f1efe8', 0, 0, .03]]));
+const WINMAX = MOBILE ? 350 : 900, WINM = [0, 2].map(s => { const im = new THREE.InstancedMesh(WING[s], new THREE.MeshLambertMaterial({vertexColors: true}), WINMAX); im.count = 0; im.frustumCulled = false; im.castShadow = false; S.add(im); return im; });
+function winLOD() { if (typeof P == 'undefined' || !tiles.size) return; const cx = cam.position.x + OX, cz = cam.position.z + OZ, R = 60, near = [[], []], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
+  for (const t of tiles.values()) { if (!t.win) continue; for (let i = Math.floor((cx - R) / 32); i <= Math.floor((cx + R) / 32); i++) for (let j = Math.floor((cz - R) / 32); j <= Math.floor((cz + R) / 32); j++) { const a = t.win.get(i + ',' + j); if (!a) continue;
+      for (let k = 0; k < a.length; k += 6) { const d = Math.hypot(a[k] - cx, a[k + 2] - cz); if (d < R) near[a[k + 5] == 2 ? 1 : 0].push([d, a, k]); } } }
+  near.forEach((L, s2) => { if (L.length > WINMAX) { L.sort((x, y) => x[0] - y[0]); L.length = WINMAX; } const im = WINM[s2]; L.forEach(([d, a, k], n) => { e.set(0, a[k + 3], 0); q.setFromEuler(e); v.set(a[k] - OX, a[k + 1], a[k + 2] - OZ); s.set(a[k + 4], 1, 1); m4.compose(v, q, s); im.setMatrixAt(n, m4); }); im.count = L.length; im.instanceMatrix.needsUpdate = true; });
+  window.__winN = near.map(L => L.length); }
+setInterval(winLOD, 350);
 function randomCar(cls) { { const q = Math.random(); // toplu taşıma: geniş yolda otobüs, her yolda dolmuş/minibüs/servis
     if (q < .05 && cls <= 5) return [makeCar(null, 'otobus'), 0]; if (q < .11) return [makeCar(null, 'dolmus'), 0]; if (q < .15) return [makeCar(null, 'serce'), 0]; if (q < .18 && cls <= 6) return [makeCar(null, 'servis'), 0]; }
   let n = Math.random() * CAR_W.reduce((s, c) => s + c[1], 0), type = 'atmaca'; for (const [t, w] of CAR_W) if ((n -= w) < 0) { type = t; break; }
