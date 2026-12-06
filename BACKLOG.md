@@ -72,3 +72,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v58
 - Koza Han (elle model, OSM taban izi + avlu deliği üzerine): iki katlı sivri kemerli revak, galeri döşemesi, korkuluk, oda kapıları, her aks üstünde kurşun kubbecik, bacalar, kiremit çatı, avlu ortasında şadırvanlı köşk mescit, kuzeyde turkuaz çini bordürlü taç kapı.
 - Bilinen sınırlar: avluya yürüyerek girilemiyor (dış çizgi çarpışması); avlu zemini eğimli arazide düz platform; ağaçlar ve çay bahçesi yok; dış cephe genel kesme taş dokusu (tuğla-taş almaşık örgü değil); ölçüler OSM izinden, yükseklikler tahmini (4,6 + 4,4 m).
+
+## v59
+- Ulu Cami Q10–Q13: işlemsel kesme taş (açık bej kireçtaşı) dokusu gövdede; üst sıra pencereler sivri kemerli, koyu camlı, demir şebekeli; kubbeler kurşun grisi #8a8f94 + 8 dilim çizgisi; cami çevresinde 7 m taş döşeli meydan (seki duvarlı).
+- Öndeki sundurmalar OSM'de çatı (building=roof) etiketli: korundu, 80 m² altı sundurmalar ince sac çatı + 11 cm direk.
+- Kesme taş dokusu rengi verilmemiş diğer elle yapılmış camilere de uygulandı (Sultanahmet, Selimiye vb.) — oralarda bakılmadı.
