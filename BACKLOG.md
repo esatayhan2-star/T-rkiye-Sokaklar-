@@ -244,3 +244,6 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - P3: çarşı alanı (cami merkezli 165 m) baştan sona taş döşeli; arazi yastığı 125/200 m; Hn önbellek dalında hOK düzeltmesi.
 - P4: eklenen yaya sokakları OSM adlarını taşıyor (adsızlar "Yaya yolu").
 - P5: yaya sokaklarında dükkânlar sokağa yanaşıyor (pay 3 m, doluluk maskesi dar), elle modellenen caminin dolgu yasağı 25 m → 8 m.
+
+## v90
+- G3: dükkân tenteleri (eğik renkli branda, tabelanın altında; karo başına en çok 700).

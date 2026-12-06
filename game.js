@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 89;
+window.__qaVersion = 90;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -844,7 +844,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   const CLK = (T.m || []).filter(m => m[0] == 48).map(m => { const q = decode(m, 2, ox, oy)[0]; return q ? [q[0] - ax, q[1] - az, 0] : null; }).filter(Boolean);
   const LANDC = []; // Yeşil Türbe: firuze çini
   const SHOPP = []; for (let c = 1; c <= 11; c++) for (const q of PTS[c] || []) SHOPP.push([q[0], q[1], c]);
-  let roofN = 0; const BL = [], domes = [], MQ = [], minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
+  let roofN = 0, awnN = 0; const BL = [], domes = [], MQ = [], minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
   // 3D bina parçaları (OSM building:part): gerçek kubbe, minare, kule ölçüleri
   const QP = (T.q || []).map(q => { const pts = decode(q, 6, ox, oy).map(p => [p[0] - ax, p[1] - az]); let cx = 0, cz = 0; for (const p of pts) { cx += p[0]; cz += p[1]; } return {q, pts, cx: cx / pts.length, cz: cz / pts.length}; }).filter(o => o.pts.length >= 3);
   const cupolas = [], cones = [];
@@ -984,7 +984,13 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
         else if (cw) { PHQ.push([a, c, b1, b1 + h, cw, l]); per += l; continue; } }
       if (shop || resG) { if (l < 3.2 || !plainK) wall(shop && !plainK ? W[3] : W[6], a, c, b1, b1 + gh, u0, u1, 0, shop && !plainK ? 1 : 0.001, shop && !plainK ? scol : col); // zemin kat: aks aks dükkân / giriş / parmaklıklı pencere
         else { const nb = Math.max(1, Math.round(l / 6.5)), ek = i == entI ? nb >> 1 : -1; for (let k = 0; k < nb; k++) { const hk = hash(bi * 13 + i, k * 7 + 5), ty = k == ek ? 6 : shop ? (hk < .12 ? 0 : 1 + Math.floor(hash(bi * 5 + k, i + 3) * 5)) : 7, t0 = k / nb, t1 = (k + 1) / nb;
-          wall(W[5], [a[0] + (c[0] - a[0]) * t0, a[1] + (c[1] - a[1]) * t0], [a[0] + (c[0] - a[0]) * t1, a[1] + (c[1] - a[1]) * t1], b1, b1 + gh, ty / 8 + .002, (ty + 1) / 8 - .002, 0, 1, ty >= 6 ? col : scol); } } }
+          wall(W[5], [a[0] + (c[0] - a[0]) * t0, a[1] + (c[1] - a[1]) * t0], [a[0] + (c[0] - a[0]) * t1, a[1] + (c[1] - a[1]) * t1], b1, b1 + gh, ty / 8 + .002, (ty + 1) / 8 - .002, 0, 1, ty >= 6 ? col : scol);
+          if (ty >= 1 && ty <= 5 && hk > .45 && awnN < 700) { awnN++; // G3: dükkân tentesi (eğik, renkli branda)
+            const A = [a[0] + (c[0] - a[0]) * (t0 + .06 / nb * nb), a[1] + (c[1] - a[1]) * (t0 + .06)], Bq = [a[0] + (c[0] - a[0]) * (t1 - .06), a[1] + (c[1] - a[1]) * (t1 - .06)]; A[0] = a[0] + (c[0] - a[0]) * (t0 + .06 / nb); A[1] = a[1] + (c[1] - a[1]) * (t0 + .06 / nb); Bq[0] = a[0] + (c[0] - a[0]) * (t1 - .06 / nb); Bq[1] = a[1] + (c[1] - a[1]) * (t1 - .06 / nb);
+            let ux = -(c[1] - a[1]) / l, uz = (c[0] - a[0]) / l; if (pip(pts, (A[0] + Bq[0]) / 2 + ux * .6, (A[1] + Bq[1]) / 2 + uz * .6)) { ux = -ux; uz = -uz; }
+            const y1 = b1 + gh - 1.02, y0 = y1 - .4, d = 1.15, ac = new THREE.Color(['#b3261e', '#2f6d46', '#1d4f91', '#c98a1e', '#7a2e3a', '#e8e2d2'][Math.floor(hk * 97) % 6]);
+            const q = [[A[0], y1, A[1]], [Bq[0], y1, Bq[1]], [Bq[0] + ux * d, y0, Bq[1] + uz * d], [A[0] + ux * d, y0, A[1] + uz * d], [Bq[0] + ux * d, y0 - .22, Bq[1] + uz * d], [A[0] + ux * d, y0 - .22, A[1] + uz * d]];
+            for (const [i0, i1, i2] of [[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2], [3, 2, 4], [3, 4, 5], [3, 4, 2], [3, 5, 4]]) for (const v of [q[i0], q[i1], q[i2]]) { rp.push(v[0], v[1], v[2]); rc.push(ac.r, ac.g, ac.b); } } } } }
       if (kind == 13 || kind == 14) { const gl = new THREE.Color(kind == 13 ? '#5f7787' : '#7c97a8'), gt = kind == 13 ? Math.min(h - 1, 4.6) : h - 1.6; // cam cephe: AVM'de zemin katta, istasyonda boydan
         wall(W[6], a, c, b1, b1 + gt, u0, u1, 0, 0.001, gl); wall(W[6], a, c, b1 + gt, b1 + h, u0, u1, 0, 0.001, col); }
       else if (kind == 5 || kind == 9 || kind == 10 || kind == 11 || kind == 15 || clk) wall(W[4], a, c, b1, b1 + h, u0, u1, 0, Math.max(1, Math.round(h / 7)), lc ? col : new THREE.Color('#ffffff'));
