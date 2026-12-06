@@ -317,6 +317,14 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v119 — V-8: kavşak adaları (çekirdek geneli)
+
+- Yolların (kaldırım dahil) çevrelediği, bina/ray içermeyen 10–600 m² boşluklar ada olur: taş bordür, çim, şimşir halkası, ortada çiçek tarhı (4 renk), 70 m² üstünde küçük kozalaklı, kenarda siyah alçak dikmeler. Karo başına 1,5 m ızgarada taşkın doldurma; tek hafif ağ (kutu yok).
+- Çekirdekte karo başına 2–152 ada, en çok ~84 bin üçgen, hesap ~0,4 s/karo. `noada=1` kapatır; `dbg=1` "ZEB ADA" yazar.
+- Projektör direği inceltildi (0,12–0,2 m). v118'deki halka dikimi kaldırıldı.
+- Açık: ada kenarı 1,5 m basamaklı (çapraz yollarda testere dişi); siyah korkuluk yalnız dikmeler; yazılım tarayıcıda yükleme 136 → 178 s ölçüldü (gerçek GPU'da ölçülmedi).
+- Sıradaki cila (yönetici): cumbalı sıranın zemin katı (ışıklı vitrin, renkli alınlık, tente çeşidi), çıkma altı koyu + payanda, bazı evlerde ince koyu kepenk.
+
 ## v118 — V-7: viyadük kıvrımı çevresi
 
 - Kıvrımın dış korkuluğunda reklam panosu arkası: 12 × 6 m çelik kafes çerçeve (pano yüzü boş).
