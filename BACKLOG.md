@@ -298,3 +298,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v99
 - F2: yayalar artık yaya yollarında (yaya=1) da doğar ve yürür (yolun kendi üstünde); yaya sayısı sınırın yarısının altındayken doğma aralığı 25 → 8 kare.
 - F5 ölçüm (Altıparmak, yazılım işleyicide): hazır olma 111 s; 9 karonun toplam kurulum CPU süresi 9,6 s (en ağırları 2,3 s ve 1,8 s), 100 dilim. Yavaşlık kurulumun kare başına dilimlenmesinden: yazılım işleyici ~1 kare/s verdiği için dilimler ~85 s'ye yayılıyor. Gerçek GPU'da beklenen ~10–15 s (ölçülmedi).
+
+## v100
+- F5: karo kurulum dilimi kare süresiyle birlikte büyür (üst sınır 120 → 450 ms); yazılım işleyicide Altıparmak hazır olma 111 s → 58 s. Hızlı cihazda davranış aynı (en az 26 ms).
+- V-3: Tophane merdivenlerinde taş renkli gerçek kademeler (0,42 m basamak, rıht yüzleri görünür). Bursa kalesi suru (OSM yolu 253507002): 6,5 m taş duvar + mazgal dişleri.
+- Kalan V-3: yamaca yaslı otel ve etekteki küçük evler (yerleri için veri yok; OSM'de bina olarak varsa mevcut bina üretimiyle çıkıyor), "30" levhalı sokak.
