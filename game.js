@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 49; // QA: denenen yapının sürümü
+window.__qaVersion = 50; // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
   setInterval(() => { const c = typeof cam != 'undefined' && cam ? cam.position : null; if (!c) return; const x = Math.round(c.x / 10) * 10, z = Math.round(c.z / 10) * 10; sun.target.position.set(x, 0, z); sun.target.position.y = Math.max(0, c.y - 30); sun.position.set(x + 210, sun.target.position.y + 420, z + 105);
@@ -1211,10 +1211,11 @@ function makeFayton() { const g = new THREE.Group(); g.add(new THREE.Mesh(FAYTON
   // oturan çizim arabacı kaldırıldı (yalnız fotoğraf kişileri kullanılır)
   return g; }
 window.__traffic = null; const traffic = [], TCOL = ['#ffd23f', '#2f7de1', '#ffffff', '#3cbf5a', '#f28c28', '#9b59d0', '#1e1e1e', '#e8e8e8', '#ffcf00'];
+const qaFront = (x, z) => { const c = window.__cam; if (!c) return true; const a = c[2] * Math.PI / 180; return (x - P.x) * Math.sin(a) - (z - P.z) * Math.cos(a) > 0; }; // QA: kameranın baktığı yarıda doğsun
 function spawnTraffic() {
   if (QA.nonpc == '1') return;
   if (traffic.length >= 22) return;
-  const cands = []; for (const t of tiles.values()) for (const r of t.roads) if ((r.cls <= 7 || (r.cls <= 9 && ADALAR(r.pts[0][0], r.pts[0][1]))) && r.pts.length > 1) { const p = r.pts[0]; const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > 120 && d < 450) cands.push(r); }
+  const cands = []; for (const t of tiles.values()) for (const r of t.roads) if ((r.cls <= 7 || (r.cls <= 9 && ADALAR(r.pts[0][0], r.pts[0][1]))) && r.pts.length > 1) { const p = r.pts[0]; const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > (QA.cam ? 20 : 120) && d < (QA.cam ? 160 : 450) && qaFront(p[0], p[1])) cands.push(r); }
   if (!cands.length) return;
   const r = cands[Math.floor(Math.random() * cands.length)], dir = r.ow ? 1 : (Math.random() < .5 ? 1 : -1);
   const ada = ADALAR(r.pts[0][0], r.pts[0][1]), [m, polis] = ada ? [makeFayton(), 0] : randomCar(); S.add(m);
@@ -1312,7 +1313,7 @@ function stepFoot(dt) {
 function spawnPed() {
   if (QA.nonpc == '1') return;
   if (peds.length >= PED_MAX) return;
-  const cands = []; for (const t of tiles.values()) for (const r of t.roads) if (r.sw && r.pts.length > 1) { const p = r.pts[r.pts.length >> 1], d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > (QA.cam ? 5 : 25) && d < (QA.cam ? 60 : 120)) cands.push(r); }
+  const cands = []; for (const t of tiles.values()) for (const r of t.roads) if (r.sw && r.pts.length > 1) { const p = r.pts[r.pts.length >> 1], d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > (QA.cam ? 5 : 25) && d < (QA.cam ? 60 : 120) && qaFront(p[0], p[1])) cands.push(r); }
   if (!cands.length) return;
   for (let k = 0; k < 3; k++) {
     const r = cands[Math.floor(Math.random() * cands.length)], i = Math.floor(Math.random() * (r.pts.length - 1)), dir = Math.random() < .5 ? 1 : -1, side = Math.random() < .5 ? 1 : -1, t = Math.random();
@@ -1331,6 +1332,7 @@ function pedNext(p) {
   if (!opts.length || Math.random() < .15) { p.dir *= -1; p.side *= -1; return; }
   const [r, d] = opts[Math.floor(Math.random() * opts.length)]; p.r = r; p.dir = d; p.i = d > 0 ? 0 : r.pts.length - 1;
 }
+window.__pedpos = () => peds.map(p => [Math.round(p.h.g.position.x - cam.position.x), Math.round((p.h.g.position.y - cam.position.y) * 10) / 10, Math.round(p.h.g.position.z - cam.position.z), p.h.g.visible ? 1 : 0, p.h.g.parent ? 1 : 0]).concat([[traffic.length]]);
 window.__gen = () => { let n = 0; for (const t of tiles.values()) n += t.gen || 0; return n; }; // sahnedeki üretilmiş (OSM'de olmayan) bina sayısı
 window.__peds = () => [peds.length, peds.filter(p => p.h.photo).length, !!ME.photo, window.People ? People.READY.length : 0]; // denetim: [yaya, fotoğraf yaya, oyuncu fotoğraf mı, hazır kişi]
 window.__ped = () => { let b = null, bd = 1e9; for (const p of peds) { const d = Math.hypot(p.x - P.x, p.z - P.z); if (p.wait <= 0 && (d - (p.h.photo ? 1000 : 0)) < bd) { bd = d - (p.h.photo ? 1000 : 0); b = p; } } return b ? [iMZ(b.z), iMX(b.x), peds.length, onFoot] : [0, 0, peds.length, onFoot]; };
@@ -1661,7 +1663,7 @@ function loop(now) {
       if ((wantKeys.length && tiles.has(wantKeys[0][0] + '_' + wantKeys[0][1]) && tiles.get(wantKeys[0][0] + '_' + wantKeys[0][1]).segs.length) || (missing == 0 && wantKeys.every(([x, y]) => tiles.has(x + '_' + y))) || loadWait > 20) { spawnPending = false; loadWait = 0; $('lb').style.display = 'none'; $('st').classList.remove('ld'); if (!snapToRoad()) { $('st').textContent = 'Burada yol yok, haritadan başka bir yer seç.'; setTimeout(() => $('st').style.display = 'none', 3000); } else $('st').style.display = 'none'; running = true; } }
     else if (missing && !tiles.has(wantKeys[0][0] + '_' + wantKeys[0][1])) { $('st').style.display = 'block'; $('st').textContent = 'Bölge yükleniyor…'; } else $('st').style.display = 'none';
     if (!spawnPending && !peopleLoaded && missing == 0) { peopleLoaded = true; setTimeout(loadPeople, 1500); }
-    if (running) { n = onFoot ? stepFoot(dt) : step(dt); checkRedLight(dt); earn(dt); if (tick % 6 == 0) updateSignals(); if (!onFoot) spin(car, P.v * dt); if (tick % 25 == 0) spawnPed(); stepPeds(dt); if (tick % 20 == 0) { updateTiles(); rebase(); } if (tick % 40 == 0) spawnTraffic(); stepTraffic(dt); tick++; }
+    if (running) { n = onFoot ? stepFoot(dt) : step(dt); checkRedLight(dt); earn(dt); if (tick % 6 == 0) updateSignals(); if (!onFoot) spin(car, P.v * dt); if (tick % (QA.cam ? 2 : 25) == 0) spawnPed(); stepPeds(dt); if (tick % 20 == 0) { updateTiles(); rebase(); } if (tick % (QA.cam ? 3 : 40) == 0) spawnTraffic(); stepTraffic(dt); tick++; }
     if (onFoot) { P.y += (walkY(P.x, P.z) - P.y) * Math.min(1, dt * 12); P.lv = LV; P.pitch = 0; lastH = H(P.x, P.z);
       car.position.set(PK.x - OX, PK.y, PK.z - OZ); car.rotation.order = 'YXZ'; car.rotation.x = PK.pitch; car.rotation.y = -PK.h; car.rotation.z = 0;
       ME.g.position.set(P.x - OX, P.y, P.z - OZ); ME.g.rotation.y = -P.h; ME.g.visible = P.cam != 2; meReady(); if (ME.photo) People.pose(ME, dt, Math.abs(P.v)); }

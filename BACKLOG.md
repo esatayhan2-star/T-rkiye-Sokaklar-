@@ -26,6 +26,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 
 - v49: apartmanlarda balkonlar (her katta, 7 m akslarda; karo başına en çok 22.000, mobilde kapalı). Üretilmiş dolgu binalarda sınır dolduğu için çoğunlukla çıkmıyor. `tools/foto_gerekli_bursa.md`: Bursa için fotoğraf gereken kareler.
 
+- v50: QA kamerasında yaya ve trafik hızlı doğar ve kameranın baktığı yarıda doğar (yazılım WebGL'de kare hızı düşük olduğu için boş görünüyordu); `window.__pedpos()`.
+
 ## Sürüyor
 1. Serbest lisanslı fotoğraf indirme (Bursa, 1.995 fotoğraf; arka planda, bekçi süreçli; Wikimedia 429 ile yavaşlatıyor)
 
