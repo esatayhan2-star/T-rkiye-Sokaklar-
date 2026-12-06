@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 95;
+window.__qaVersion = 96;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -291,6 +291,8 @@ function groundMat(mask, cut, sx, sz) { const k = terrMatU.clone();
 const SAND = new THREE.Color('#d9c89a');
 const seaTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#2f78b5'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.25})`; g.fillRect(Math.random() * w, Math.random() * h, 6 + Math.random() * 14, 2); } }); seaTex.repeat.set(30, 30);
 const seaMat = new THREE.MeshLambertMaterial({map: seaTex, polygonOffset: true, polygonOffsetFactor: 1});
+const railMat = new THREE.MeshLambertMaterial({map: ctex(64, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#2f4a3a'; g.fillRect(0, 0, w, 9); g.fillRect(0, h - 8, w, 8); for (let x = 4; x < w; x += 16) g.fillRect(x, 0, 5, h); }), alphaTest: .5, side: THREE.DoubleSide}); railMat.map.repeat.set(1, 1); // VD1: koyu yeşil dikey çubuklu demir korkuluk
+const kerbPMat = new THREE.MeshLambertMaterial({map: ctex(64, 8, (g, w, h) => { g.fillStyle = '#f2f2ee'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f7d46'; g.fillRect(0, 0, w / 2, h); }), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2}); // VD2: yeşil/beyaz boyalı bordür şeridi
 const bridgeMat = new THREE.MeshLambertMaterial({color: '#9aa0a6', side: THREE.DoubleSide}), fasMat = new THREE.MeshLambertMaterial({color: '#b9b6ae', side: THREE.DoubleSide}), dripMat = new THREE.MeshLambertMaterial({color: '#55585c', side: THREE.DoubleSide});
 const tConc = ctex(256, 256, (g, w, h) => { g.fillStyle = '#a9a8a2'; g.fillRect(0, 0, w, h); // brüt beton: kalıp izleri, derzler, akıntı lekeleri
   for (let i = 0; i < 2600; i++) { const v = 150 + Math.random() * 40 | 0; g.fillStyle = `rgba(${v},${v},${v - 4},.25)`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 1 + Math.random() * 2); }
@@ -596,7 +598,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   // yollar
   const geo = [[], [], [], []].map(() => ({p: [], u: [], i: []})), walk = {p: [], u: [], i: []}, kerb = {p: [], u: [], i: []}, med = {p: [], u: [], i: []}, medG = {p: [], u: [], i: []}, trees = [], walkJobs = [];
   const nodeCount = new Map(), roadsPts = [], bridgeP = [], deckL = [], RZ = T.rz || null, roadsH = [], cuts = [], geoP = [[], [], [], []].map(() => ({p: [], u: [], i: []}));
-  const ST = {wall: {p: [], u: [], i: []}, deck: {p: [], u: [], i: []}, tun: {p: [], u: [], i: []}, lit: {p: [], u: [], i: []}, fill: {p: [], u: [], i: []}, fas: {p: [], u: [], i: []}, drip: {p: [], u: [], i: []}}; // yükseltilmiş / alçaltılmış yolların yapıları
+  const ST = {wall: {p: [], u: [], i: []}, deck: {p: [], u: [], i: []}, tun: {p: [], u: [], i: []}, lit: {p: [], u: [], i: []}, fill: {p: [], u: [], i: []}, fas: {p: [], u: [], i: []}, drip: {p: [], u: [], i: []}, rail: {p: [], u: [], i: []}, kerbp: {p: [], u: [], i: []}}; // yükseltilmiş / alçaltılmış yolların yapıları
   const roadW = r => { let w = WID[r[0]] || 6; if (r[2] >= 3) w = Math.max(w, r[2] * 3.4); if (r[2] >= 2 && r[3]) w = Math.max(w, r[2] * 3.5 + 1); return w; };
   // profilli yol parçaları ızgarası: yan yana giden (aynı yükseklikteki) yolların arasına duvar değil dolgu konur; kavşakta duvar yolu kesmez
   const PG = new Map(), pgAdd = (id, pts, bh, hw) => { for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], sg = [id, a[0], a[1], b[0], b[1], bh[i - 1], bh[i], hw];
@@ -647,9 +649,10 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
               quad(ST.fill, [a[0], ya + 0.1, a[1]], [b[0], yb + 0.1, b[1]], e(b), e(a), cu[i - 1], cu[i]); }
             continue; } }
         if (kind == 1 || kind == 2 || kind == 5) { // tabliye alnı + korkuluk
-          if (VY && kind == 1) { quad(ST.fas, [a[0], ya - 0.75, a[1]], [b[0], yb - 0.75, b[1]], [b[0], yb + 0.9, b[1]], [a[0], ya + 0.9, a[1]], cu[i - 1], cu[i]); quad(ST.drip, [a[0], ya - 0.9, a[1]], [b[0], yb - 0.9, b[1]], [b[0], yb - 0.75, b[1]], [a[0], ya - 0.75, a[1]], cu[i - 1], cu[i]); } // V-1d: açık beton alın + koyu damlalık
-          else quad(ST.wall, [a[0], ya - (kind == 1 ? 0.9 : 0.1), a[1]], [b[0], yb - (kind == 1 ? 0.9 : 0.1), b[1]], [b[0], yb + 0.9, b[1]], [a[0], ya + 0.9, a[1]], cu[i - 1], cu[i]);
-          if (VY) quad(ST.wall, [a[0], ya + 1.12, a[1]], [b[0], yb + 1.12, b[1]], [b[0], yb + 1.24, b[1]], [a[0], ya + 1.24, a[1]], cu[i - 1], cu[i]); // korkuluk üstü küpeşte
+          const qv = (G, y0, y1, k) => { const o = G.p.length / 3; G.p.push(a[0], ya + y0, a[1], b[0], yb + y0, b[1], b[0], yb + y1, b[1], a[0], ya + y1, a[1]); G.u.push(cu[i - 1] * k, 0, cu[i] * k, 0, cu[i] * k, 1, cu[i - 1] * k, 1); G.i.push(o, o + 1, o + 2, o, o + 2, o + 3); };
+          if (VY) { qv(ST.rail, .35, 1.3, 5); qv(ST.kerbp, .05, .35, 2); }
+          if (VY && kind == 1) { quad(ST.fas, [a[0], ya - 0.75, a[1]], [b[0], yb - 0.75, b[1]], [b[0], yb + 0.35, b[1]], [a[0], ya + 0.35, a[1]], cu[i - 1], cu[i]); quad(ST.drip, [a[0], ya - 0.9, a[1]], [b[0], yb - 0.9, b[1]], [b[0], yb - 0.75, b[1]], [a[0], ya - 0.75, a[1]], cu[i - 1], cu[i]); } // V-1d: açık beton alın + koyu damlalık
+          else quad(VY ? ST.fas : ST.wall, [a[0], ya - (kind == 1 ? 0.9 : 0.1), a[1]], [b[0], yb - (kind == 1 ? 0.9 : 0.1), b[1]], [b[0], yb + (VY ? 0.35 : 0.9), b[1]], [a[0], ya + (VY ? 0.35 : 0.9), a[1]], cu[i - 1], cu[i]);
           if (kind == 2) quad(ST.wall, [a[0], Math.min(ga, ya) - 0.4, a[1]], [b[0], Math.min(gb, yb) - 0.4, b[1]], [b[0], yb - 0.1, b[1]], [a[0], ya - 0.1, a[1]], cu[i - 1], cu[i]); } // dolgu duvarı zemine kadar
         else if (kind == 3) { // istinat duvarı: yoldan zemine + üstte korkuluk; dışında beton şerit (arazi kesiminin kenarını örter)
           quad(ST.wall, [a[0], ya - 0.1, a[1]], [b[0], yb - 0.1, b[1]], [b[0], Math.max(gb, yb) + 0.95, b[1]], [a[0], Math.max(ga, ya) + 0.95, a[1]], cu[i - 1], cu[i]);
@@ -710,7 +713,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     const tex = new THREE.DataTexture(lum, N, N, THREE.LuminanceFormat); tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true; tile.cutTex = tex;
     CM = m => cutMat(m, tex, 1 / tw, 1 / th); }
   geo.forEach((g, i) => addMesh(grp, g, CM(roadMats[i]))); geoP.forEach((g, i) => addMesh(grp, g, roadMats[i]));
-  addMesh(grp, ST.fas, fasMat); addMesh(grp, ST.drip, dripMat); addMesh(grp, ST.wall, wallCMat); addMesh(grp, ST.deck, bridgeMat); addMesh(grp, ST.tun, tunMat); addMesh(grp, ST.lit, tunLight); addMesh(grp, ST.fill, fillMat);
+  addMesh(grp, ST.fas, fasMat); addMesh(grp, ST.rail, railMat); addMesh(grp, ST.kerbp, kerbPMat); addMesh(grp, ST.drip, dripMat); addMesh(grp, ST.wall, wallCMat); addMesh(grp, ST.deck, bridgeMat); addMesh(grp, ST.tun, tunMat); addMesh(grp, ST.lit, tunLight); addMesh(grp, ST.fill, fillMat);
   if (btOver()) { yield; curAx = ax; curAz = az; }
   { // kaldırımlar: başka yolun üstüne taşan kısımlar kesilir (kavşaklar)
     const RG = new Map(), C = 12, ck = (x, z) => Math.floor(x / C) + ',' + Math.floor(z / C);
@@ -1514,7 +1517,7 @@ setInterval(kerbCars, 600);
 function randomCar(cls) { { const q = Math.random(); // toplu taşıma: geniş yolda otobüs, her yolda dolmuş/minibüs/servis
     if (q < .05 && cls <= 5) return [makeCar(null, 'otobus'), 0]; if (q < .11) return [makeCar(null, 'dolmus'), 0]; if (q < .15) return [makeCar(null, 'serce'), 0]; if (q < .18 && cls <= 6) return [makeCar(null, 'servis'), 0]; }
   let n = Math.random() * CAR_W.reduce((s, c) => s + c[1], 0), type = 'atmaca'; for (const [t, w] of CAR_W) if ((n -= w) < 0) { type = t; break; }
-  const r = Math.random(); if (r < .07) return [makeCar(null, Math.random() < .5 ? 'yaban' : 'dogu', {polis: 1}), 1]; if (r < .2) return [makeCar(null, ['atmaca', 'yaban', 'ceylan', 'dogu'][Math.floor(Math.random() * 4)], {taksi: 1}), 0];
+  const r = Math.random(); if (r < .07) return [makeCar(null, Math.random() < .5 ? 'yaban' : 'dogu', {polis: 1}), 1]; if (r < .27) return [makeCar(null, ['yaban', 'turna', 'dogu', 'yaban'][Math.floor(Math.random() * 4)], {taksi: 1}), 0]; if (r < .39 && Cars.TYPES.panelvan) return [makeCar('#f4f4f0', 'panelvan'), 0]; if (r < .5) return [makeCar(['#1c1f24', '#2a2d33', '#3a3f47', '#20262e'][Math.floor(Math.random() * 4)], ['yaban', 'dogu', 'turna'][Math.floor(Math.random() * 3)]), 0]; // D3: çok taksi, beyaz hafif ticari, koyu sedan
   return [makeCar(null, type), 0]; }
 // ---------- kayıt: para ve galeri
 const SAVE = (() => { try { return Object.assign({para: 2500, cars: ['kirlangic'], cur: 'kirlangic', renk: '#c8202a'}, JSON.parse(localStorage.getItem('ts_kayit') || '{}')); } catch (e) { return {para: 2500, cars: ['kirlangic'], cur: 'kirlangic', renk: '#c8202a'}; } })();

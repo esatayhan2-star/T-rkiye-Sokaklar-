@@ -280,3 +280,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - VD5 hava seçeneği: yağmur (ıslak yol yansıması, koyu gök, serpinti).
 - G4b: LOD0 (≤60 m) pencere geometrisi — girinti 15–20 cm, denizlik, kasa, vitrin girintisi; doku ızgarasıyla hizalı, örneklenmiş (instanced).
 - s124: sahte tekerlek parçaları gizlenip standart tekerlek takılacak.
+
+## v96
+- VD1/VD2: Çatalfırın viyadüğü ve rampaları — alçak açık beton kenar (35 cm) + koyu yeşil dikey çubuklu demir korkuluk (1,3 m'ye kadar), yol hizasında yeşil/beyaz boyalı bordür şeridi.
+- D3: trafik karışımı — taksi payı artırıldı (bozuk s124 gövdesi takside kullanılmıyor), beyaz panelvan (yeni tür, yalnız trafikte), koyu renk sedanlar.
+- Kalan: V-3 Tophane yamacı, VD4 yeşil şerit/süs ayağı, D1 refüj bitkilendirme, D4 şevron, motokurye, zemin yol bordürlerinde yeşil/beyaz boya.

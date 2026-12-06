@@ -14,6 +14,7 @@ const TYPES = {
   dogu: {mdl: 'sed9', ad: 'Doğu', yil: 1995, L: 4.45, W: 1.72, belt: .95, hf: .8, ht: .98, Xa: .75, Xb: .05, Xc: -1.0, Xd: -1.55, R: 1.42, wf: 1.42, wr: -1.2, r: .31, kapi: 4, far: 'serit', tampon: 'renkli', izgara: 5, fiyat: 85000, hiz: 58, ivme: 13},
   kamyonet: {mdl: 'pkup', ad: 'Yörük kamyonet', yil: 1995, L: 4.45, W: 1.72, belt: .95, hf: .8, ht: .98, Xa: .75, Xb: .05, Xc: -1.0, Xd: -1.55, R: 1.42, wf: 1.42, wr: -1.2, r: .31, kapi: 4, far: 'serit', tampon: 'renkli', izgara: 5, fiyat: 85000, hiz: 58, ivme: 13},
 };
+TYPES.panelvan = Object.assign({}, TYPES.kamyonet, {mdl: 'vank', ad: 'Panelvan', kamu: 1}); // D3: beyaz hafif ticari (yalnız trafikte)
 // kutu gövdeli toplu taşıma: minibüs, dolmuş, servis, belediye otobüsü (kamu: galeride satılmaz, yalnız trafikte). H tavan, bn burun eğimi, cam: yan cam bandı [alt, üst], kp: sağ yandaki kapıların konumu
 Object.assign(TYPES, {
   serce: {mdl: 'stwg', ad: 'Serçe minibüs', yil: 1984, kasa: 1, kamu: 1, L: 4.95, W: 1.92, H: 2.12, bn: .75, hb: 1.0, cam: [1.12, 1.82], pit: .98, wf: 1.62, wr: -1.38, r: .34, kp: [.75], renk: ['#f4f1e8', '#e9e2cf', '#dfe6ea'], serit: ['#b3261e', '#1d5fa8', '#2f7d46'], hiz: 34, ivme: 6},
