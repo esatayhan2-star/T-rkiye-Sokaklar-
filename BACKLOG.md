@@ -317,6 +317,13 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v113
+- R1b: dolgu (üretilmiş) bina ray eksenine 4,5 m'den yakın ya da taşıt yolu + kaldırım tamponunun içinde ise üretilmez. Ray çizgileri karolar arası ortak kayıtta (RAILREG): çizgi verisi komşu karoda dursa da görülür; ray sonradan gelen karodaysa etkilenen komşu karo bir kez yeniden kurulur.
+- Kök neden (40.1957,29.0603): iki dolgu apartman gerçek T1 tramvay hattının üstüne konmuştu (hat komşu karonun verisindeydi). OSM'de orada bina yok (yalnız Kent Meydanı AVM).
+- V-5c (binaya yakın tramvayı gizleme) kaldırıldı; tramvay orada yeniden çiziliyor, yol dışında balastlı yatak olarak.
+- QA: dbg=1 → "ZEB BINA-YOL" (karo başına sayım), nokta ile "ZEB BINA?" (binanın kaynağı).
+- Bilinen: yeniden kurulan karolar yükleme süresini uzatır (Kent Meydanı çevresinde 3 karo).
+
 ## v112
 - V-5b: kırmızı tramvay şeridi yalnız çizgi bir yolun (sınıf ≤ 8) üstündeyken; yol dışında balastlı ray yatağı (tren rayı dokusu, 3 m).
 - V-5c: herhangi bir noktası bina tabanına 2 m'den yakın olan tramvay çizgisi yüzeyde hiç çizilmez (40.1957,29.0603: iki binanın içinden geçen çizgi; muhtemelen tünel/hatalı hizalama).

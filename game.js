@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 112;
+window.__qaVersion = 113;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -249,6 +249,7 @@ function getBundle(k) {
   return null;
 }
 // ---------- karolar
+const RAILREG = new Map(), RAILREB = new Set(); // R1b: karo → dünya koordinatında ray çizgileri (dolgu binalar komşu karonun rayını da görsün)
 const tiles = new Map(); // "x_y" -> {group, segs, blds, anchor}
 const segGrid = new Map(), bldGrid = new Map(), GC = 40;
 const gkey = (x, z) => Math.floor(x / GC) + ',' + Math.floor(z / GC);
@@ -838,6 +839,8 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   if (btOver()) { yield; curAx = ax; curAz = az; }
   const PTS = {}; for (const p of T.p || []) PTS[p[0]] = decode(p, 1, ox, oy).map(q => [q[0] - ax, q[1] - az]);
   const LNS = (T.l || []).map(l => [l[0], decode(l, 1, ox, oy).map(q => [q[0] - ax, q[1] - az])]);
+  { const RL = []; for (const [k, ps] of LNS) if (ps.length > 1 && [7, 8, 9, 10, 27, 28, 29, 30].includes(k)) RL.push(densify(ps, 3).map(q => [q[0] + ax, q[1] + az])); if (RL.length) { RAILREG.set(key, RL); const n14 = 2 ** 14, W14_ = TWOPI_RE / n14;
+      for (const [k2, t2] of tiles) { if (k2 == key || !t2.gen || RAILREB.has(k2 + '|' + key)) continue; const [tx2, ty2] = k2.split('_').map(Number), X0 = ((tx2 / n14) - .5) * TWOPI_RE, Z0 = ((ty2 / n14) - .5) * TWOPI_RE; if (RL.some(L => L.some(q => q[0] >= X0 && q[0] < X0 + W14_ && q[1] >= Z0 && q[1] < Z0 + W14_))) { RAILREB.add(k2 + '|' + key); setTimeout(() => dropTile(k2), 0); } } } } /* bu karonun rayı, daha önce kurulmuş komşu karonun içinden geçiyorsa o karo bir kez yeniden kurulur */
   if (tile.gmLum) { // boş parsel: seyrek ağaç (parke, yol, bina ve işaretli alanların dışında)
     const [kx, kz, GN] = tile.gmK, lum = tile.gmLum, cv = document.createElement('canvas'); cv.width = cv.height = 256; const c2 = cv.getContext('2d'), s = 256 / GN; c2.fillStyle = '#fff';
     for (const a of T.a || []) { const pts = decode(a, 1, ox, oy); if (pts.length < 3) continue; c2.beginPath(); pts.forEach((q, i) => { const X = (q[0] - ax) * kx * s, Z = (q[1] - az) * kz * s; i ? c2.lineTo(X, Z) : c2.moveTo(X, Z); }); c2.fill(); }
@@ -964,8 +967,17 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     for (let i = 1; i < pp.length; i++) { const A = pp[i - 1], B = pp[i], sg = [A[0], A[1], B[0], B[1], buf]; for (let cx = Math.floor((Math.min(A[0], B[0]) - buf) / R1C); cx <= Math.floor((Math.max(A[0], B[0]) + buf) / R1C); cx++) for (let cz = Math.floor((Math.min(A[1], B[1]) - buf) / R1C); cz <= Math.floor((Math.max(A[1], B[1]) + buf) / R1C); cz++) { const k = cx * 4096 + cz; let l = R1G.get(k); if (!l) R1G.set(k, l = []); l.push(sg); } } });
   const roadIn = (x, z) => { const l = R1G.get(Math.floor(x / R1C) * 4096 + Math.floor(z / R1C)); if (!l) return null; let best = null, bd = 0; for (const g of l) { const ex = g[2] - g[0], ez = g[3] - g[1], t = Math.max(0, Math.min(1, ((x - g[0]) * ex + (z - g[1]) * ez) / (ex * ex + ez * ez || 1))), fx = g[0] + ex * t, fz = g[1] + ez * t, d = Math.hypot(x - fx, z - fz); if (d < g[4] && g[4] - d > bd) { bd = g[4] - d; best = [fx, fz, d, g[4]]; } } return best; };
   const R1 = window.__r1 || (window.__r1 = {n: 0, kirp: 0, at: 0});
+  let RAILS = null; const BY = {gen: [0, 0], osm: 0, osmN: 0};
   const bldFn = (b, bi) => {
     const pts = b.pts || decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) return;
+    if (QA.nokta && QA.dbg) { const [la, lo] = QA.nokta.split(',').map(Number), X = MX(lo) - ax, Z = MZ(la) - az; if (pts.some(q => Math.hypot(q[0] - X, q[1] - Z) < 25)) console.log('ZEB BINA?', bi, b.gen ? 'DOLGU' : 'VERİ', 'tür', b[0] & 15, 'ov', !!b.ov, 'içinde', pip(pts, X, Z), pts.map(q => iMZ(q[1] + az).toFixed(5) + ',' + iMX(q[0] + ax).toFixed(5)).join(' ').slice(0, 200)); }
+    if (b.gen) { /* R1b: dolgu bina ray hattına (eksen 4,5 m) ya da taşıt yoluna (yarı genişlik + 1 m) giremez */
+      if (!RAILS) { RAILS = []; for (const RL of RAILREG.values()) for (const L of RL) RAILS.push(L.map(q => [q[0] - ax, q[1] - az])); }
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of pts) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+      let bad = 0; for (const L of RAILS) { for (const q of L) { if (q[0] < x0 - 4.5 || q[0] > x1 + 4.5 || q[1] < z0 - 4.5 || q[1] > z1 + 4.5) continue; if (pip(pts, q[0], q[1])) { bad = 1; break; } for (let i = 0; i < pts.length && !bad; i++) { const A = pts[i], B = pts[(i + 1) % pts.length], dx = B[0] - A[0], dz = B[1] - A[1], t = Math.max(0, Math.min(1, ((q[0] - A[0]) * dx + (q[1] - A[1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(q[0] - A[0] - dx * t, q[1] - A[1] - dz * t) < 4.5) bad = 1; } if (bad) break; } if (bad) break; }
+      if (!bad) for (let i = 0; i < pts.length && !bad; i++) { const A = pts[i], B = pts[(i + 1) % pts.length]; for (let t = 0; t <= 1.001 && !bad; t += .25) { const x = A[0] + (B[0] - A[0]) * t, z = A[1] + (B[1] - A[1]) * t; if (roadIn(x, z)) bad = 2; } }
+      if (bad) { BY.gen[bad - 1]++; return; } }
+    else if (QA.dbg && R1G.size) { let hit = 0; for (const q of pts) if (roadIn(q[0], q[1])) { hit = 1; break; } if (hit) BY.osm++; BY.osmN++; }
     if (R1G.size && (b[0] & 15) != 12 && !b.noR1) { R1.n++; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of pts) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
       const st = Math.max(1.5, Math.sqrt((x1 - x0) * (z1 - z0) / 160)); let ni = 0, nr = 0; for (let x = x0 + st / 2; x < x1; x += st) for (let z = z0 + st / 2; z < z1; z += st) if (pip(pts, x, z)) { ni++; if (roadIn(x, z)) nr++; }
       let mv = 0; const hit = pts.map(q => roadIn(q[0], q[1])); if (nr || hit.some(Boolean)) { if (ni && nr / ni > .6 || (b.gen && ni && nr / ni > .08)) { R1.at++; return; }
@@ -1231,6 +1243,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       tile.gmTex.needsUpdate = true; }
     if (QA.dbg) console.log('ZEB DOLGU', key, core, GEN.length, DBGN.join(' '), roadsPts.length);
     tile.gen = GEN.length; for (let k = 0; k < GEN.length; k++) { bldFn(GEN[k], TB0 + k); if ((k & 15) == 15 && btOver()) { yield; curAx = ax; curAz = az; } } }
+  if (QA.dbg) console.log('ZEB BINA-YOL', key, 'dolgu atılan: ray', BY.gen[0], 'yol', BY.gen[1], 'dolgu toplam', tile.gen || 0, '| OSM yola değen (kırpma öncesi)', BY.osm, '/', BY.osmN, '| R1 kırpılan', R1.kirp, 'atılan', R1.at);
   btFrac = .78;
   // binası olmayan saat kuleleri (yalnızca nokta): taş gövde, dört kadran, külah
   for (const q of CLK) if (!q[2]) { const gy = hl(q[0], q[1]), hh = 18, e = 1.8, r = 1.2, fy = gy + hh - 2;
@@ -1422,7 +1435,6 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       const bh = RLH[i] = ps.map((q, j) => { if (j) d += Math.hypot(q[0] - ps[j - 1][0], q[1] - ps[j - 1][1]); return (zl[0] & 1 ? 0 : hl(q[0], q[1])) + prof(zl, d); }); pgAdd(1e6 + i, ps, bh, (k == 10 ? 3 : 4.2) / 2 + 0.9); });
     for (const [k0, ps0] of LNS) { li++; if (k0 < 7 || (k0 >= 14 && k0 <= 17)) continue; const br = k0 > 20, k = br ? k0 - 20 : k0; const ps = densify(ps0, 10);
       const zl = LZ && LZ[li], [m, w, y] = k == 11 ? ['runway', 45, 0.14] : k == 12 ? ['taxi', 18, 0.13] : k == 10 ? (depOK ? ['tramR', 3.4, 0.215] : ['tram', 3, 0.215]) : ['track', 4.2, 0.12];
-      if (m == 'tramR' && ps.some(p => { const X = p[0] + ax, Z = p[1] + az; for (const pl of tile.blds) { if (pl.length < 3 || Math.abs(pl[0][0] - X) > 120 || Math.abs(pl[0][1] - Z) > 120) continue; for (const [ox_, oz_] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]]) if (pip(pl, X + ox_, Z + oz_)) return 1; } return 0; })) continue; /* V-5c: bina tabanına 2 m'den yakın geçen tramvay çizgisi yüzeyde çizilmez (veri: tünel ya da hatalı hizalama) */
       let bh = RLH[li]; if (bh) structure([0, 0, 0, 0, 0], ps, w + 1.2, bh, zl, 1e6 + li);
       tile.rails.push([k, ps.map(p => [p[0] + ax, p[1] + az]), bh]); if (k == 13) continue; // yer altı metro: yalnızca haritada
       if (!bh && br) { const e0 = hl(ps[0][0], ps[0][1]), e1 = hl(ps[ps.length - 1][0], ps[ps.length - 1][1]); let L = 0; const cum = ps.map((q, i) => i ? (L += Math.hypot(q[0] - ps[i - 1][0], q[1] - ps[i - 1][1])) : 0); bh = cum.map(c => e0 + (e1 - e0) * (L ? c / L : 0) + y); }
