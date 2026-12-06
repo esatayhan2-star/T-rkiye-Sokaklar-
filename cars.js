@@ -149,6 +149,7 @@ function loadModels(base) { return fetch(base + 'arac.json?v=3').then(r => r.jso
 function model(key, color, toz = 0) { const M = MODELS[key]; if (!M) return null; const g = new T.Group(), wheels = []; let r = .3;
   for (const p of M.parts) { const me = new T.Mesh(p.g, p.k == 'p' ? paintM(color, toz) : p.k == 'g' ? glassM : partM); me.castShadow = true;
     if (p.k == 'w') { me.position.set(p.p[0], p.p[1], p.p[2]); wheels.push(me); r = (p.g.boundingBox.max.y - p.g.boundingBox.min.y) / 2; } g.add(me); }
+  { const xs = wheels.map(w => Math.abs(w.position.x)), ok = wheels.length == 4 && Math.max(...xs) < Math.min(...xs) * 1.2 && wheels.every(w => Math.abs(w.position.y - r) < .12); if (!ok) wheels.length = 0; } // tekerlek ayrımı bozuk modelde (parçalar gövde çıkarsa) döndürme yok: araba takla atmış görünmesin
   g.userData = {wheels, r, model: key}; return g; }
 function makeModel(type, color, o) { const t = TYPES[type], M = MODELS[t.mdl], k = t.kasa && t.H && !t.hat ? t.H / M.H : t.L / M.L, rk = Array.isArray(t.renk) ? t.renk[Math.floor(Math.random() * t.renk.length)] : t.renk; if (t.kamu) o = {}; const col = o.polis ? '#f4f4f2' : o.taksi ? '#f2c80f' : color || rk || COLORS[Math.floor(Math.random() * COLORS.length)];
   const g = new T.Group(), b = model(t.mdl, col, Math.random() < .45 ? 0 : Math.random() < .6 ? 1 : 2), H = M.H * k; b.scale.setScalar(k); g.add(b);

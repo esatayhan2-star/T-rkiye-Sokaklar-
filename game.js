@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 91;
+window.__qaVersion = 92;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -65,9 +65,17 @@ const wear = (g, x, y, ww, hh) => { const X = Math.floor(x), Y = Math.floor(y), 
   for (let i = 0, n = ww * hh / 26; i < n; i++) { const px = Math.random() * ww | 0, py = Math.random() * hh | 0; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const p = ((py + b) * W + px + a) * 4; d[p] = d[p] * .55 + 27.9; d[p + 1] = d[p + 1] * .55 + 28.4; d[p + 2] = d[p + 2] * .55 + 29.7; } }
   g.putImageData(id, X, Y); };
 const LN = (g, x, y, ww, hh, c) => { g.fillStyle = c || '#e9e7df'; g.fillRect(x, y, ww, hh); wear(g, x, y, ww, hh); };
-const tTwo = ctex(256, 1024, (g, w, h) => { asph(g, w, h); LN(g, 6, 0, 5, h); LN(g, w - 11, 0, 5, h); LN(g, w / 2 - 3, 0, 6, h * .45); });
-const tOne = ctex(256, 1024, (g, w, h) => { asph(g, w, h); LN(g, 6, 0, 5, h); LN(g, w - 11, 0, 5, h); LN(g, w / 3 - 2, 0, 5, h * .4); LN(g, 2 * w / 3 - 2, 0, 5, h * .4); });
-const tMot = ctex(256, 1024, (g, w, h) => { asph(g, w, h); LN(g, 8, 0, 7, h); LN(g, w - 15, 0, 7, h); LN(g, w / 4 - 2, 0, 5, h * .4); LN(g, 3 * w / 4 - 2, 0, 5, h * .4); LN(g, w / 2 - 2, 0, 5, h * .4); });
+// G2: yol yıpranması — yama, çatlak, rögar kapağı, teker izi, kenar oluğu kiri (çizgilerden önce)
+const yipr = (g, w, h, lanes) => { let s = 7; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = 'rgba(20,20,22,.10)'; for (let l = 0; l < lanes; l++) { const cx = w * (l + .5) / lanes; g.fillRect(cx - w * .16 / lanes * 2 - 7, 0, 14, h); g.fillRect(cx + w * .16 / lanes * 2 - 7, 0, 14, h); }
+  for (let k = 0; k < 4; k++) { const x = 18 + R() * (w - 90), y = R() * (h - 140), ww = 34 + R() * 50, hh = 50 + R() * 90; g.fillStyle = k % 2 ? 'rgba(18,18,20,.30)' : 'rgba(120,120,122,.16)'; g.fillRect(x, y, ww, hh); g.strokeStyle = 'rgba(10,10,10,.35)'; g.lineWidth = 1.2; g.strokeRect(x, y, ww, hh); }
+  g.strokeStyle = 'rgba(12,12,14,.55)'; g.lineWidth = 1.1; for (let k = 0; k < 7; k++) { let x = 14 + R() * (w - 28), y = R() * h; g.beginPath(); g.moveTo(x, y); for (let q = 0; q < 7; q++) { x += (R() - .5) * 26; y += 10 + R() * 22; g.lineTo(x, y); } g.stroke(); }
+  for (let k = 0; k < 2; k++) { const x = w * (.3 + k * .38) + R() * 14, y = h * (.2 + k * .5) + R() * 40; g.fillStyle = 'rgba(28,28,30,.5)'; g.fillRect(x - 15, y - 15, 30, 30); g.fillStyle = '#4a4b4d'; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.strokeStyle = '#232425'; g.lineWidth = 2; g.stroke(); g.lineWidth = 1; for (let q = -8; q <= 8; q += 4) { g.beginPath(); g.moveTo(x - 8, y + q); g.lineTo(x + 8, y + q); g.stroke(); } }
+  for (let k = 0; k < 5; k++) { const x = 30 + R() * (w - 60), y = R() * h, r = 5 + R() * 9; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(8,8,10,.4)'); gr.addColorStop(1, 'rgba(8,8,10,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  for (const x of [0, w - 5]) { g.fillStyle = 'rgba(15,14,12,.38)'; g.fillRect(x, 0, 5, h); } for (let k = 0; k < 3; k++) { const y = h * (.15 + k * .33); g.fillStyle = '#2b2c2e'; g.fillRect(1, y, 9, 20); g.fillStyle = '#0c0c0d'; for (let q = 2; q < 20; q += 4) g.fillRect(2, y + q, 7, 2); } };
+const tTwo = ctex(256, 1024, (g, w, h) => { asph(g, w, h); yipr(g, w, h, 2); LN(g, 6, 0, 5, h); LN(g, w - 11, 0, 5, h); LN(g, w / 2 - 3, 0, 6, h * .45); });
+const tOne = ctex(256, 1024, (g, w, h) => { asph(g, w, h); yipr(g, w, h, 3); LN(g, 6, 0, 5, h); LN(g, w - 11, 0, 5, h); LN(g, w / 3 - 2, 0, 5, h * .4); LN(g, 2 * w / 3 - 2, 0, 5, h * .4); });
+const tMot = ctex(256, 1024, (g, w, h) => { asph(g, w, h); yipr(g, w, h, 4); LN(g, 8, 0, 7, h); LN(g, w - 15, 0, 7, h); LN(g, w / 4 - 2, 0, 5, h * .4); LN(g, 3 * w / 4 - 2, 0, 5, h * .4); LN(g, w / 2 - 2, 0, 5, h * .4); });
 const tPlain = ctex(128, 128, asph);
 const tWalk = ctex(256, 256, (g, w, h) => { if (PHOTO.pav) { g.filter = 'grayscale(.82) brightness(1.22) contrast(.9)'; g.drawImage(PHOTO.pav, 0, 0, w, h); g.filter = 'none'; return; } g.fillStyle = '#6f6b66'; g.fillRect(0, 0, w, h); // kilit parke taşı
   for (let y = 0; y < h; y += 16) for (let x = -16; x < w; x += 32) { const o = (y / 16) % 2 ? 16 : 0, v = 150 + Math.random() * 30, r = Math.random() < .12; g.fillStyle = r ? `rgb(${v - 10},${v - 60},${v - 70})` : `rgb(${v},${v - 4},${v - 10})`; g.fillRect(x + o + 1, y + 1, 30, 14); }
