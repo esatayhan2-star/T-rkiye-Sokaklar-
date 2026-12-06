@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 62;
+window.__qaVersion = 63;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -1326,7 +1326,9 @@ function makeCarOld(color) {
 const CAR_W = [['kirlangic', 3], ['atmaca', 4], ['ceylan', 3], ['marti', 3], ['yaban', 3], ['turna', 2], ['dogu', 1]];
 function makeCar(color, type, o) { const g = Cars.make(type || 'atmaca', color, o || {}), t = Cars.TYPES[g.userData.type];
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(t.W + .6, t.L + .6), new THREE.MeshBasicMaterial({map: softShadow, transparent: true, opacity: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4})); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.06; g.add(sh); return g; }
-function randomCar() { let n = Math.random() * CAR_W.reduce((s, c) => s + c[1], 0), type = 'atmaca'; for (const [t, w] of CAR_W) if ((n -= w) < 0) { type = t; break; }
+function randomCar(cls) { { const q = Math.random(); // toplu taşıma: geniş yolda otobüs, her yolda dolmuş/minibüs/servis
+    if (q < .05 && cls <= 5) return [makeCar(null, 'otobus'), 0]; if (q < .11) return [makeCar(null, 'dolmus'), 0]; if (q < .15) return [makeCar(null, 'serce'), 0]; if (q < .18 && cls <= 6) return [makeCar(null, 'servis'), 0]; }
+  let n = Math.random() * CAR_W.reduce((s, c) => s + c[1], 0), type = 'atmaca'; for (const [t, w] of CAR_W) if ((n -= w) < 0) { type = t; break; }
   const r = Math.random(); if (r < .07) return [makeCar(null, Math.random() < .5 ? 'yaban' : 'dogu', {polis: 1}), 1]; if (r < .2) return [makeCar(null, ['atmaca', 'yaban', 'ceylan', 'dogu'][Math.floor(Math.random() * 4)], {taksi: 1}), 0];
   return [makeCar(null, type), 0]; }
 // ---------- kayıt: para ve galeri
@@ -1360,7 +1362,7 @@ function spawnTraffic() {
   const cands = []; for (const t of tiles.values()) for (const r of t.roads) if ((r.cls <= 7 || (r.cls <= 9 && ADALAR(r.pts[0][0], r.pts[0][1]))) && r.pts.length > 1) { const p = r.pts[0]; const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > (QA.cam ? 20 : 120) && d < (QA.cam ? 160 : 450) && qaFront(p[0], p[1])) cands.push(r); }
   if (!cands.length) return;
   const r = cands[Math.floor(Math.random() * cands.length)], dir = r.ow ? 1 : (Math.random() < .5 ? 1 : -1);
-  const ada = ADALAR(r.pts[0][0], r.pts[0][1]), [m, polis] = ada ? [makeFayton(), 0] : randomCar(); S.add(m);
+  const ada = ADALAR(r.pts[0][0], r.pts[0][1]), [m, polis] = ada ? [makeFayton(), 0] : randomCar(r.cls); S.add(m);
   traffic.push({m, r, i: dir > 0 ? 0 : r.pts.length - 1, dir, t: 0, polis, v: ada ? 4.5 : r.cls <= 2 ? 26 : r.cls <= 4 ? 15 : 10, x: r.pts[dir > 0 ? 0 : r.pts.length - 1][0], z: r.pts[dir > 0 ? 0 : r.pts.length - 1][1], h: 0, ada});
 }
 function nextRoad(c) { // uç noktada bağlanan yolu seç
@@ -1550,7 +1552,7 @@ function earn(dt) { if (onFoot || P.off || wanted) return; distAcc += Math.abs(P
 function openGarage() { running = false; $('menu').style.display = 'none'; const g = $('garage'); g.style.display = 'flex'; renderGarage(); }
 function renderGarage() {
   $('gpara').textContent = fmtTL(SAVE.para);
-  $('glist').innerHTML = Object.entries(Cars.TYPES).map(([k, t]) => { const own = SAVE.cars.includes(k), cur = SAVE.cur == k;
+  $('glist').innerHTML = Object.entries(Cars.TYPES).filter(e => !e[1].kamu).map(([k, t]) => { const own = SAVE.cars.includes(k), cur = SAVE.cur == k;
     return `<div class="gcar${cur ? ' cur' : ''}"><b>${t.ad}</b> <span class="small">${t.yil} · ${t.kapi} kapı · en yüksek ${Math.round(t.hiz * 52 / 50 * 3.6)} km/s</span><br>${own ? (cur ? '<span>✔ Şu an bu araba</span>' : `<button data-sel="${k}">Bu arabaya geç</button>`) : `<button data-buy="${k}"${SAVE.para < t.fiyat ? ' disabled' : ''}>Satın al · ${fmtTL(t.fiyat)}</button>`}</div>`; }).join('')
     + `<div class="gcar"><b>Renk</b><br>${Cars.COLORS.map(c => `<button data-col="${c}" style="background:${c};width:30px;height:30px;padding:0;border:2px solid ${c == SAVE.renk ? '#fff' : '#0000'}"></button>`).join(' ')}</div>`;
 }

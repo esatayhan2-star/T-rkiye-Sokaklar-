@@ -13,12 +13,49 @@ const TYPES = {
   turna: {ad: 'Turna', yil: 1985, L: 4.4, W: 1.68, belt: .93, hf: .82, ht: 1.0, Xa: .66, Xb: .05, Xc: -2.0, Xd: -2.12, R: 1.43, wf: 1.4, wr: -1.18, r: .3, kapi: 4, far: 'serit', tampon: 'plastik', izgara: 4, fiyat: 52000, hiz: 50, ivme: 11},
   dogu: {ad: 'Doğu', yil: 1995, L: 4.45, W: 1.72, belt: .95, hf: .8, ht: .98, Xa: .75, Xb: .05, Xc: -1.0, Xd: -1.55, R: 1.42, wf: 1.42, wr: -1.2, r: .31, kapi: 4, far: 'serit', tampon: 'renkli', izgara: 5, fiyat: 85000, hiz: 58, ivme: 13},
 };
+// kutu gövdeli toplu taşıma: minibüs, dolmuş, servis, belediye otobüsü (kamu: galeride satılmaz, yalnız trafikte). H tavan, bn burun eğimi, cam: yan cam bandı [alt, üst], kp: sağ yandaki kapıların konumu
+Object.assign(TYPES, {
+  serce: {ad: 'Serçe minibüs', yil: 1984, kasa: 1, kamu: 1, L: 4.95, W: 1.92, H: 2.12, bn: .75, hb: 1.0, cam: [1.12, 1.82], pit: .98, wf: 1.62, wr: -1.38, r: .34, kp: [.75], renk: ['#f4f1e8', '#e9e2cf', '#dfe6ea'], serit: ['#b3261e', '#1d5fa8', '#2f7d46'], hiz: 34, ivme: 6},
+  dolmus: {ad: 'Dolmuş', yil: 1986, kasa: 1, kamu: 1, L: 4.95, W: 1.92, H: 2.12, bn: .75, hb: 1.0, cam: [1.12, 1.82], pit: .98, wf: 1.62, wr: -1.38, r: .34, kp: [.75], renk: ['#f2c80f', '#eac21a'], serit: ['#1d3fa0'], levha: 'DOLMUŞ', hiz: 34, ivme: 6},
+  servis: {ad: 'Leylek servis', yil: 1992, kasa: 1, kamu: 1, L: 7.1, W: 2.25, H: 2.72, bn: .32, hb: 1.15, cam: [1.3, 2.3], pit: 1.22, wf: 2.3, wr: -1.9, r: .4, kp: [1.7], renk: ['#f6f6f2'], serit: ['#e07a1f', '#1d5fa8'], levha: 'OKUL TAŞITI', hiz: 32, ivme: 5},
+  otobus: {ad: 'Belediye otobüsü', yil: 1990, kasa: 1, kamu: 1, L: 11.4, W: 2.5, H: 3.02, bn: .14, hb: 1.2, cam: [1.32, 2.5], pit: 1.5, wf: 3.55, wr: -2.75, r: .5, kp: [4.1, -.3, -3.9], renk: ['#f0e9d2', '#e8e4d8'], serit: ['#2f7d46', '#c0392b', '#1d5fa8'], hat: 1, hiz: 28, ivme: 3.6},
+});
+const lblC = {};
+function label(txt, w, h, bg, fg) { const k = txt + bg + fg; let m = lblC[k]; if (!m) { const c = document.createElement('canvas'); c.width = 256; c.height = Math.round(256 * h / w); const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.fillStyle = fg; g.font = `800 ${Math.round(c.height * .72)}px "Saira Condensed",system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 128, c.height / 2 + 2, 244); m = lblC[k] = new T.MeshBasicMaterial({map: new T.CanvasTexture(c)}); } return new T.Mesh(new T.PlaneGeometry(w, h), m); }
+function makeVan(type, color, o) {
+  const t = TYPES[type], {L, W, H, bn, hb, wf, wr, r} = t, P = [], pick = a => a[Math.floor(Math.random() * a.length)], col = color || pick(t.renk), st = pick(t.serit), yb = r * .8, dk = new T.Color(col).multiplyScalar(.6).getStyle(), [c0, c1] = t.cam;
+  const s = new T.Shape(); s.moveTo(-L / 2, yb); s.lineTo(L / 2 - .05, yb); s.lineTo(L / 2, yb + .15); s.lineTo(L / 2, hb); s.lineTo(L / 2 - bn, H - .1); s.lineTo(L / 2 - bn - .25, H); s.lineTo(-L / 2 + .18, H); s.lineTo(-L / 2, H - .22); s.lineTo(-L / 2, yb);
+  P.push([ext(s, W, .06), col, {}]);
+  const zf = -(L / 2 - bn - .45), zr = L / 2 - .35, len = zr - zf, zc = (zf + zr) / 2; // yan cam bandı (araba -Z'ye bakar)
+  for (const sd of [-1, 1]) { P.push([new T.BoxGeometry(.03, c1 - c0, len), BODYC.glass, {p: [sd * (W / 2 + .004), (c0 + c1) / 2, zc]}], [new T.BoxGeometry(.035, .16, L - .3), st, {p: [sd * (W / 2 + .006), c0 - .22, 0]}], [new T.BoxGeometry(.035, .05, L - .3), dk, {p: [sd * (W / 2 + .006), yb + .22, 0]}]);
+    const n = Math.max(2, Math.round(len / t.pit)); for (let k = 0; k <= n; k++) P.push([new T.BoxGeometry(.04, c1 - c0 + .04, k == 0 || k == n ? .12 : .07), col, {p: [sd * (W / 2 + .008), (c0 + c1) / 2, zf + k * len / n]}]);
+    for (const z of [-wf, -wr]) P.push([new T.CylinderGeometry(r + .09, r + .09, .06, 18, 1, false, 0, PI), BODYC.dark, {r: [0, 0, PI / 2], p: [sd * (W / 2 - .01), r, z]}]); }
+  for (const kz of t.kp) { const kw = t.hat ? 1.25 : .95; P.push([new T.BoxGeometry(.04, c1 - yb - .25, kw), BODYC.glass, {p: [W / 2 + .012, (c1 + yb + .25) / 2, -kz]}], [new T.BoxGeometry(.045, c1 - yb - .2, .05), BODYC.black, {p: [W / 2 + .014, (c1 + yb + .25) / 2, -kz]}], [new T.BoxGeometry(.045, .06, kw + .1), BODYC.black, {p: [W / 2 + .014, c1 + .02, -kz]}]); } // sağ yan kapılar
+  const zs = y => -(L / 2 - bn * Math.max(0, Math.min(1, (y - hb) / (H - .1 - hb)))) - .068; // ön yüzün (pah dahil) o yükseklikteki konumu
+  { const zt = zs(H - .2) - .004, zb = zs(hb + .08) - .004, a = [-(W / 2 - .12), hb + .08, zb], b = [W / 2 - .12, hb + .08, zb], c = [W / 2 - .16, H - .2, zt], d = [-(W / 2 - .16), H - .2, zt]; P.push([quad(a, b, c, d), BODYC.glass, {}]); // ön cam
+    P.push([new T.BoxGeometry(.05, .04, .5), BODYC.black, {p: [-.3, hb + .16, zb - .02], r: [.9, 0, .5]}], [new T.BoxGeometry(.05, .04, .5), BODYC.black, {p: [.35, hb + .16, zb - .02], r: [.9, 0, .5]}]);
+    P.push([new T.BoxGeometry(W - .5, c1 - c0 - .1, .03), BODYC.glass, {p: [0, (c0 + c1) / 2 + .03, L / 2 + .062]}]); } // arka cam
+  for (const [z, sg] of [[-L / 2 - .03, -1], [L / 2 + .03, 1]]) { P.push([new T.BoxGeometry(W + .04, .2, .14), BODYC.black, {p: [0, yb + .12, z]}], [new T.BoxGeometry(.52, .12, .02), BODYC.plate, {p: [0, yb + .14, z + sg * .075]}]);
+    for (const sd of [-1, 1]) { if (sg < 0) P.push([new T.BoxGeometry(.26, .17, .04), BODYC.head, {p: [sd * (W / 2 - .28), hb - .32, z - .045]}], [new T.BoxGeometry(.12, .1, .04), BODYC.amber, {p: [sd * (W / 2 - .09), hb - .32, z - .045]}]);
+      else P.push([new T.BoxGeometry(.14, .42, .04), BODYC.tail, {p: [sd * (W / 2 - .14), hb - .2, z + .045]}], [new T.BoxGeometry(.14, .12, .045), BODYC.amber, {p: [sd * (W / 2 - .14), hb + .1, z + .045]}]); } }
+  P.push([new T.BoxGeometry(W * .55, .12, .03), BODYC.black, {p: [0, hb - .32, -L / 2 - .072]}]); // ızgara
+  for (const sd of [-1, 1]) P.push([new T.BoxGeometry(.05, .26, .16), BODYC.black, {p: [sd * (W / 2 + .16), c0 + .3, -(L / 2 - bn - .25)]}], [new T.BoxGeometry(.2, .03, .03), BODYC.black, {p: [sd * (W / 2 + .08), c0 + .3, -(L / 2 - bn - .25)]}]);
+  if (t.hat) P.push([new T.BoxGeometry(2.2, .22, 1.6), '#d9d6cc', {p: [0, H + .1, 1.5]}], [new T.BoxGeometry(1.1, .08, 1.1), '#c9c6bc', {p: [0, H + .04, -2.5]}]); // klima + tavan kapağı
+  const g = new T.Group(); g.add(new T.Mesh(merge(P), MAT));
+  const wp = [[new T.CylinderGeometry(r, r, .26, 18), BODYC.rubber, {r: [0, 0, PI / 2]}], [new T.CylinderGeometry(r * .58, r * .58, .27, 16), '#b9bcbf', {r: [0, 0, PI / 2]}], [new T.CylinderGeometry(r * .22, r * .3, .3, 10), '#8a8e92', {r: [0, 0, PI / 2]}]], wg = merge(wp), wheels = [];
+  for (const [x, z] of [[-1, -wf], [1, -wf], [-1, -wr], [1, -wr]]) { const m = new T.Mesh(wg, MAT); m.position.set(x * (W / 2 - .16), r, z); g.add(m); wheels.push(m); }
+  if (t.levha && !t.hat) { const big = t.levha.length > 8; for (const [z, ry] of [[-(L / 2 - bn - .7), 0], [L / 2 - .5, PI]]) { const m = label(t.levha, big ? 1.5 : .95, .2, big ? '#f2c80f' : '#1d3fa0', big ? '#111111' : '#ffffff'); m.position.set(0, H + .13, z); m.rotation.y = ry + PI; g.add(m); const bk = label(t.levha, big ? 1.5 : .95, .2, big ? '#f2c80f' : '#1d3fa0', big ? '#111111' : '#ffffff'); bk.position.set(0, H + .13, z + .01); bk.rotation.y = ry; g.add(bk); } }
+  if (t.hat) { const no = String(1 + Math.floor(Math.random() * 97)), m = label(no + '  MERKEZ', 1.7, .26, '#141414', '#ffb21a'); m.position.set(0, H - .34, zs(H - .34) - .012); m.rotation.y = PI; g.add(m); }
+  g.userData = {type, ad: t.ad, wheels, r, color: col, siren: null};
+  return g;
+}
 const COLORS = ['#e8e4d8', '#c8202a', '#1d3f73', '#f0c419', '#2e5d3a', '#7a1f24', '#d9d0b8', '#5a6a7a', '#8a5a2a', '#f2f2f2', '#2a2a2e', '#b04a1a', '#3a7ab0', '#a8a89a', '#5e8a5a'];
 const BODYC = {glass: '#1f2a33', chrome: '#d8dadc', black: '#1a1a1a', rubber: '#141414', head: '#fffbe6', tail: '#c4141a', amber: '#f29a1a', plate: '#f4f4f0', blue: '#1d3fa0', dark: '#0e0e0e'};
 function ext(shape, depth, bevel = .04) { const g = new T.ExtrudeGeometry(shape, {depth: depth - bevel * 2, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 10}); g.rotateY(PI / 2); g.translate(-(depth - bevel * 2) / 2, 0, 0); return g; }
 // X ekseni: araba +X'e değil -Z'ye bakar; ext sonrası şekil x → -z
 function quad(a, b, c, d) { const g = new T.BufferGeometry(), p = [...a, ...b, ...c, ...a, ...c, ...d, ...a, ...c, ...b, ...a, ...d, ...c]; g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; }
 function make(type, color, o = {}) {
+  if (TYPES[type] && TYPES[type].kasa) return makeVan(type, o.taksi || o.polis ? null : color, o);
   const t = TYPES[type] || TYPES.atmaca, {L, W, belt, hf, ht, Xa, Xb, Xc, Xd, R, wf, wr, r} = t, P = [];
   const col = o.polis ? '#f4f4f2' : o.taksi ? '#f2c80f' : color || COLORS[Math.floor(Math.random() * COLORS.length)], dk = new T.Color(col).multiplyScalar(.55).getStyle();
   const yb = r + .03; // gövde alt hattı

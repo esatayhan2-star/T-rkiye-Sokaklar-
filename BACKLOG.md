@@ -95,3 +95,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kapsam (dürüst): süzülmüş 539 fotoğraftan 244 küçük resim inebildi (Wikimedia 429), 149'u Bursa merkezinde; cepheye uygun (dik bakış, yüz/plaka yok) yalnız 5, kalitesi yeten 3. Üçünün de 45 m içinde OSM bina izi yok → üçü de sokak kenarına yerleştirilmiş ev (konum yaklaşık).
 - tex/cephe/c03.webp ve c04.webp kullanılmıyor (düşük kalite); silme komutu güvenlik denetimine takıldı, dosyalar duruyor — elle silinebilir.
 - Yüz/plaka bulanıklaştırma aracı yok (cv2 yok); şimdilik kırpılan alanda yüz/plaka olmayan fotoğraflar seçiliyor.
+
+## v63
+- Toplu taşıma araçları: minibüs (Serçe), sarı dolmuş, okul servisi, 11,4 m belediye otobüsü (kurgusal, logosuz). Trafikte: otobüs %5 (geniş yol), dolmuş %6, minibüs %4, servis %3. Galeride satılmaz.
+- Sırada: trafik yoğunluğu/görünürlüğü, sıva/pencere çeşitliliği, iğne yapraklı/selvi/palmiye, yüz işaretleri → bıyık/sakal.
