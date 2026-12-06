@@ -814,11 +814,11 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   if (urban && QA.noinfill != '1') { const GN = 1024, tk = key.split('_').map(Number), n14 = 2 ** 14, x1 = (((tk[0] + 1) / n14) - 0.5) * TWOPI_RE - ax, z1 = (((tk[1] + 1) / n14) - 0.5) * TWOPI_RE - az, kx = GN / x1, kz = GN / z1;
     const cv = document.createElement('canvas'); cv.width = cv.height = GN; const g = cv.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.lineJoin = g.lineCap = 'round';
     const path = pts => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0] * kx, q[1] * kz) : g.moveTo(q[0] * kx, q[1] * kz)); };
-    roadsPts.forEach((pts, ri) => { if (!pts || pts.length < 2 || !tile.roads[ri]) return; g.lineWidth = (tile.roads[ri].w + 9) * kx; path(pts); g.stroke(); });
+    roadsPts.forEach((pts, ri) => { if (!pts || pts.length < 2 || !tile.roads[ri]) return; g.lineWidth = (tile.roads[ri].w + 5.4) * kx; path(pts); g.stroke(); }); // yol + kaldırım
     const DN = 32, den = new Uint16Array(DN * DN); g.lineWidth = 7 * kx;
     for (const b of T.b || []) { const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; path(pts); g.closePath(); g.fill(); g.stroke(); const i = Math.floor(pts[0][0] / x1 * DN), j = Math.floor(pts[0][1] / z1 * DN); if (i >= 0 && j >= 0 && i < DN && j < DN) den[j * DN + i]++; }
     g.lineWidth = 4 * kx; for (const a of T.a || []) { const pts = decode(a, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; path(pts); g.closePath(); g.fill(); g.stroke(); }
-    g.lineWidth = 14 * kx; for (const [, ps] of LNS) if (ps.length > 1) { path(ps); g.stroke(); }
+    g.lineWidth = 14 * kx; for (const [k, ps] of LNS) if (ps.length > 1 && [7, 8, 9, 10, 27, 28, 29, 30].includes(k)) { path(ps); g.stroke(); } // yalnız raylar (çit / duvar çizgileri parseli kapatmasın)
     if (btOver()) { yield; curAx = ax; curAz = az; }
     const im = g.getImageData(0, 0, GN, GN).data, occ = new Uint8Array(GN * GN); for (let i = 0; i < GN * GN; i++) occ[i] = im[i * 4] > 128 ? 1 : 0;
     const free = (x, z) => { const px = x * kx | 0, pz = z * kz | 0; return px >= 1 && pz >= 1 && px < GN - 1 && pz < GN - 1 && !occ[pz * GN + px]; };
