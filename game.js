@@ -124,9 +124,15 @@ function fetchFile(fid, keepText = true) {
 }
 async function fetchFile0(fid, keepText) {
   const url = furl(fid);
-  if (HAS_CACHE) { try { const c = await caches.open(CN), hit = await c.match(fkey(fid)); if (hit) return keepText ? hit.text() : ''; const r = await fetch(url); if (!r.ok) throw r.status; const t = await readText(r, fid); await c.put(fkey(fid), new Response(t)).catch(() => {}); return t; } catch (e) { if (typeof e == 'number') throw e; } }
-  const r = await fetch(url); if (!r.ok) throw r.status; return readText(r, fid);
+  if (HAS_CACHE) { try { const c = await caches.open(CN), hit = await c.match(fkey(fid)); if (hit) return keepText ? hit.text() : ''; const t = await rawText(fid); await c.put(fkey(fid), new Response(t)).catch(() => {}); return t; } catch (e) { if (typeof e == 'number') throw e; } }
+  return rawText(fid);
 }
+// Paketli yayın (Claude bağlantısı): INDEX.pk = {dosya: [paket, başlangıç, uzunluk]} varsa birkaç bölge tek dosyada durur; yoksa her bölge kendi dosyasından iner
+const packs = new Map();
+function packText(name) { let p = packs.get(name); if (!p) { p = fetch('data/pk/' + name + '.txt').then(r => { if (!r.ok) throw r.status; return r.text(); }); packs.set(name, p); p.catch(() => packs.delete(name)); if (packs.size > 3) packs.delete(packs.keys().next().value); } return p; }
+async function rawText(fid) { const k = INDEX && INDEX.pk && INDEX.pk[fid];
+  if (k) { dlProg.set(fid, .3); const t = await packText(k[0]); dlProg.set(fid, 1); return t.substr(k[1], k[2]); }
+  const r = await fetch(furl(fid)); if (!r.ok) throw r.status; return readText(r, fid); }
 async function readText(r, fid) { // parça parça oku, inen oranı say (sunucu gzip'le gönderse de akış açılmış metni verir; metin ≈ ham JSON × 0,47)
   if (!r.body || !r.body.getReader) return r.text();
   const exp = Math.max(1, (INDEX && INDEX.sz[fid] || 2e6) * .47), rd = r.body.getReader(), parts = []; let n = 0; dlProg.set(fid, 0);
