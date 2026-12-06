@@ -317,6 +317,13 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v125 — Tophane Parkı dolgu yasağı, cami/türbe 15 m, cumba + ahşap saçak (yönetici v122/v123 notu 2–3)
+- Tophane Parkı: dolgu maskesine sert çokgen — OSM yol 766840027 (leisure=park; saat kulesi ve iki türbe içinde) + sur içi tepe kutusu 40.1858–40.1878 / 29.0555–29.0590. Yalnız dolgu binaları etkiler; OSM binaları yerinde.
+- Cami (tür 5) ve türbe (tür 15) ayak izi çevresinde en az 15 m dolgu yok (elle yapılmış alandaki camilerde 8 m idi → 15 m; diğer camilerde 25 m aynı).
+- Eski mahalle evleri: hepsinde ahşap saçak (koyu kahve, 0,35–0,65 m taşma); ön sıranın ~%50'sinde sokağa bakan cumba (0,75 m çıkma, cephenin %55–75'i, üst katlar), altı koyu + 3 ahşap payanda, kat başına 2 pencere. Mobilde yok.
+- Sayılar: 9514_6191 eski mahalle evi 906 → 855 (Tophane yasağı), 9515_6191 715 → 708.
+- Dürüst sınırlar: arka sıra evlerde cumba/saçak yok; cumba pencereleri kutu (doku değil); yükleme süresi yeniden ölçülmedi; kutu tüm sur içi tepeyi kapattığı için gerçekte ev olan Hisar sokaklarında da dolgu çıkmıyor (OSM'de bina yoksa boş).
+
 ## v124 — kavşak adası malzemeleri (yönetici v122 notu)
 - Çim: zemin çim dokusu (yerel UV/5 m), koyu doğal yeşil; bordürün 0,28 m içinden başlar. Bordür: açık gri taş, üst kenarı görünür.
 - Çiçek: düz bant yok; kahverengi toprak şerit üstünde dağınık küçük öbekler (kırmızı, sarı, beyaz, mor + yaprak), ~%80 doluluk.
