@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 63;
+window.__qaVersion = 64;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -79,15 +79,29 @@ const durakMat = txtMat('OTOBÜS DURAĞI', '#1d4f91', '#ffffff'), metroMat = txt
 const stationMat = n => { let m = stMats.get(n); if (!m) { if (stMats.size > 100) stMats.clear(); const sh = n.length > 22 ? n.slice(0, 21) + '…' : n; m = txtMat(sh, '#0f2f4f', '#ffffff'); stMats.set(n, m); } return m; };
 const kerbMat = new THREE.MeshLambertMaterial({map: tKerb}), medGrass = new THREE.MeshLambertMaterial({color: '#5d8a3e'});
 const win = (g, x, y, w, h) => { g.fillStyle = '#f4f4f0'; g.fillRect(x - 5, y - 5, w + 10, h + 10); g.fillStyle = '#2b3946'; g.fillRect(x, y, w, h); g.fillStyle = '#5d7488'; g.fillRect(x + 3, y + 3, w / 2 - 5, h - 6); g.fillStyle = '#f4f4f0'; g.fillRect(x + w / 2 - 2, y, 4, h); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x - 5, y + h + 5, w + 10, 5); };
-const facade = (style) => ctex(256, 128, (g, w, h) => { // 2 cephe aralığı × 1 kat (7m × 3m)
-  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, h - 10, w, 10);
-  for (let b = 0; b < 2; b++) { const X = b * 128;
-    if (style == 0 || (style == 1 && b == 1)) { win(g, X + 34, 26, 60, 72); g.fillStyle = '#8a5a3a'; g.fillRect(X + 28, 102, 72, 7); g.fillStyle = '#4f9a3c'; g.fillRect(X + 32, 94, 64, 9); }
-    if (style == 1 && b == 0) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(X + 10, 8, 108, 112); win(g, X + 22, 18, 40, 92); win(g, X + 72, 30, 36, 60);
-      g.fillStyle = '#e9e9e4'; g.fillRect(X + 4, 84, 120, 6); g.fillRect(X + 4, 118, 120, 8); for (let k = 0; k < 13; k++) g.fillRect(X + 6 + k * 9, 88, 3, 32); }
-    if (style == 2) { win(g, X + 18, 30, 92, 62); if (b == 0) { g.fillStyle = '#ddd'; g.fillRect(X + 80, 98, 34, 20); g.fillStyle = '#999'; g.beginPath(); g.arc(X + 97, 108, 7, 0, 7); g.fill(); } else { g.fillStyle = '#ccc'; g.beginPath(); g.ellipse(X + 100, 20, 12, 10, 0, 0, 7); g.fill(); } }
-  }
-});
+const facade = (style) => { const t = ctex(1024, 512, (g, w, h) => { // 4 cephe aksı × 2 kat (14 m × 6 m): her pencere ayrı — perde, panjur, klima, çamaşır, sıva lekesi
+  let sd = 7 + style * 131; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  for (let k = 0; k < 260; k++) { const a = R() * .035; g.fillStyle = R() < .5 ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a * 2})`; g.fillRect(R() * w, R() * h, 20 + R() * 120, 10 + R() * 70); } // sıva ton farkları
+  for (let f = 0; f < 2; f++) for (let b = 0; b < 4; b++) { g.save(); g.translate(b * 256, f * 256); g.scale(2, 2); const X = 0, alt = b & 1, q = R(), q2 = R();
+    g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, 118, 128, 10); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, 117, 128, 1.5); // kat döşemesi hattı
+    let wx = 34, wy = 26, ww = 60, wh = 72, has = 1;
+    if (style == 1 && !alt) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(10, 8, 108, 112); win(g, 22, 18, 40, 92); win(g, 72, 30, 36, 60); // balkon: kapı + pencere, korkuluk
+      if (q < .4) { g.fillStyle = ['#c9d6e2', '#e6d9c0', '#d8b7b0'][Math.floor(q2 * 3)]; g.fillRect(75, 33, 30, 54); }
+      g.fillStyle = '#e9e9e4'; g.fillRect(4, 84, 120, 6); g.fillRect(4, 118, 120, 8); for (let k = 0; k < 13; k++) g.fillRect(6 + k * 9, 88, 3, 32);
+      if (q > .55) { g.strokeStyle = '#777'; g.lineWidth = .7; g.beginPath(); g.moveTo(8, 74); g.lineTo(120, 74); g.stroke(); for (let k = 0; k < 4; k++) { g.fillStyle = ['#e8e8f0', '#c0392b', '#2e6fb5', '#f2e3b0', '#5c8a4a'][Math.floor(R() * 5)]; g.fillRect(14 + k * 26 + R() * 6, 74, 12 + R() * 8, 9 + R() * 8); } } // çamaşır ipi
+      has = 0; }
+    else if (style == 2) { wx = 18; wy = 30; ww = 92; wh = 62; win(g, wx, wy, ww, wh); g.fillStyle = '#f4f4f0'; g.fillRect(wx + ww * .25 - 1, wy, 2, wh); g.fillRect(wx + ww * .75 - 1, wy, 2, wh); }
+    else { win(g, wx, wy, ww, wh); if (style == 0 || q2 < .5) { g.fillStyle = '#8a5a3a'; g.fillRect(28, 102, 72, 7); g.fillStyle = q < .7 ? '#4f9a3c' : '#b5524a'; g.fillRect(32, 94, 64, 9); } }
+    if (has) { // perde / stor / panjur
+      if (q < .3) { g.fillStyle = ['rgba(240,236,224,.9)', 'rgba(214,200,176,.9)', 'rgba(196,208,220,.9)'][Math.floor(q2 * 3)]; g.fillRect(wx + 2, wy + 2, ww * .3, wh - 4); g.fillRect(wx + ww * .7 - 2, wy + 2, ww * .3, wh - 4); }
+      else if (q < .5) { g.fillStyle = 'rgba(236,234,226,.95)'; g.fillRect(wx + 1, wy + 1, ww - 2, wh * (.3 + q2 * .5)); g.fillStyle = 'rgba(0,0,0,.12)'; for (let y = wy + 4; y < wy + wh * (.3 + q2 * .5); y += 4) g.fillRect(wx + 1, y, ww - 2, .8); }
+      else if (q < .62) { g.fillStyle = 'rgba(255,214,140,.55)'; g.fillRect(wx + 3, wy + 3, ww - 6, wh - 6); }
+      g.fillStyle = 'rgba(60,50,40,.10)'; g.fillRect(wx + 4 + q2 * 20, wy + wh + 10, 5, 14 + q * 14); g.fillRect(wx + ww - 14, wy + wh + 10, 4, 8 + q2 * 16); } // denizlik altı akıntı izi
+    if (style == 2 && q > .45) { g.fillStyle = '#e4e4e0'; g.fillRect(84, 98, 34, 20); g.fillStyle = '#b9b9b4'; g.fillRect(84, 116, 34, 2); g.fillStyle = '#8f9498'; g.beginPath(); g.arc(101, 108, 7, 0, 7); g.fill(); g.fillStyle = '#c9cdd0'; g.beginPath(); g.arc(101, 108, 2, 0, 7); g.fill(); g.fillStyle = 'rgba(70,60,50,.12)'; g.fillRect(98, 118, 3, 10); } // klima dış ünitesi
+    else if (style != 1 && q2 > .8) { g.fillStyle = '#cfcfca'; g.beginPath(); g.ellipse(106, 18, 11, 9, 0, 0, 7); g.fill(); g.fillStyle = '#9a9a96'; g.beginPath(); g.ellipse(106, 18, 3, 2.5, 0, 0, 7); g.fill(); } // çanak anten
+    g.restore(); }
+}); t.repeat.set(.5, .5); return t; };
 const shopTex = ctex(256, 128, (g, w, h) => { g.fillStyle = '#d9d4cc'; g.fillRect(0, 0, w, h);
   for (let b = 0; b < 2; b++) { const X = b * 128;
     if (b == 0) { g.fillStyle = '#9aa0a4'; g.fillRect(X + 8, 34, 112, 94); g.fillStyle = '#7f858a'; for (let y = 36; y < 128; y += 6) g.fillRect(X + 8, y, 112, 2); }
@@ -1358,8 +1372,8 @@ window.__traffic = null; const traffic = [], TCOL = ['#ffd23f', '#2f7de1', '#fff
 const qaFront = (x, z) => { const c = window.__cam; if (!c) return true; const a = c[2] * Math.PI / 180; return (x - P.x) * Math.sin(a) - (z - P.z) * Math.cos(a) > 0; }; // QA: kameranın baktığı yarıda doğsun
 function spawnTraffic() {
   if (QA.nonpc == '1') return;
-  if (traffic.length >= 22) return;
-  const cands = []; for (const t of tiles.values()) for (const r of t.roads) if ((r.cls <= 7 || (r.cls <= 9 && ADALAR(r.pts[0][0], r.pts[0][1]))) && r.pts.length > 1) { const p = r.pts[0]; const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > (QA.cam ? 20 : 120) && d < (QA.cam ? 160 : 450) && qaFront(p[0], p[1])) cands.push(r); }
+  if (traffic.length >= 32) return;
+  const cands = []; for (const t of tiles.values()) for (const r of t.roads) if ((r.cls <= 7 || (r.cls <= 9 && ADALAR(r.pts[0][0], r.pts[0][1]))) && r.pts.length > 1) { const p = r.pts[0]; const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > (QA.cam ? 20 : 120) && d < (QA.cam ? 160 : 450) && qaFront(p[0], p[1])) { cands.push(r); if (r.cls <= 5) cands.push(r, r); } } // ana yollar üç kat ağırlıklı
   if (!cands.length) return;
   const r = cands[Math.floor(Math.random() * cands.length)], dir = r.ow ? 1 : (Math.random() < .5 ? 1 : -1);
   const ada = ADALAR(r.pts[0][0], r.pts[0][1]), [m, polis] = ada ? [makeFayton(), 0] : randomCar(r.cls); S.add(m);

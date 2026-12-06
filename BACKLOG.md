@@ -99,3 +99,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v63
 - Toplu taşıma araçları: minibüs (Serçe), sarı dolmuş, okul servisi, 11,4 m belediye otobüsü (kurgusal, logosuz). Trafikte: otobüs %5 (geniş yol), dolmuş %6, minibüs %4, servis %3. Galeride satılmaz.
 - Sırada: trafik yoğunluğu/görünürlüğü, sıva/pencere çeşitliliği, iğne yapraklı/selvi/palmiye, yüz işaretleri → bıyık/sakal.
+
+## v64
+- Cephe dokuları 4 aks × 2 kat (1024×512): her pencere ayrı — perde, stor, ışıklı oda, klima dış ünitesi, çanak anten, balkonda çamaşır, sıva ton farkı, denizlik akıntı izi.
+- Trafik: üst sınır 22→32, ana yollar üç kat ağırlıklı.
+- Sırada: iğne yapraklı/selvi/palmiye, yüz işaretleri → bıyık/sakal, saç halesi, AO.
