@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 75;
+window.__qaVersion = 76;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -1014,33 +1014,38 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     roadsPts.forEach((pts, ri) => { if (!pts || pts.length < 2 || !tile.roads[ri]) return; g.lineWidth = (tile.roads[ri].w + 5.4) * kx; path(pts); g.stroke(); }); // yol + kaldırım
     const DN = 32, den = new Uint16Array(DN * DN); g.lineWidth = 7 * kx; for (const q of PHB) { path(q); g.closePath(); g.fill(); g.stroke(); }
     for (const b of T.b || []) { const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; path(pts); g.closePath(); g.fill(); g.stroke(); const i = Math.floor(pts[0][0] / x1 * DN), j = Math.floor(pts[0][1] / z1 * DN); if (i >= 0 && j >= 0 && i < DN && j < DN) den[j * DN + i]++; }
-    g.lineWidth = 4 * kx; for (const a of T.a || []) { const pts = decode(a, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; path(pts); g.closePath(); g.fill(); g.stroke(); }
+    g.lineWidth = 4 * kx; for (const a of T.a || []) { const pts = decode(a, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; if (QA.nokta) { const [la, lo] = QA.nokta.split(',').map(Number); if (pip(pts, MX(lo) - ax, MZ(la) - az)) console.log('ZEB ALAN', a[0], pts.length); } path(pts); g.closePath(); g.fill(); g.stroke(); }
     g.lineWidth = 14 * kx; for (const [k, ps] of LNS) if (ps.length > 1 && [7, 8, 9, 10, 27, 28, 29, 30].includes(k)) { path(ps); g.stroke(); } // yalnız raylar (çit / duvar çizgileri parseli kapatmasın)
     if (btOver()) { yield; curAx = ax; curAz = az; }
     const im = g.getImageData(0, 0, GN, GN).data, occ = new Uint8Array(GN * GN); for (let i = 0; i < GN * GN; i++) occ[i] = im[i * 4] > 128 ? 1 : 0;
     const free = (x, z) => { const px = x * kx | 0, pz = z * kz | 0; return px >= 1 && pz >= 1 && px < GN - 1 && pz < GN - 1 && !occ[pz * GN + px]; };
     const dens = (x, z) => { const i = Math.floor(x / x1 * DN), j = Math.floor(z / z1 * DN); let n = 0; for (let b = j - 2; b <= j + 2; b++) for (let a = i - 2; a <= i + 2; a++) if (a >= 0 && b >= 0 && a < DN && b < DN) n += den[b * DN + a]; return n; };
-    const GEN = [], TB0 = (T.b || []).length;
+    const DBGN = [0, 0, 0, 0, 0], GEN = [], TB0 = (T.b || []).length, BCX = MX(29.063) - ax, BCZ = MZ(40.185) - az, core = Math.hypot(x1 / 2 - BCX, z1 / 2 - BCZ) < 3200; // Bursa tarihî merkez: yaya sokakları ve boş adalar da dolgu alır
     for (let oi = OVU.length - 1; oi >= 0; oi--) { const o = OVU[oi], F = 14, D = 12, X = o.px - ax, Z = o.pz - az; // B: fotoğrafı olan ama izi olmayan bina: bakış ışını üstünde ilk boş yere, verisiyle
       for (let sd = 7; sd <= 30; sd += 1.5) { const cx = X + o.dx * (sd + D / 2), cz = Z + o.dz * (sd + D / 2); let ok = hl(cx, cz) > 2;
         for (let u = -F / 2 - 1; ok && u <= F / 2 + 1.01; u += 2) for (let v = -D / 2 - 1; v <= D / 2 + 1.01; v += 2) if (!free(cx - o.dz * u + o.dx * v, cz + o.dx * u + o.dz * v)) { ok = false; break; }
         if (!ok) continue; const cr = [[-F / 2, -D / 2], [F / 2, -D / 2], [F / 2, D / 2], [-F / 2, D / 2]].map(([u, v]) => [cx - o.dz * u + o.dx * v, cz + o.dx * u + o.dz * v]);
         for (let u = -F / 2 - 3; u <= F / 2 + 3; u += 1.5) for (let v = -D / 2 - 3; v <= D / 2 + 3; v += 1.5) { const px = (cx - o.dz * u + o.dx * v) * kx | 0, pz = (cz + o.dx * u + o.dz * v) * kz | 0; if (px >= 0 && pz >= 0 && px < GN && pz < GN) occ[pz * GN + px] = 1; }
         const b = [(5 * 30 + 5) << 4, 0, cx + ax | 0, cz + az | 0]; b.pts = cr; b.gen = 1; b.ov = o.o; GEN.push(b); OVU.splice(oi, 1); if (QA.dbg) console.log('ZEB BINA yeni', o.yaw, sd); break; } }
-    for (let ri = 0; ri < roadsPts.length && GEN.length < 350; ri++) { const r = T.r[ri], cls = r[0]; if (cls < 3 || cls > 8 || roadsH[ri] || (r[4] & 3) || !tile.roads[ri]) continue;
+    for (let ri = 0; ri < roadsPts.length && GEN.length < (core ? 2200 : 350); ri++) { const r = T.r[ri], cls = r[0]; if (cls < 3 || cls > (core ? 15 : 8) || cls == 10 || roadsH[ri] || (r[4] & 3) || !tile.roads[ri]) continue;
       const pts = densify(roadsPts[ri], 2), w = tile.roads[ri].w, nx = {1: 8, '-1': 8}; let d = 0;
       for (let i = 1; i < pts.length - 1; i++) { d += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
         for (const sg of [1, -1]) { if (d < nx[sg]) continue; const p = pts[i], a = pts[i - 1], c = pts[i + 1]; let dx = c[0] - a[0], dz = c[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
           const h1 = hash(p[0] + ax | 0, p[1] + az | 0), h2 = hash(p[1] + az | 0, (p[0] + ax | 0) + sg); let F, D, cx, cz, ok = false;
           for (const [f, dd, sb] of [[15 + h1 * 7, 12 + h2 * 4, 7.6], [12, 9.5, 6.4]]) { F = f; D = dd; const off = w / 2 + sb + D / 2; cx = p[0] - dz * sg * off; cz = p[1] + dx * sg * off; // dar parselde küçük ayak izi denenir
-            ok = dens(cx, cz) >= 10 && hl(cx, cz) > 2 && !inHand(cx, cz);
+            ok = (core || dens(cx, cz) >= 10) && hl(cx, cz) > 2 && !inHand(cx, cz);
             for (let u = -F / 2 - 2; ok && u <= F / 2 + 2.01; u += 2.5) for (let v = -D / 2 - 1.5; v <= D / 2 + 2.01; v += 2.5) if (!free(cx + dx * u - dz * sg * v, cz + dz * u + dx * sg * v)) { ok = false; break; }
             if (ok) break; }
-          if (!ok) { nx[sg] = d + 4; continue; }
+          if (!ok) { nx[sg] = d + 4; if (QA.dbg) { DBGN[0]++; if (!(core || dens(cx, cz) >= 10)) DBGN[1]++; else if (inHand(cx, cz)) DBGN[2]++; else DBGN[3]++; } continue; }
           const cr = [[-F / 2, -D / 2], [F / 2, -D / 2], [F / 2, D / 2], [-F / 2, D / 2]].map(([u, v]) => [cx + dx * u - dz * sg * v, cz + dz * u + dx * sg * v]), hs = cr.map(q => hl(q[0], q[1]));
-          if (Math.max(...hs) - Math.min(...hs) > 2.5) { nx[sg] = d + 6; continue; }
+          if (Math.max(...hs) - Math.min(...hs) > 2.5) { nx[sg] = d + 6; DBGN[4]++; continue; }
           for (let u = -F / 2 - 3; u <= F / 2 + 3; u += 1.5) for (let v = -D / 2 - 3; v <= D / 2 + 3; v += 1.5) { const px = (cx + dx * u - dz * sg * v) * kx | 0, pz = (cz + dz * u + dx * sg * v) * kz | 0; if (px >= 0 && pz >= 0 && px < GN && pz < GN) occ[pz * GN + px] = 1; }
-          const b = [((4 + (h2 * 3 | 0)) * 30 + 5) << 4, 0, cx + ax | 0, cz + az | 0]; b.pts = cr; b.gen = 1; GEN.push(b); nx[sg] = d + F + 3 + h1 * 3; } }
+          const b = [((4 + (h2 * 3 | 0)) * 30 + 5) << 4, 0, cx + ax | 0, cz + az | 0]; b.pts = cr; b.gen = 1; GEN.push(b); nx[sg] = d + F + 3 + h1 * 3;
+          if (core) for (let row = 1; row <= 3; row++) { const sh = (D + 3.5) * row, c2x = cx - dz * sg * sh, c2z = cz + dx * sg * sh; let ok2 = hl(c2x, c2z) > 2 && !inHand(c2x, c2z); // merkez: ada içi de dolar (arka sıra binalar)
+            for (let u = -F / 2 - 1.5; ok2 && u <= F / 2 + 1.51; u += 2.5) for (let v = -D / 2 - 1.5; v <= D / 2 + 1.51; v += 2.5) if (!free(c2x + dx * u - dz * sg * v, c2z + dz * u + dx * sg * v)) { ok2 = false; break; }
+            if (!ok2) break; const cr2 = cr.map(q => [q[0] - dz * sg * sh, q[1] + dx * sg * sh]), h2s = cr2.map(q => hl(q[0], q[1])); if (Math.max(...h2s) - Math.min(...h2s) > 2.5) break;
+            for (let u = -F / 2 - 3; u <= F / 2 + 3; u += 1.5) for (let v = -D / 2 - 3; v <= D / 2 + 3; v += 1.5) { const px = (c2x + dx * u - dz * sg * v) * kx | 0, pz = (c2z + dz * u + dx * sg * v) * kz | 0; if (px >= 0 && pz >= 0 && px < GN && pz < GN) occ[pz * GN + px] = 1; }
+            const b2 = [((3 + (hash(c2x | 0, c2z | 0) * 3 | 0)) * 30 + 5) << 4, 0, c2x + ax | 0, c2z + az | 0]; b2.pts = cr2; b2.gen = 1; GEN.push(b2); } } }
       if ((ri & 7) == 7 && btOver()) { yield; curAx = ax; curAz = az; } }
     if (GEN.length && tile.gmLum) { const [kx, kz, GN] = tile.gmK, lum = tile.gmLum, R = 7; // dolgu binaların çevresi de kaplama olsun (zemin maskesine işle)
       for (const b of GEN) { const q = b.pts; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of q) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
@@ -1048,6 +1053,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
           if (pip(q, x, z)) d = 0; else for (let e = 0; e < q.length; e++) { const A = q[e], B = q[(e + 1) % q.length], ex = B[0] - A[0], ez = B[1] - A[1], t = Math.max(0, Math.min(1, ((x - A[0]) * ex + (z - A[1]) * ez) / (ex * ex + ez * ez || 1))); d = Math.min(d, Math.hypot(A[0] + ex * t - x, A[1] + ez * t - z)); }
           const v = d <= R - 2 ? 255 : d < R + 2 ? 255 * (R + 2 - d) / 4 : 0; if (v > lum[j * GN + i]) lum[j * GN + i] = v; } }
       tile.gmTex.needsUpdate = true; }
+    if (QA.dbg) console.log('ZEB DOLGU', key, core, GEN.length, DBGN.join(' '), roadsPts.length);
     tile.gen = GEN.length; for (let k = 0; k < GEN.length; k++) { bldFn(GEN[k], TB0 + k); if ((k & 15) == 15 && btOver()) { yield; curAx = ax; curAz = az; } } }
   btFrac = .78;
   // binası olmayan saat kuleleri (yalnızca nokta): taş gövde, dört kadran, külah

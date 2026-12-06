@@ -150,3 +150,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - B serisi (ilk tur): data/bina_bursa.json = [pano enlem, boylam, bakış yönü, {k: kat, km: en az kat, c: duvar rengi, b: balkon 0/1/2, r: çatı k=kiremit d=düz}]. Değerler başvuru panolarına bakılarak elle yazıldı, piksel yok. Bakış ışını bir OSM binasına ya da dolgu binasına çarparsa o bina bu veriyle kurulur; çarpmazsa ışın üstündeki ilk boş yere 14×12 m bina üretilir. 17 kayıttan 12'si merkez karolarında uygulandı (4 OSM, 8 yeni).
 - Bulgu: tarihî merkezde (Atatürk Cad. güneyi, 40.1833,29.0642 çevresi) küçük haritada bina izi görünen geniş adalar oyunda çim; neden henüz bulunmadı.
 - İptal: M1–M4 (yanlış gönderilmiş).
+
+## v76 (Pages'te; yapıt yayını yönetici onayını bekliyor)
+- U4 (kısmi): Bursa tarihî merkezinde (40.185,29.063 çevresi 3,2 km) dolgu bina sınırı 350→2200, yoğunluk koşulu yok, yaya sokakları da cephe alır, ada içine 3 sıraya kadar arka bina. Neden: karo başına sınır dolduğu için adalar çim kalıyordu.
+- Süreç: bundan sonra önce main'e (Pages) gönder, kameraları yöneticiye yolla, "GO" gelince yapıtı yayınla.
+- Sırada: B serisi ayrıntı (aks, pencere, dükkân; overrides), U1–U7 Ulu Cami.
