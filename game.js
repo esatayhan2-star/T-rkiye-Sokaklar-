@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 67;
+window.__qaVersion = 68;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -908,7 +908,8 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
         wall(W[6], a, c, b1, b1 + gt, u0, u1, 0, 0.001, gl); wall(W[6], a, c, b1 + gt, b1 + h, u0, u1, 0, 0.001, col); }
       else if (kind == 5 || kind == 9 || kind == 10 || kind == 11 || kind == 15 || clk) wall(W[4], a, c, b1, b1 + h, u0, u1, 0, Math.max(1, Math.round(h / 7)), lc ? col : new THREE.Color('#ffffff'));
       else if (flat) wall(W[6], a, c, b1 + gh, b1 + h, u0, u1, 0, 0.001, kind == 4 ? new THREE.Color('#b9bcbf') : col);
-      else { wall(G, a, c, b1 + gh, b1 + h, u0, u1, 0, (h - gh) / 3, col);
+      else { { const uo = (hash(bi, 21) < .5 ? 1 : 0) + (i & 1), vo = hash(bi, 22) < .5 ? 1 : 0, mir = hash(bi * 7 + i, 23) < .5; // Q24: atlas kayması bina başına, ayna duvar başına (aks paritesi korunur → balkonlar hizalı)
+        wall(G, a, c, b1 + gh, b1 + h, mir ? .5 - u0 - uo : u0 + uo, mir ? .5 - u1 - uo : u1 + uo, vo, vo + (h - gh) / 3, col); }
         if (l >= 6.5 && h - gh >= 5.5 && (BALC.length < 30000 || b.gen) && !MOBILE && QA.nobalc != '1' && !b.noProc) { // balkonlar: her katta, 7 m'lik akslarda (Türkiye apartmanı)
           const dx = (c[0] - a[0]) / l, dz = (c[1] - a[1]) / l; let nx = dz, nz = -dx; if (pip(pts, (a[0] + c[0]) / 2 + nx * .6, (a[1] + c[1]) / 2 + nz * .6)) { nx = -nx; nz = -nz; }
           const nb = Math.max(1, Math.round((u1 - u0) * 2)), st = l / nb, fl = Math.floor((h - gh) / 3), ry = Math.atan2(nx, nz), bc = col.clone().multiplyScalar(.92 + hash(bi, 71) * .12), side = hash(bi, 73 + i) < .8; // aks = dokudaki pencere sütunu

@@ -115,3 +115,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v67
 - V1/V2: gerçekçi araç gövdeleri. Sketchfab CC BY modelleri (MaG80: 80ler sedanı, 90lar sedanı, 80ler hatchback, küçük minibüs, panelvan, belediye otobüsü; Dr.Livsi: Fiat-124 soyundan sedan) tools/arac_model.py ile plaka/rozet/iç mekân atılarak ≤8k üçgene indirildi, doku yerine köşe rengi; models/arac.json 0,9 MB (base64), atıf models/ATIF.txt ve alt bilgi satırında. Boya ayrı ağ: oyuncu rengi, sarı taksi (tavan levhası), sarı dolmuş (levha), otobüs hat tabelası. Çizim gövde yalnız model yüklenene kadar, polis ve okul servisi için kalır.
 - Açık: polis ve servis modeli, station/pikap, uzak LOD, Q24, kırma çatı.
+
+## v68
+- Q24: cephe atlası bina başına yatay/dikey kaydırılır, duvar başına aynalanır (aks paritesi korunur).
+- Sırada: kırma çatı geometrisi (uzun eksene göre), sokak düzeyi fotoğraf kaynakları (Panoramax/KartaView/Mapillary, kırpmadan önce bulanıklaştırma), polis/servis/station/pikap modelleri, uzak LOD.
