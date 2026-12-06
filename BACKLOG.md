@@ -173,3 +173,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - X2: Ulu Cami çevresi 600 m: yüksekliği bilinmeyen OSM yapıları en çok 2–3 kat, kiremit çatı; dolgu 9–13 m cephe, 2–3 kat, tek arka sıra. Dışında 4–7 kat.
 - X3: dolgu binalar arası yan boşluk en az 4 m, arka sıra boşluğu 5 m.
 - Merkezde dolgu sınırı 3200. Açık: cami batısındaki çim, han tipolojisi (kubbeli revak) yalnız Koza Han'da.
+
+## v80 (Pages'te; onay bekliyor)
+- v78 yapıtta yayınlandı (yönetici onayı).
+- U5: Ulu Cami'nin 75 m çevresindeki bütün building=roof sundurmaları çizilmez (kubbelerin önünden geçen kiriş). U2b: kasnaklar %15 koyu.
+- Açık: U4b (Atatürk Cd güneyi ve cami doğusundaki çim).

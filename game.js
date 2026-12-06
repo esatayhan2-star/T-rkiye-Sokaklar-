@@ -34,7 +34,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 79;
+window.__qaVersion = 80;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -460,7 +460,7 @@ const HAND = [
   {n: 'Şehzade Camii', lat: 41.01379, lon: 28.95718, q: 151, hall: [38, 38, 18], D: 19, H: 37, semi: 4, turrets: 4, court: [38, 38], pdomes: 16, mins: [[-1, 1, 56, 2], [-1, -1, 56, 2]]},
   {n: 'Mihrimah Sultan Camii', lat: 41.02917, lon: 28.93583, q: 151, hall: [26, 26, 27], D: 20, H: 37, semi: 0, turrets: 4, tallTurrets: 1, court: [32, 40], pdomes: 7, mins: [[-1, 1, 51, 1]]},
   {n: 'Ortaköy Camii', lat: 41.04733, lon: 29.02681, q: 160, hall: [18, 18, 14], D: 12, H: 25, semi: 0, mins: [[-1, 1, 40, 1], [-1, -1, 40, 1]]},
-  {n: 'Bursa Ulu Camii', lat: 40.18389, lon: 29.06194, q: 155, hall: [56, 68, 12], grid: [4, 5], gridD: 10.5, lead: '#8a8f94', ribs: 8, plaza: 18, drumC: '#cfc6b2', lantern: [1, 2], mins: [[-1, 1, 45, 2], [-1, -1, 39, 1]]},
+  {n: 'Bursa Ulu Camii', lat: 40.18389, lon: 29.06194, q: 155, hall: [56, 68, 12], grid: [4, 5], gridD: 10.5, lead: '#8a8f94', ribs: 8, plaza: 18, drumC: '#b0a898', lantern: [1, 2], mins: [[-1, 1, 45, 2], [-1, -1, 39, 1]]},
   {n: 'Sabancı Merkez Camii', lat: 36.99139, lon: 35.33417, q: 172, hall: [70, 70, 26], D: 32, H: 54, semi: 4, turrets: 4, court: [60, 70], pdomes: 26, mins: [[1, 1, 99, 3], [1, -1, 99, 3], [-1, 1, 99, 3], [-1, -1, 99, 3], [-3, 1, 75, 2], [-3, -1, 75, 2]]},
   {n: 'Eyüp Sultan Camii', lat: 41.04795, lon: 28.93379, q: 151, hall: [32, 32, 18], D: 17.5, H: 31, semi: 0, turrets: 4, court: [35, 45], pdomes: 14, mins: [[-1, 1, 52, 2], [-1, -1, 52, 2]]},
   {n: 'Üç Şerefeli Cami', lat: 41.67806, lon: 26.5535, q: 145, hall: [26, 64, 16], D: 24, H: 28, semi: 0, side: 1, court: [40, 64], pdomes: 22, mins: [[-2.5, 1, 67, 3], [-2.5, -1, 55, 2], [-1, 1, 45, 1], [-1, -1, 45, 1]]},
@@ -870,7 +870,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
         { const [x, z] = o(.72); MQ.push([archFill(4.6, 6.6), '#d9c7a4', x, g0, z, 0, 0, fr]); const [x2, z2] = o(.86); MQ.push([archFill(3, 4.6), '#2a2018', x2, g0, z2, 0, 0, fr]); } }
       const wp = pts.map(q => [q[0] + ax, q[1] + az]); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of wp) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
       tile.blds.push(wp); gadd(bldGrid, x0, z0, x1, z1, wp, tile.keysB); return; }
-    if (kind == 12 && area > 12 && area < 90 && HX.some(e => e[3].grid && Math.hypot(e[0] - cx, e[1] - cz) < 75)) return; // U1/U5: Ulu Cami'nin şadırvanı içeride; dışarıdaki sundurmalar köşk şadırvan olmaz
+    if (kind == 12 && HX.some(e => e[3].grid && Math.hypot(e[0] - cx, e[1] - cz) < 75)) return; // U1/U5: Ulu Cami'nin şadırvanı içeride; dışarıdaki sundurmalar köşk şadırvan olmaz
     if (kind == 12 && area > 12 && area < 90) { const fq = (PTS[29] || []).find(q => Math.hypot(q[0] - cx, q[1] - cz) < 5); // çeşmeli küçük sundurma = şadırvan: sekizgen havuz, musluklar, 8 ince sütun, kurşun külah
       if (fq) { fq.sad = 1; const gy = hl(cx, cz), R = Math.min(4.6, Math.max(3.2, Math.sqrt(area / Math.PI))), mar = '#e9e5db', ld = '#8a8f94', ch = 3.3;
         MQ.push([CY(R + .9, R + 1, .16, 8), '#cfc8ba', cx, gy + .08, cz, 0, 0, Math.PI / 8], [CY(2.1, 2.2, 1.05, 8), mar, cx, gy + .52, cz, 0, 0, Math.PI / 8], [CY(2.25, 2.25, .12, 8), '#d6d0c2', cx, gy + 1.08, cz, 0, 0, Math.PI / 8], [CY(1.85, 1.85, .06, 8), '#5fa3b5', cx, gy + 1.12, cz, 0, 0, Math.PI / 8], [CY(.22, .3, 1.2, 8), mar, cx, gy + 1.7, cz], [CY(.6, .25, .22, 10), mar, cx, gy + 2.35, cz]);
