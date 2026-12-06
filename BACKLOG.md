@@ -134,3 +134,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v72
 - Panorama cepheleri gerçek uzaklıkla: pano konumu + bakış yönü saklanır; oyun ışını bina izlerine atar, ilk çarpan duvara (<45 m) fotoğrafı gerçek uzaklığa göre ölçekleyip ışının değdiği yere koyar, duvara kırpar, döşemez. Duvarın kalanı ve zemin kat (dükkân/giriş atlası) işlemsel. 347 panodan 66 aday, elle 17 seçildi (p000–p016).
 - Sırada: Görükle, Mapillary (yalnız derleme aracından), station, servis, uzak LOD.
+
+## v73
+- R1: bina–yol çakışması. Karo üretiminde tünel/köprü olmayan her yolun (yarı genişlik + kaldırım) tamponu ızgaraya yazılır; her bina izi örneklenir: %60'tan fazlası tampondaysa (üretilmiş dolgu binada %8) bina atılır, değilse taşan köşeler tampon kenarına itilir; 12 m²'nin altına düşen atılır. Ölçüm (cam=40.1850,29.0700 karoları): 3069 binadan 1318 kırpıldı, 33 atıldı. `window.__r1` sayaçları verir.
+- Sırada: R2 Haşim İşcan viyadüğü, Q25–Q27.
