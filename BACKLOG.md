@@ -317,6 +317,12 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v106 (V-4b: kullanıcı düzeltmesi — viyadük tek şerit, yanında 2 şeritli cadde, park cebi)
+- Viyadük (OSM 26491451) ve yaklaşımı (724025357): tek şerit, 4,6 m (şerit çizgisiz düz asfalt), iki yanda yeşil/beyaz bordür ve yeşil korkuluk.
+- Hemzemin cadde 26430484: 2 şerit 7 m; kuzey kaldırımında 32 m park cebi (bordür 2,3 m içeride, cepte paralel park etmiş arabalar, arkada 1,5 m kaldırım).
+- Rampa/tabliye çevresinde (16 m) refüj çizilmez; koridorda parke yalnız kaldırım şeridi kadar.
+- Kalan: cepteki kaldırım mobilyası (bank) taşınmadı; tabliye altı şerit açık gri beton; kırmızı tramvay şeridi (T2) ve taş babalar/turuncu delinatörler henüz yok (sıraya alındı).
+
 ## v105 (V-4: viyadük koridoru — yönetici NO-GO düzeltmesi)
 - Kök neden: hemzemin Ahmet Hamdi Tanpınar Cd. (OSM 26430484) "viyadük rampası" kuralına (vyn) takılıp korkuluklu ayaklı döşeme çiziliyordu; ayrıca üç tek yönlü taşıt yolu (26430484, köprü 26491451, 343184088) 11 m varsayılan genişlikle, eksenleri 5–8 m arayla iç içe giriyordu.
 - Düzeltme: 26430484 ve 343184088 zeminde (profil yok, kaldırımlı, 2 şerit 7–7,5 m); viyadük ve yaklaşımı 7,5 m (2 şerit); çatal (J2) zeminde, yaklaşım 33 m'de 2,2 m, tabliye 62 m'de tam yüksekliğe çıkar.
