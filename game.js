@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 88;
+window.__qaVersion = 89;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -260,7 +260,7 @@ function H(x, z) { let n = Hn(x, z);
   for (const p of PADS) { const d = Math.hypot(x - p.x, z - p.z); if (d >= p.r1) continue; if (p.y == null) { const s = Hn(p.sx, p.sz); if (!hOK) continue; p.y = s; }
     let k = Math.min(1, (p.r1 - d) / (p.r1 - p.r0)); k = k * k * (3 - 2 * k); n += (p.y - n) * k; }
   return n; }
-function Hn(x, z) {
+function Hn(x, z) { hOK = true;
   const fx = (x / TWOPI_RE + 0.5) * 4096, fy = (z / TWOPI_RE + 0.5) * 4096, tx = Math.floor(fx), ty = Math.floor(fy);
   let e; if (tx === hTx && ty === hTy && hE) e = hE; else { const B = bundles.get(tx + '_' + ty); e = B && B._e; if (!e) { hOK = false; return lastH; } hOK = true; hTx = tx; hTy = ty; hE = e; } // son ızgara hatırlanır: her çağrıda metin anahtarı üretilmez
   const gx = (fx - tx) * 32, gy = (fy - ty) * 32, i = Math.min(31, Math.floor(gx)), j = Math.min(31, Math.floor(gy)), u = gx - i, v = gy - j;
@@ -473,7 +473,7 @@ const HAND = [
   {n: 'Şehzade Camii', lat: 41.01379, lon: 28.95718, q: 151, hall: [38, 38, 18], D: 19, H: 37, semi: 4, turrets: 4, court: [38, 38], pdomes: 16, mins: [[-1, 1, 56, 2], [-1, -1, 56, 2]]},
   {n: 'Mihrimah Sultan Camii', lat: 41.02917, lon: 28.93583, q: 151, hall: [26, 26, 27], D: 20, H: 37, semi: 0, turrets: 4, tallTurrets: 1, court: [32, 40], pdomes: 7, mins: [[-1, 1, 51, 1]]},
   {n: 'Ortaköy Camii', lat: 41.04733, lon: 29.02681, q: 160, hall: [18, 18, 14], D: 12, H: 25, semi: 0, mins: [[-1, 1, 40, 1], [-1, -1, 40, 1]]},
-  {n: 'Bursa Ulu Camii', lat: 40.183925, lon: 29.06188, q: 173.5, hall: [60.5, 70.5, 12], grid: [4, 5], gridD: 11.5, lead: '#8a8f94', ribs: 8, plaza: [13, 4.5, 13, 16], drumC: '#b0a898', lantern: [1, 2], park: [-92, -51, -3, 17], parkT: 1, mins: [], minsLL: [[40.1842366, 29.0622243, 45, 2], [40.1841671, 29.0614701, 39, 1]], pad: [78, 135, 40.18352, 29.0619]}, // N2: OSM yolu 26434413 (taban izi, yön 173.5°), minare düğümleri 11809341704/5,
+  {n: 'Bursa Ulu Camii', lat: 40.183925, lon: 29.06188, q: 173.5, hall: [60.5, 70.5, 12], grid: [4, 5], gridD: 11.5, lead: '#8a8f94', ribs: 8, plaza: [13, 4.5, 16, 16], drumC: '#b0a898', lantern: [1, 2], park: [-92, -51, -3, 17], parkT: 1, mins: [], minsLL: [[40.1842366, 29.0622243, 45, 2], [40.1841671, 29.0614701, 39, 1]], pad: [125, 200, 40.18352, 29.0619]}, // N2: OSM yolu 26434413 (taban izi, yön 173.5°), minare düğümleri 11809341704/5,
   {n: 'Sabancı Merkez Camii', lat: 36.99139, lon: 35.33417, q: 172, hall: [70, 70, 26], D: 32, H: 54, semi: 4, turrets: 4, court: [60, 70], pdomes: 26, mins: [[1, 1, 99, 3], [1, -1, 99, 3], [-1, 1, 99, 3], [-1, -1, 99, 3], [-3, 1, 75, 2], [-3, -1, 75, 2]]},
   {n: 'Eyüp Sultan Camii', lat: 41.04795, lon: 28.93379, q: 151, hall: [32, 32, 18], D: 17.5, H: 31, semi: 0, turrets: 4, court: [35, 45], pdomes: 14, mins: [[-1, 1, 52, 2], [-1, -1, 52, 2]]},
   {n: 'Üç Şerefeli Cami', lat: 41.67806, lon: 26.5535, q: 145, hall: [26, 64, 16], D: 24, H: 28, semi: 0, side: 1, court: [40, 64], pdomes: 22, mins: [[-2.5, 1, 67, 3], [-2.5, -1, 55, 2], [-1, 1, 45, 1], [-1, -1, 45, 1]]},
@@ -504,7 +504,7 @@ function handMosque(m, ax, az, MQ, minarets, polys, TX) {
   const tq = (A, B, y0, y1, sc, col) => { if (!TX) return; const l = Math.hypot(B[0] - A[0], B[1] - A[1]), c = col || [1, 1, 1]; TX.p.push(A[0], y0, A[1], B[0], y0, B[1], B[0], y1, B[1], A[0], y0, A[1], B[0], y1, B[1], A[0], y1, A[1]); TX.u.push(0, y0 / sc, l / sc, y0 / sc, l / sc, y1 / sc, 0, y0 / sc, l / sc, y1 / sc, 0, y1 / sc); for (let k = 0; k < 6; k++) TX.c.push(c[0], c[1], c[2]); };
   const ash = TX && !m.col && !m.oct;
   if (ash) { const e = .04, C = [W2(-L / 2 - e, -Wd / 2 - e), W2(L / 2 + e, -Wd / 2 - e), W2(L / 2 + e, Wd / 2 + e), W2(-L / 2 - e, Wd / 2 + e)]; for (let k = 0; k < 4; k++) tq(C[k], C[(k + 1) % 4], base - 2, top - .6, 7.5); }
-  if (TX && m.plaza) { const [pn, ps, pw_, pe] = m.plaza.length ? m.plaza : [m.plaza, m.plaza, m.plaza, m.plaza], C = [W2(-L / 2 - pn, -Wd / 2 - pe), W2(L / 2 + ps, -Wd / 2 - pe), W2(L / 2 + ps, Wd / 2 + pw_), W2(-L / 2 - pn, Wd / 2 + pw_)], y = base + .07, sc = 5, col = [.72, .7, .66]; // taş döşeli meydan
+  if (TX && m.plaza) { const [pn, ps, pw_, pe] = m.plaza.length ? m.plaza : [m.plaza, m.plaza, m.plaza, m.plaza], C = [W2(-L / 2 - pn, -Wd / 2 - pe), W2(L / 2 + ps, -Wd / 2 - pe), W2(L / 2 + ps, Wd / 2 + pw_), W2(-L / 2 - pn, Wd / 2 + pw_)], y = base + .13, sc = 5, col = [.72, .7, .66]; // taş döşeli meydan
     for (const [i, j, k] of [[0, 1, 2], [0, 2, 3]]) for (const q of [C[i], C[j], C[k]]) { TX.p.push(q[0], y, q[1]); TX.u.push(q[0] / sc, q[1] / sc); TX.c.push(col[0], col[1], col[2]); } for (let k = 0; k < 4; k++) tq(C[k], C[(k + 1) % 4], y - .6, y, sc, [.6, .58, .54]); }
   if (m.oct) {} else {   box(0, 0, L, Wd, base - 2, top); box(0, 0, L + .6, Wd + .6, top - .6, top + .2, '#d5ccb8');
     // cephe: kesme taş payandalar, iki sıra pencere (altta dikdörtgen, üstte kemerli), taç kapı
@@ -519,7 +519,7 @@ function handMosque(m, ax, az, MQ, minarets, polys, TX) {
             for (let g = 1; g <= 3; g++) { const tt = t - ww / 2 + g * ww / 4, yh = row ? hh * (g == 2 ? .93 : .78) : hh; along ? box(tt, off + sg * .3, .05, .05, y0, y0 + yh, bar) : box(off + sg * .3, tt, .05, .05, y0, y0 + yh, bar); } // demir şebeke
             for (let g = 1; g <= (row ? 3 : 4); g++) { const yy = y0 + g * hh * (row ? .6 : 1) / (row ? 3.4 : 5); along ? box(t, off + sg * .3, ww, .05, yy - .025, yy + .025, bar) : box(off + sg * .3, t, .05, ww, yy - .025, yy + .025, bar); } }); } } }
     { const ph = h * .96, fr = face(-1, 0), PP = d => W2(-L / 2 - d, 0), lay = (d, w, hh, c, y) => { const [x, z] = PP(d); MQ.push([archFill(w, hh), c, x, base + (y || 0), z, 0, 0, fr]); }; // taç kapı: kademeli sivri kemerli niş, ahşap çift kanat
-      box(-L / 2 - .8, 0, 1.8, 9.4, base - 2, base + ph, '#ece3cc'); box(-L / 2 - .85, 0, 1.9, 9.9, base + ph, base + ph + .35, '#d8cfbb');
+      box(-L / 2 - .8, 0, 1.8, 9.4, base - 2, base + ph, '#cfc6b0'); box(-L / 2 - .85, 0, 1.9, 9.9, base + ph, base + ph + .35, '#d8cfbb');
       lay(1.5, 6.6, ph * .86, '#d9cfb4'); lay(1.42, 5.6, ph * .8, '#c3b795'); lay(1.34, 4.7, ph * .74, '#a99c7a'); lay(1.26, 3.9, ph * .68, '#8d8163'); // niş kademeleri (koyulaşarak derinlik)
       const dh = Math.min(4.4, ph * .4); box(-L / 2 - 1.75, 0, .12, 3.5, base, base + dh + .5, '#cfc4a8'); box(-L / 2 - 1.86, -.82, .12, 1.56, base, base + dh, '#5d3d22'); box(-L / 2 - 1.86, .82, .12, 1.56, base, base + dh, '#553720'); box(-L / 2 - 1.93, 0, .06, .08, base, base + dh, '#2c1c10');
       for (const sv of [-.82, .82]) for (const yy of [.28, .62]) box(-L / 2 - 1.93, sv, .05, 1.1, base + dh * yy, base + dh * yy + dh * .22, '#6f4a2b'); box(-L / 2 - 1.8, 0, .1, 3.3, base + dh + .55, base + dh + 1.25, '#3f4b3c'); box(-L / 2 - 1.86, 0, .05, 2.8, base + dh + .72, base + dh + 1.08, '#c9a84f'); } }
@@ -590,7 +590,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       bg = g; best = [g, sg, fx, fz, t, d]; } }
     return best; };
   if (!T._y && YAYA.length) { T._y = 1; T.r = T.r || []; const la1 = oy / 1e6, lo0 = ox / 1e6, kk = 360 / 16384, la0 = la1 - kk * Math.cos(la1 * Math.PI / 180); // N2: karo verisinde olmayan yaya sokakları (OSM) yol olarak eklenir: sınıf 9 (taş döşeli, 4,2 m)
-    for (const y of YAYA) { const f = y.p[0]; if (f[1] < lo0 || f[1] >= lo0 + kk || f[0] > la1 || f[0] <= la0) continue; const r = [9, -1, 1, 0, 0]; let qx = 0, qy = 0;
+    for (const y of YAYA) { const f = y.p[0]; if (f[1] < lo0 || f[1] >= lo0 + kk || f[0] > la1 || f[0] <= la0) continue; T.n = T.n || []; let ni = -1; { const nm = y.n || 'Yaya yolu'; ni = T.n.indexOf(nm); if (ni < 0) ni = T.n.push(nm) - 1; } if (0) { ni = T.n.indexOf(y.n); if (ni < 0) ni = T.n.push(y.n) - 1; } const r = [9, ni, 1, 0, 0]; let qx = 0, qy = 0;
       for (const q of y.p) { const X = Math.round((q[1] * 1e6 - ox) / 5), Y = Math.round((oy - q[0] * 1e6) / 5); r.push(X - qx, Y - qy); qx = X; qy = Y; } r.yaya = 1; T.r.push(r); } }
   { const TR = T.r || []; for (let ri = 0; ri < TR.length; ri++) { const r = TR[ri];
     let raw = decode(r, 5, ox, oy).map(p => [p[0] - ax, p[1] - az]); const nearW = (q, la, lo) => Math.hypot(q[0] + ax - MX(lo), q[1] + az - MZ(la)) < 14, vy = raw.length > 1 && nearW(raw[0], 40.18858, 29.05999) && nearW(raw[raw.length - 1], 40.18738, 29.05889);
@@ -745,6 +745,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       c2.fillStyle = '#000'; c2.fillRect(0, 0, GN, GN); c2.strokeStyle = c2.fillStyle = '#fff'; c2.lineJoin = c2.lineCap = 'round';
       const path = pts => { c2.beginPath(); pts.forEach((q, i) => i ? c2.lineTo(q[0] * kx, q[1] * kz) : c2.moveTo(q[0] * kx, q[1] * kz)); };
       roadsPts.forEach((pts, ri) => { if (!pts || pts.length < 2 || !tile.roads[ri]) return; c2.lineWidth = (tile.roads[ri].w + 9) * kx; path(pts); c2.stroke(); });
+      for (const m of HAND) if (m.pad) { c2.beginPath(); c2.ellipse((m.x - ax) * kx, (m.z - az) * kz, 165 * kx, 165 * kz, 0, 0, Math.PI * 2); c2.fill(); } // P3/P5: tarihî çarşı alanı baştan sona taş döşeli (çim adacık kalmaz)
       c2.lineWidth = 13 * kx; let nb = 0; for (const b of T.b || []) { const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; path(pts); c2.closePath(); c2.fill(); c2.stroke(); if ((++nb & 255) == 255 && btOver()) { yield; curAx = ax; curAz = az; } }
       const cb = document.createElement('canvas'); cb.width = cb.height = GN; const c3 = cb.getContext('2d'); c3.filter = 'blur(1.2px)'; c3.drawImage(cv, 0, 0);
       const im = c3.getImageData(0, 0, GN, GN).data, lum = new Uint8Array(GN * GN); for (let i = 0; i < GN * GN; i++) lum[i] = im[i * 4];
@@ -1008,7 +1009,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       if (best && area / best[0] > .8) { let [, ux, uz, a0, a1, c0, c1] = best; let ha = (a1 - a0) / 2, hb = (c1 - c0) / 2; const cs = (a0 + a1) / 2, ct = (c0 + c1) / 2, cx = cs * ux - ct * uz, cz = cs * uz + ct * ux; if (hb > ha) { [ha, hb] = [hb, ha]; [ux, uz] = [-uz, ux]; }
         const vx = -uz, vz = ux, ev = .45, a = ha + ev, bb = hb + ev, r = Math.max(0, a - bb), hh = Math.min(3, bb * .5), y = b1 + h + .02, V = [[-a, 0, -bb], [a, 0, -bb], [a, 0, bb], [-a, 0, bb], [-r, hh, 0], [r, hh, 0]], rc2 = rcol.clone().offsetHSL(0, .05, -.02);
         for (const f of [[3, 2, 5], [3, 5, 4], [1, 0, 4], [1, 4, 5], [0, 3, 4], [2, 1, 5], [0, 1, 2], [0, 2, 3]]) for (const k of f) { const q = V[k]; rp.push(cx + q[0] * ux + q[2] * vx, y + q[1], cz + q[0] * uz + q[2] * vz); rc.push(rc2.r, rc2.g, rc2.b); } hipR = 1; } }
-    if (!hipR && ![5, 9, 10, 11, 12, 13, 14, 15].includes(kind) && !lc && !b.noProc && h >= 6 && area > 70 && roofN < 500) { roofN++; // çatı eşyaları: su deposu, güneş enerjili termosifon, çanak anten, klima dış ünitesi, parapet
+    if (!hipR && !histB && ![5, 9, 10, 11, 12, 13, 14, 15].includes(kind) && !lc && !b.noProc && h >= 6 && area > 70 && roofN < 500) { roofN++; // çatı eşyaları: su deposu, güneş enerjili termosifon, çanak anten, klima dış ünitesi, parapet
       const top = b1 + h, n = 2 + (hash(bi, 21) * 4 | 0), R = Math.sqrt(area) * .32;
       if (pts.length <= 8) for (let i = 0; i < pts.length; i++) { const a = pts[i], c = pts[(i + 1) % pts.length], l = Math.hypot(c[0] - a[0], c[1] - a[1]); if (l > 1) MQ.push([BX(l, .55, .18), '#b9b6ae', (a[0] + c[0]) / 2, top + .27, (a[1] + c[1]) / 2, 0, 0, -Math.atan2(c[1] - a[1], c[0] - a[0])]); }
       for (let k = 0; k < n; k++) { const an = hash(bi, 30 + k) * 6.283, rr = (.25 + hash(bi, 40 + k) * .75) * R, x = cx + Math.cos(an) * rr, z = cz + Math.sin(an) * rr; if (!pip(pts, x, z)) continue; const t = hash(bi, 50 + k), ry = hash(bi, 60 + k) * 6.283;
@@ -1071,9 +1072,9 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   if (urban && QA.noinfill != '1') { const GN = 1024, tk = key.split('_').map(Number), n14 = 2 ** 14, x1 = (((tk[0] + 1) / n14) - 0.5) * TWOPI_RE - ax, z1 = (((tk[1] + 1) / n14) - 0.5) * TWOPI_RE - az, kx = GN / x1, kz = GN / z1;
     const cv = document.createElement('canvas'); cv.width = cv.height = GN; const g = cv.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.lineJoin = g.lineCap = 'round';
     const path = pts => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0] * kx, q[1] * kz) : g.moveTo(q[0] * kx, q[1] * kz)); };
-    roadsPts.forEach((pts, ri) => { if (!pts || pts.length < 2 || !tile.roads[ri]) return; g.lineWidth = (tile.roads[ri].w + 5.4) * kx; path(pts); g.stroke(); }); // yol + kaldırım
+    roadsPts.forEach((pts, ri) => { if (!pts || pts.length < 2 || !tile.roads[ri]) return; g.lineWidth = (tile.roads[ri].w + (T.r[ri].yaya ? 1 : 5.4)) * kx; path(pts); g.stroke(); }); // yol + kaldırım
     const DN = 32, den = new Uint16Array(DN * DN); g.lineWidth = 7 * kx; for (const q of PHB) { path(q); g.closePath(); g.fill(); g.stroke(); }
-    for (const b of T.b || []) { const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; path(pts); g.closePath(); g.fill(); g.stroke(); if ((b[0] & 15) == 5) { g.lineWidth = 50 * kx; g.stroke(); g.lineWidth = 7 * kx; } const i = Math.floor(pts[0][0] / x1 * DN), j = Math.floor(pts[0][1] / z1 * DN); if (i >= 0 && j >= 0 && i < DN && j < DN) den[j * DN + i]++; }
+    for (const b of T.b || []) { const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; path(pts); g.closePath(); g.fill(); g.stroke(); if ((b[0] & 15) == 5) { g.lineWidth = (inHand(pts[0][0], pts[0][1]) ? 16 : 50) * kx; g.stroke(); g.lineWidth = 7 * kx; } const i = Math.floor(pts[0][0] / x1 * DN), j = Math.floor(pts[0][1] / z1 * DN); if (i >= 0 && j >= 0 && i < DN && j < DN) den[j * DN + i]++; }
     g.lineWidth = 4 * kx; for (const a of T.a || []) { const pts = decode(a, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; if (QA.nokta) { const [la, lo] = QA.nokta.split(',').map(Number); if (pip(pts, MX(lo) - ax, MZ(la) - az)) console.log('ZEB ALAN', a[0], pts.length); } path(pts); g.closePath(); g.fill(); g.stroke(); }
     g.lineWidth = 14 * kx; for (const [k, ps] of LNS) if (ps.length > 1 && [7, 8, 9, 10, 27, 28, 29, 30].includes(k)) { path(ps); g.stroke(); } // yalnız raylar (çit / duvar çizgileri parseli kapatmasın)
     if (btOver()) { yield; curAx = ax; curAz = az; }
@@ -1093,7 +1094,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
         for (const sg of [1, -1]) { if (d < nx[sg]) continue; const p = pts[i], a = pts[i - 1], c = pts[i + 1]; let dx = c[0] - a[0], dz = c[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
           const h1 = hash(p[0] + ax | 0, p[1] + az | 0), h2 = hash(p[1] + az | 0, (p[0] + ax | 0) + sg); let F, D, cx, cz, ok = false;
           const hist = core && Math.hypot(p[0] - UCX, p[1] - UCZ) < 600; // X2: tarihî çarşı: az katlı, dar cepheli dükkânlı yapılar
-          for (const [f, dd, sb] of hist ? [[9 + h1 * 4, 9 + h2 * 2, 6.2]] : [[15 + h1 * 7, 12 + h2 * 4, 7.6], [12, 9.5, 6.4]]) { F = f; D = dd; const off = w / 2 + sb + D / 2; cx = p[0] - dz * sg * off; cz = p[1] + dx * sg * off; // dar parselde küçük ayak izi denenir
+          for (const [f, dd, sb] of hist ? (r.yaya ? [[8 + h1 * 4, 9 + h2 * 2, 3], [8 + h1 * 3, 8, 4.5]] : [[9 + h1 * 4, 9 + h2 * 2, 6.2]]) : [[15 + h1 * 7, 12 + h2 * 4, 7.6], [12, 9.5, 6.4]]) { F = f; D = dd; const off = w / 2 + sb + D / 2; cx = p[0] - dz * sg * off; cz = p[1] + dx * sg * off; // dar parselde küçük ayak izi denenir
             ok = (core || dens(cx, cz) >= 10) && hl(cx, cz) > 2 && !inHand(cx, cz);
             for (let u = -F / 2 - 2; ok && u <= F / 2 + 2.01; u += 2.5) for (let v = -D / 2 - 1.5; v <= D / 2 + 2.01; v += 2.5) if (!free(cx + dx * u - dz * sg * v, cz + dz * u + dx * sg * v)) { ok = false; break; }
             if (ok) break; }
@@ -1790,6 +1791,7 @@ $('cities').onclick = e => { const b = e.target.closest('button'); if (b) telepo
 const QA = (() => { const q = {}; for (const kv of location.search.slice(1).split('&')) { const i = kv.indexOf('='); if (kv) q[i < 0 ? kv : kv.slice(0, i)] = i < 0 ? '1' : decodeURIComponent(kv.slice(i + 1)); }
   const h = location.hash.slice(1), m = h.match(/cam-(\d+(?:p\d+)?)-(\d+(?:p\d+)?)-(\d+)-(\d+(?:p\d+)?)/); if (m) q.cam = m.slice(1).map(x => x.replace('p', '.')).join(',');
   if (/(^|-)auto(-|$)/.test(h)) q.auto = '1'; if (/(^|-)snap(-|$)/.test(h)) q.snap = '1'; { const la = h.match(/lookat-(\d+(?:p\d+)?)-(\d+(?:p\d+)?)/); if (la) q.lookat = la[1].replace('p', '.') + ',' + la[2].replace('p', '.'); } if (/(^|-)nonpc(-|$)/.test(h)) q.nonpc = '1'; const t = h.match(/(^|-)t(\d\d)(\d\d)(-|$)/); if (t) q.time = t[2] + ':' + t[3]; return q; })();
+window.__H = (la, lo) => [+H(MX(lo), MZ(la)).toFixed(2), +Hn(MX(lo), MZ(la)).toFixed(2), PADS.map(p => p.y)];
 window.__inb = (la, lo) => inBuilding(MX(lo), MZ(la)); window.__ph = () => [+P.h.toFixed(3), +LOOK.yaw.toFixed(3), onFoot, +P.v.toFixed(2)];
 window.__gh = (la, lo, yRel) => { const x = MX(lo), z = MZ(la), g = H(x, z); return +(GH(x, z, yRel == null ? null : g + yRel) - g).toFixed(2); }; // QA: (enlem, boylam, başvuru yüksekliği) → zeminden yükseklik
 if (QA.cam) { const c = QA.cam.split(',').map(Number); if (c.length >= 2 && c.every(isFinite)) { window.__cam = [c[0], c[1], c[2] || 0, c[3] == null ? 1.7 : c[3]]; if (QA.auto == null) QA.auto = '1'; } }

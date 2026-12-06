@@ -238,3 +238,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - G3/G5: Bursa merkezinde kaldırımlı caddelerde üretilmiş donatı: 28 m'de bir direk, ızgaralı cadde ağacı, çöp kutusu, bank, çiçekli saksı (ana caddeler öncelikli; kavşak ağzı ve cami çevresi boş).
 - G6: kaldırıma yarım çıkmış park etmiş arabalar (sınıf 5–8 sokakların bir yanı; oyuncu çevresinde 14, mobilde 6 araçlık havuz; yaya ve araba çarpışması var).
 - Kalan: G2 malzemeler (Standard + normal harita), G4 cephe derinliği, AO, gölge yumuşatma, tente/tabela/klima, tramvay teli, durakta otobüs, yoğun yaya, Altıparmak; fps ölçümü gerçek GPU'da yapılmadı.
+
+## v89 (Ulu Cami cilası P1–P5)
+- P1: tarihî çarşı binalarının kiremit çatısında çatı eşyası (depo, çanak) yok. P2: "bej pano" taç kapı kütlesinin yan yüzüydü; rengi duvar tonuna çekildi.
+- P3: çarşı alanı (cami merkezli 165 m) baştan sona taş döşeli; arazi yastığı 125/200 m; Hn önbellek dalında hOK düzeltmesi.
+- P4: eklenen yaya sokakları OSM adlarını taşıyor (adsızlar "Yaya yolu").
+- P5: yaya sokaklarında dükkânlar sokağa yanaşıyor (pay 3 m, doluluk maskesi dar), elle modellenen caminin dolgu yasağı 25 m → 8 m.
