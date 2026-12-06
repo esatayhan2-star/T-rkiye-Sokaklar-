@@ -374,7 +374,9 @@ const HAND = [
   {n: 'Sabancı Merkez Camii', lat: 36.99139, lon: 35.33417, q: 172, hall: [70, 70, 26], D: 32, H: 54, semi: 4, turrets: 4, court: [60, 70], pdomes: 26, mins: [[1, 1, 99, 3], [1, -1, 99, 3], [-1, 1, 99, 3], [-1, -1, 99, 3], [-3, 1, 75, 2], [-3, -1, 75, 2]]},
   {n: 'Eyüp Sultan Camii', lat: 41.04795, lon: 28.93379, q: 151, hall: [32, 32, 18], D: 17.5, H: 31, semi: 0, turrets: 4, court: [35, 45], pdomes: 14, mins: [[-1, 1, 52, 2], [-1, -1, 52, 2]]},
   {n: 'Üç Şerefeli Cami', lat: 41.67806, lon: 26.5535, q: 145, hall: [26, 64, 16], D: 24, H: 28, semi: 0, side: 1, court: [40, 64], pdomes: 22, mins: [[-2.5, 1, 67, 3], [-2.5, -1, 55, 2], [-1, 1, 45, 1], [-1, -1, 45, 1]]},
-  {n: 'Yeşil Camii', lat: 40.18219, lon: 29.07461, q: 155, hall: [40, 30, 14], grid: [2, 1], gridD: 11, col: '#e9e4d6', mins: []},
+  {n: 'Yeşil Camii', lat: 40.18219, lon: 29.07461, q: 155, hall: [40, 30, 14], grid: [2, 1], gridD: 11, col: '#e9e4d6', mins: [[-1, 1, 30, 1], [-1, -1, 30, 1]]},
+  {n: 'Yeşil Türbe', lat: 40.18153, lon: 29.07422, q: 155, hall: [21, 21, 14], oct: 10.5, D: 15, H: 25, semi: 0, col: '#3aa6a0', mins: []}, // sekizgen, turkuaz çinili gövde, kurşun kubbe
+  {n: 'Emir Sultan Camii', lat: 40.18075, lon: 29.08225, q: 155, hall: [20, 20, 14], D: 16.5, H: 26, semi: 0, turrets: 4, court: [30, 34], pdomes: 12, mins: [[-1, 1, 38, 1], [-1, -1, 38, 1]]},
 ].map(m => ({...m, x: MX(m.lon), z: MZ(m.lat)}));
 function handMosque(m, ax, az, MQ, minarets, polys) {
   const b = m.q * Math.PI / 180, dx = Math.sin(b), dz = -Math.cos(b), ry = -Math.atan2(dz, dx), cx = m.x - ax, cz = m.z - az;
@@ -385,7 +387,8 @@ function handMosque(m, ax, az, MQ, minarets, polys) {
     const yt = y + (drum || 0); MQ.push([new THREE.SphereGeometry(R, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), c || lead, px, yt, pz]); MQ.push([CY(.05, .05, R * .25 + .6), gold, px, yt + R + R * .12 + .3, pz], [SP(Math.max(.12, R * .02)), gold, px, yt + R + .15, pz]); };
   const semiD = (u, v, R, y, eu, ev) => { const [px, pz] = W2(u, v); MQ.push([new THREE.SphereGeometry(R, 16, 8, 0, Math.PI, 0, Math.PI / 2), lead, px, y, pz, 0, 0, face(eu, ev)]); };
   // ana gövde
-  box(0, 0, L, Wd, base - 2, top); box(0, 0, L + .6, Wd + .6, top - .6, top + .2, '#d5ccb8');
+  if (m.oct) { MQ.push([CY(m.oct, m.oct, h + 2, 8), stone, cx, base - 2 + (h + 2) / 2, cz, 0, 0, ry + Math.PI / 8], [CY(m.oct + .3, m.oct + .3, .8, 8), '#d5ccb8', cx, top - .2, cz, 0, 0, ry + Math.PI / 8], [BX(.6, 5, 3.2), '#e9e4d6', ...(p => [p[0], base + 2.5, p[1]])(W2(-m.oct * .93, 0)), 0, 0, ry]); }
+  else {   box(0, 0, L, Wd, base - 2, top); box(0, 0, L + .6, Wd + .6, top - .6, top + .2, '#d5ccb8'); }
   polys.push([W2(-L / 2, -Wd / 2), W2(L / 2, -Wd / 2), W2(L / 2, Wd / 2), W2(-L / 2, Wd / 2)]);
   if (m.buttress) for (const sv of [1, -1]) for (const su of [-.33, .33]) box(su * L, sv * (Wd / 2 + 3), 7, 6, base - 2, top + 6);
   if (m.grid) { const [nu, nv] = m.grid, R = m.gridD / 2; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) dome(-L / 2 + (i + .5) * L / nu, -Wd / 2 + (j + .5) * Wd / nv, R, top, lead, 1.4, 8); }
@@ -639,7 +642,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   const ringArea = r => { let s = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; s += p[0] * q[1] - q[0] * p[1]; } return s / 2; };
   // saat kuleleri (OSM man_made=tower + tower:type=clock / 'Saat Kulesi')
   const CLK = (T.m || []).filter(m => m[0] == 48).map(m => { const q = decode(m, 2, ox, oy)[0]; return q ? [q[0] - ax, q[1] - az, 0] : null; }).filter(Boolean);
-  const LANDC = [{x: MX(29.07422) - ax, z: MZ(40.18153) - az, r: 30, wall: '#3c9b90', dome: '#2b8a7f'}]; // Yeşil Türbe: firuze çini
+  const LANDC = []; // Yeşil Türbe: firuze çini
   const SHOPP = []; for (let c = 1; c <= 11; c++) for (const q of PTS[c] || []) SHOPP.push([q[0], q[1], c]);
   const BL = [], domes = [], MQ = [], minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
   // 3D bina parçaları (OSM building:part): gerçek kubbe, minare, kule ölçüleri
