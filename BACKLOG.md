@@ -271,3 +271,12 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v95
 - G6: otobüs duraklarının ~%60'ında yol kenarında bekleyen belediye otobüsü (durak sağda kalacak yönde, şerit kenarında; park arabası havuzuyla aynı çarpışma). Yaya üst sınırı 32→48 (mobil 12→16).
 - Kalan: durakta bekleyen yayalar, otobüsün kalkıp gitmesi; fps gerçek cihazda ölçülmedi.
+
+## Kuyruk (kullanıcının araç kamerası gözlemleri; görüntüler depoya girmez)
+- V-3 Tophane yamacı: eteğinde taş istinat duvarı + siyah demir parmaklık, yeşil korkuluklu merdiven, yamaca yaslı beyaz yüksek otel yapısı ("OTEL" harfleri), etekte 1–2 katlı kiremitli eski evler, "30" levhalı dar sokak; saat kulesi tepede.
+- VD1 viyadük korkuluğu: alçak beton + koyu yeşil (#2f4a3a) dikey çubuklu demir korkuluk (~1,1 m). VD2 alın düz açık beton, kenarda yeşil/beyaz boyalı bordür; zemin yol bordürleri de yeşil/beyaz. VD3 tabliye altı koyu, ~5 m. VD4 yeşil şerit + koyu yeşil korkuluk, tuğla/taş süs ayağı; somon 6 katlı blok.
+- D1 Haşim İşcan/Atatürk Cd orta refüj: koyu demir korkuluk, alçak çit, sedir/çam. D4 ada burnunda şevron levha.
+- D3 trafik karışımı: daha çok sarı taksi, beyaz hafif ticari, koyu sedan, kasalı motokurye; yol ortasından geçen yayalar.
+- VD5 hava seçeneği: yağmur (ıslak yol yansıması, koyu gök, serpinti).
+- G4b: LOD0 (≤60 m) pencere geometrisi — girinti 15–20 cm, denizlik, kasa, vitrin girintisi; doku ızgarasıyla hizalı, örneklenmiş (instanced).
+- s124: sahte tekerlek parçaları gizlenip standart tekerlek takılacak.
