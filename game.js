@@ -34,7 +34,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 83;
+window.__qaVersion = 84;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -620,7 +620,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
         const pa = pts[i - 1], pb = pts[i], k = 0.35 / hw; quad(ST.lit, [pa[0] + (A[0][0] - pa[0]) * k, ya + TUN_H - 0.04, pa[1] + (A[0][1] - pa[1]) * k], [pb[0] + (B[0][0] - pb[0]) * k, yb + TUN_H - 0.04, pb[1] + (B[0][1] - pb[1]) * k], [pb[0] + (B[1][0] - pb[0]) * k, yb + TUN_H - 0.04, pb[1] + (B[1][1] - pb[1]) * k], [pa[0] + (A[1][0] - pa[0]) * k, ya + TUN_H - 0.04, pa[1] + (A[1][1] - pa[1]) * k]); }
       if (kind == 3 || (kind == 4 && hi > -(TUN_H + TUN_S + 0.2))) cuts.push([pts[i - 1], pts[i], w + 1.5]);
       if (r.vy && kind == 1 && i % 7 == 3) deckL.push([A[0][0], A[0][1], Math.atan2(-(pts[i][0] - A[0][0]), pts[i][1] - A[0][1]) + Math.PI / 2, ya, pts[i][0], pts[i][1]]);
-      if (kind == 1 && i % (r.vy ? 6 : 3) == 0) bridgeP.push([pts[i][0], pts[i][1], B[4], yb, r]); }
+      if (kind == 1 && i % (r.vy ? 5 : 3) == 0) bridgeP.push(r.vy ? [pts[i][0], pts[i][1], B[4], yb, r, pts, i, bh] : [pts[i][0], pts[i][1], B[4], yb, r]); }
     // enine kapamalar: köprü ayağı (dolgunun bittiği yer) ve tünel ağzı alnı
     const cross = (i, kind) => { const A = E[i], y = bh[i]; if (kind == 4) quad(ST.wall, [A[0][0], y + TUN_H, A[0][1]], [A[1][0], y + TUN_H, A[1][1]], [A[1][0], Math.max(A[3], y + TUN_H + TUN_S) + 0.95, A[1][1]], [A[0][0], Math.max(A[2], y + TUN_H + TUN_S) + 0.95, A[0][1]]);
       else if (y - A[4] > 0.5) quad(ST.wall, [A[0][0], Math.min(A[2], y) - 0.4, A[0][1]], [A[1][0], Math.min(A[3], y) - 0.4, A[1][1]], [A[1][0], y - 0.1, A[1][1]], [A[0][0], y - 0.1, A[0][1]]); };
@@ -1317,12 +1317,14 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   for (const k in L) { instance(grp, PROTO[k], L[k], k == 'jersey' ? jcol : k == 'cat' ? L[k].map((_, i) => ['#e0a060', '#ffffff', '#5a5a5a', '#d9a86c'][i % 4]).map(c => c) : null); if (btOver()) { yield; curAx = ax; curAz = az; } }
   if (bridgeP.length) { const lows = roadsPts.map((pts, k) => [pts, roadsH[k], tile.roads[k].w / 2 + 1.7, T.r[k]]).concat((tile.rails || []).map(q => [q[1].map(p => [p[0] - ax, p[1] - az]), q[2] || null, 3.6, null]));
     for (const L of lows) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const p of L[0]) { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); } L[4] = [a - L[2], b + L[2], c - L[2], d + L[2]]; }
-    for (let i = bridgeP.length - 1; i >= 0; i--) { const b = bridgeP[i]; if (!b[4]) continue; let hit = false;
+    const blk = b => { let hit = false;
       for (const [pts, hk, lim, own, q] of lows) { if (own === b[4] || b[0] < q[0] || b[0] > q[1] || b[1] < q[2] || b[1] > q[3]) continue;
         for (let j = 1; j < pts.length; j++) { const A = pts[j - 1], B = pts[j], dx = B[0] - A[0], dz = B[1] - A[1], l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((b[0] - A[0]) * dx + (b[1] - A[1]) * dz) / l2));
           if (Math.hypot(A[0] + dx * t - b[0], A[1] + dz * t - b[1]) < lim && (hk ? hk[j - 1] + (hk[j] - hk[j - 1]) * t : b[2]) < b[3] - 3) { hit = true; break; } }
-        if (hit) break; }
-      if (hit) bridgeP.splice(i, 1); } }
+        if (hit) break; } return hit; };
+    for (let i = bridgeP.length - 1; i >= 0; i--) { const b = bridgeP[i]; if (!b[4]) continue; if (!blk(b)) continue;
+      let ok = false; if (b[5]) for (const k of [1, -1, 2, -2, 3, -3]) { const q = b[5][b[6] + k]; if (!q) continue; const c = [q[0], q[1], hl(q[0], q[1]), b[7][b[6] + k], b[4]]; if (!blk(c)) { bridgeP[i] = c; ok = true; break; } } // V-1: viyadükte ayak alttaki yolun kenarına kayar, tümden kalkmaz
+      if (!ok) bridgeP.splice(i, 1); } }
   if (bridgeP.length) { const im = new THREE.InstancedMesh(pillarGeo, bridgeMat, bridgeP.length), m4 = new THREE.Matrix4(); bridgeP.forEach((b, i) => { const lo = Math.min(b[2], -2); m4.makeScale(1, b[3] - lo - 0.8, 1); m4.setPosition(b[0], lo, b[1]); im.setMatrixAt(i, m4); }); grp.add(im); }
   if (domes.length) { const im = new THREE.InstancedMesh(domeGeo, domeMat, domes.length), m4 = new THREE.Matrix4(); domes.forEach((d, i) => { m4.makeScale(d[3], d[3], d[3]); m4.setPosition(d[0], d[1] - 0.2, d[2]); im.setMatrixAt(i, m4); }); grp.add(im); }
   // sahneye parça parça ekle: ekran kartına yükleme (ve ilk kez görülen malzemelerin derlenmesi) tek kareye yığılmasın
@@ -1782,7 +1784,8 @@ function camUpdate(dt, n) {
   const cfg = onFoot ? [[3.6, 1.95], [7.5, 3.6], [0.12, 1.62]][P.cam] : [[9, 3.6], [16, 7.5], [0.3, 1.25]][P.cam];
   if (!LOOK.drag) { LOOK.idle += dt; if (LOOK.idle > 1.6 && (sp > 1 || onFoot && sp > .3)) { const k = Math.min(1, dt * 2.2); LOOK.yaw -= (((LOOK.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * k; LOOK.pitch -= LOOK.pitch * k; } } // bakmayı bırakınca gidiş yönüne dön
   if (P.cam == 2) cam.position.set(lx + fx * 0.3, P.y + cfg[1], lz + fz * 0.3);
-  else { const k = LOOK.drag ? 1 : Math.min(1, dt * 5), cp = Math.cos(LOOK.pitch); cam.position.x += (lx - fx * cfg[0] * cp - cam.position.x) * k; cam.position.z += (lz - fz * cfg[0] * cp - cam.position.z) * k; const under = P.lv && (P.lv[11] & 3); let cy = P.y + cfg[1] + Math.sin(LOOK.pitch) * cfg[0]; if (!under) cy = Math.max(cy, H(cam.position.x + OX, cam.position.z + OZ) + 1.5); else if (P.lv[11] & 2) cy = Math.min(cy, P.y + TUN_H - 1.1); cam.position.y += (cy - cam.position.y) * k; }
+  else { const k = LOOK.drag ? 1 : Math.min(1, dt * 5), cp = Math.cos(LOOK.pitch); let cd = cfg[0] * cp, wallHit = false; for (let dd = Math.min(cd, 1); dd <= cd + .01; dd += .5) if (inBuilding(P.x - fx * dd, P.z - fz * dd)) { cd = Math.max(.5, dd - .7); wallHit = true; break; } // M-a: kamera duvarın içine girmez, oyuncuya doğru çekilir
+    const kc = wallHit ? 1 : k; cam.position.x += (lx - fx * cd - cam.position.x) * kc; cam.position.z += (lz - fz * cd - cam.position.z) * kc; const under = P.lv && (P.lv[11] & 3); let cy = P.y + cfg[1] + Math.sin(LOOK.pitch) * cfg[0]; if (!under) cy = Math.max(cy, H(cam.position.x + OX, cam.position.z + OZ) + 1.5); else if (P.lv[11] & 2) cy = Math.min(cy, P.y + TUN_H - 1.1); cam.position.y += (cy - cam.position.y) * k; }
   if (shake > 0) { cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake * 0.5; shake = Math.max(0, shake - dt * 2); }
   cam.lookAt(lx + fx * 8, P.y + (onFoot ? 1.45 : 1.3) + Math.sin(P.pitch) * 8 - (P.cam == 2 ? Math.sin(LOOK.pitch) * 8 : 0), lz + fz * 8); if (window.__cam) { car.visible = false; if (ME.g) ME.g.visible = false; const f = window.__cam, cx = MX(f[1]) - OX, cz = MZ(f[0]) - OZ, a = f[2] * Math.PI / 180, y = GH(MX(f[1]), MZ(f[0]), f[3] < 4 ? H(MX(f[1]), MZ(f[0])) : null) + f[3]; cam.position.set(cx, y, cz); cam.lookAt(cx + Math.sin(a) * 50, y - (f[3] > 10 ? f[3] * .6 : 1), cz - Math.cos(a) * 50); }
   if (window.__fly) { const f = window.__fly; const [hx, hz] = [MX(f[1]) - OX, MZ(f[0]) - OZ]; cam.position.set(hx + f[3], H(MX(f[1]), MZ(f[0])) + f[2], hz + f[4]); cam.lookAt(hx, H(MX(f[1]), MZ(f[0])) + (f[2] < 20 ? 1.2 : 15), hz); }

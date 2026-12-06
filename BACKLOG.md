@@ -198,3 +198,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Veled-i Saray Camii bahçesi: çim/toprak zemin, 5 ağaç, alçak avlu duvarı ve kapı.
 - Yayalar (NPC) profilli yollarda zaten doğmuyor (kaldırım genişliği 0); trafik kullanır.
 - Açık: araçla gerçek sürüş testi (yalnız yükseklik sürekliliği ölçüldü), ayak tabanları, tabliye alın profili, Tophane yamacı ve sur.
+
+## v84 (Pages'te; onay bekliyor)
+- V-1: viyadükte ayaklar alttaki yola denk gelirse kaldırılmaz, tabliye boyunca en yakın boş yere kayar (aralık 20 m).
+- M-a/M-d (kısmi): üçüncü kişi kamerası bina izinin içine giremez; duvara gelince oyuncuya doğru çekilir. Direk gibi ince nesneler için kamera çarpışması yok.
+- Açık: V-1 açık gri alın, V-3 Tophane suru + saat kulesi + renkli Osmanlı evleri sırası, M-b (beyaz leke yaya) yeniden üretilemedi, M-c doğrulanacak, oyuncunun kemerli revak içine girmesi.
