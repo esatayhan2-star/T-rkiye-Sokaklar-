@@ -1222,13 +1222,13 @@ function stepFoot(dt) {
 function spawnPed() {
   if (QA.nonpc == '1') return;
   if (peds.length >= PED_MAX) return;
-  const cands = []; for (const t of tiles.values()) for (const r of t.roads) if (r.sw && r.pts.length > 1) { const p = r.pts[r.pts.length >> 1], d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > 25 && d < 120) cands.push(r); }
+  const cands = []; for (const t of tiles.values()) for (const r of t.roads) if (r.sw && r.pts.length > 1) { const p = r.pts[r.pts.length >> 1], d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > (QA.cam ? 5 : 25) && d < (QA.cam ? 60 : 120)) cands.push(r); }
   if (!cands.length) return;
   for (let k = 0; k < 3; k++) {
     const r = cands[Math.floor(Math.random() * cands.length)], i = Math.floor(Math.random() * (r.pts.length - 1)), dir = Math.random() < .5 ? 1 : -1, side = Math.random() < .5 ? 1 : -1, t = Math.random();
     const a = r.pts[i], b = r.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, off = side * (r.w / 2 + r.sw * .55);
     const x = a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * off, z = a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * off;
-    if (inBuilding(x, z) || Math.hypot(x - P.x, z - P.z) < 20) continue;
+    if (inBuilding(x, z) || Math.hypot(x - P.x, z - P.z) < (QA.cam ? 4 : 20)) continue;
     const h = mkPed(); if (!h) return; S.add(h.g); const ii = dir > 0 ? i : i + 1;
     peds.push({h, r, i: ii, dir, t: dir > 0 ? t : 1 - t, side, v: h.old ? .85 + Math.random() * .25 : 1.1 + Math.random() * .5, x, z, hd: 0, ox: 0, oz: 0, wait: Math.random() < .15 ? 4 + Math.random() * 10 : 0});
     const par = peds[peds.length - 1]; if (!h.kid && !h.old && Math.random() < .28) { const k = mkPed({kid: true}); if (k) { S.add(k.g); peds.push({h: k, follow: par, x, z, hd: 0, ox: 0, oz: 0, v: 0, wait: 0}); } } return;
