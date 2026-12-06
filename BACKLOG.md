@@ -317,6 +317,12 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v123 — eski mahalle bölgesi (V-9, ilk adım)
+- Dört bölge (daire): Muradiye (40.1905,29.0465 r380), Hisar/Tophane (40.1868,29.0570 r280), Kayhan (40.1828,29.0665 r300), Yeşil (40.1819,29.0745 r320). Bölge içinde dolgu binaları: cephe 6–9,5 m, derinlik 8–11,5 m, 2–3 kat, kaldırımın hemen arkasında (kaldırım + 0,4 m), bir öncekine bitişik zincir (ara sıra 3–5 m geçit), tek arka sıra.
+- Görünüm: hepsi kiremit kırma çatı, sıva renkleri (beyaz, aşı sarısı, gül kurusu, açık mavi-gri), apartman balkonu yok.
+- Sayılar (`dbg=1`, `ZEB DOLGU … eski mahalle n bitişik m`): 9513_6191 633/450, 9514_6191 906/626, 9515_6191 715/485. Dolgu üst sınırı 3200 → 4200.
+- Dürüst sınırlar: bölgeler elle çizilmiş daireler (gerçek mahalle sınırı değil); cumba/çıkma yok (yalnız V-6 sırasında var); köşe başlarında ve kavşaklarda boşluk kalıyor; eğri sokakta bitişik evler arasında kama boşluk/örtüşme olabilir; OSM binaları değişmedi; park/yeşil alan verisi olmayan yerde ev çıkabilir.
+
 ## v122 — kavşak adaları yeniden (düzgün kenar, varsayılan açık; `noada=1` kapatır)
 - Adalar ızgara kutuları yerine çokgenden kuruluyor: 4 m kaba ızgarada aday bulunur, her aday 0,7 m ızgarada yeniden çizilir, kenar izlenir, Douglas–Peucker (0,8 m) + Chaikin ile yumuşatılır; yol kenarından 0,3 m içeride. Bordür, çim, çiçek bandı, çit çekirdeği ve alçak korkuluk bu çokgenden.
 - Hariç: köprü/viyadük/rampa yanı ve altı (yükseltilmiş yol genişliği/2 + 1 m), binalar, dolgu binaları, OSM alan çokgenleri (park, meydan), raylar, elle yapılmış alanlar; 25 m² altı ve 2A/çevre < 2,5 m şeritler; 400 m² üstü.
