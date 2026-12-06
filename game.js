@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 64;
+window.__qaVersion = 65;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -318,7 +318,9 @@ function horse(y, c) { // atlı heykel: at + binici
     [CY(.2, .26, .75, 10), c, -.1, y + 2.4, 0], [CY(.08, .08, .8), c, 0, y + 1.75, .36, 0, .3], [CY(.08, .08, .8), c, 0, y + 1.75, -.36, 0, .3], [CY(.06, .06, .65), c, .25, y + 2.45, .3, 0, -1.0], [CY(.06, .06, .65), c, .2, y + 2.4, -.3, 0, -.7],
     [SP(.15), c, -.1, y + 2.98, 0], [CY(.17, .16, .07), c, -.1, y + 3.1, 0]]; }
 const IC = (r) => new THREE.IcosahedronGeometry(r, 1);
-const frond = () => { const g = new THREE.BoxGeometry(2.8, .04, .55); g.translate(1.4, 0, 0); return g; };
+const frond = () => { const P = [], I = [], N = 7, L = 3.3; // palmiye yaprağı: uca doğru sarkan ve incelen, ortadan kırık (V kesit) şerit
+  for (let i = 0; i <= N; i++) { const t = i / N, x = L * t * (1 - .12 * t * t), y = .35 * Math.sin(t * 2.2) - 1.5 * t * t * t, w = .12 + .42 * Math.sin(Math.PI * Math.min(1, t * 1.15 + .08)); P.push(x, y - w * .35, -w, x, y, 0, x, y - w * .35, w); if (i) { const a = (i - 1) * 3, b = i * 3; I.push(a, b, a + 1, a + 1, b, b + 1, a + 1, b + 1, a + 2, a + 2, b + 1, b + 2, a, a + 1, b, a + 1, b + 1, b, a + 1, a + 2, b + 1, a + 2, b + 2, b + 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); const q = g.toNonIndexed(); q.computeVertexNormals(); q.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(q.attributes.position.count * 2), 2)); return q; };
 const leafy = (cs, y, R) => [[IC(R), cs[0], 0, y, 0], [IC(R * .75), cs[1], R * .6, y - R * .3, R * .25], [IC(R * .7), cs[2], -R * .55, y - R * .15, -R * .3], [IC(R * .65), cs[1], R * .1, y + R * .55, -R * .2], [IC(R * .6), cs[2], -R * .2, y - R * .2, R * .6], [IC(R * .55), cs[0], R * .3, y - R * .1, -R * .65]];
 const TREE = {
   broad: proto([[CY(.16, .3, 3.6, 8), '#5e4632', 0, 1.8, 0], [CY(.07, .13, 2.2, 5), '#5e4632', .65, 4.1, 0, 0, -.6], [CY(.07, .13, 2.1, 5), '#5e4632', -.55, 4.2, .2, 0, .6], [CY(.06, .11, 2, 5), '#5e4632', 0, 4.3, -.5, -.5], [CY(.06, .1, 1.8, 5), '#5e4632', .1, 4.3, .5, .5]]),
@@ -326,10 +328,10 @@ const TREE = {
   linden: proto([[CY(.15, .26, 3, 8), '#4f3d2d', 0, 1.5, 0], [CY(.06, .11, 1.8, 5), '#4f3d2d', .45, 3.5, 0, 0, -.5], [CY(.06, .11, 1.8, 5), '#4f3d2d', -.45, 3.5, .1, 0, .5]]),
   stonepine: proto([[CY(.18, .3, 6.5, 7), '#6a4b33', .3, 3.25, 0, 0, -.06], [CY(.08, .12, 2.2, 5), '#6a4b33', 1.2, 6.6, 0, 0, -.8], [CY(.08, .12, 2.2, 5), '#6a4b33', -.6, 6.6, .4, 0, .8],
     [CY(2.9, 2.2, 1.1, 11), '#2f5527', .4, 7.4, 0], [CY(2.3, 2.9, .7, 11), '#3a6330', .4, 8.2, 0], [IC(1.3), '#2c4f25', 2.2, 7.3, .8], [IC(1.3), '#36602d', -1.4, 7.4, -1], [IC(1.1), '#2c4f25', .5, 7.5, 2.2]]),
-  conifer: proto([[CY(.17, .27, 2.4, 6), '#5a3f2b', 0, 1.2, 0], [CO(2.4, 3.2, 9), '#25472a', 0, 3.4, 0], [CO(1.9, 2.8, 9), '#2b5130', 0, 5, 0], [CO(1.4, 2.4, 9), '#2f5835', 0, 6.5, 0], [CO(.8, 1.9, 9), '#33603a', 0, 7.9, 0]]),
-  cypress: proto([[CY(.14, .2, 1, 6), '#5a3f2b', 0, .5, 0], [CY(.85, .95, 3, 9), '#244426', 0, 2.4, 0], [CO(.88, 5.5, 9), '#2a4d2b', 0, 6.6, 0], [IC(.6), '#2a4d2b', .3, 3, .5]]),
-  palm: proto([[CY(.22, .32, 2, 8), '#8a7356', .0, 1, 0], [CY(.2, .22, 2, 8), '#7c6649', .1, 3, 0, 0, -.04], [CY(.19, .2, 2.2, 8), '#8a7356', .2, 5.1, 0, 0, -.06], [SP(.45), '#6f5a3e', .25, 6.3, 0],
-    ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [frond(), i % 2 ? '#3f7d32' : '#4d8f3a', .25, 6.4, 0, 0, -.35 - (i % 3) * .12, i * 0.698])]),
+  conifer: proto([[CY(.06, .26, 9.2, 7), '#4e3828', 0, 4.6, 0], [CO(1.5, 3, 8), '#1f3a22', 0, 3.6, 0], [CO(1.15, 2.8, 8), '#21402a', 0, 5.4, 0], [CO(.8, 2.6, 8), '#234329', 0, 7.2, 0], [CO(.42, 2, 7), '#27492d', 0, 8.9, 0]]), // gövde + koyu iç koniler (dallar kart)
+  cypress: proto([[CY(.13, .2, 1.2, 6), '#5a3f2b', 0, .6, 0], [CY(.62, .5, 2.6, 9), '#1f3b22', 0, 2.3, 0], [CO(.62, 6.6, 9), '#223f24', 0, 6.9, 0]]),
+  palm: proto([...[0, 1, 2, 3, 4, 5, 6].map(i => [CY(.2 - i * .008, .25 - i * .008 + (i ? 0 : .12), 1, 8), i % 2 ? '#7c6649' : '#8a7356', .012 * i * i, .5 + i, 0, 0, -.024 * i]), [SP(.42), '#6f5a3e', .5, 7.1, 0], [SP(.16), '#b9742c', .78, 6.85, .1], [SP(.15), '#a8662a', .3, 6.85, -.22],
+    ...[...Array(14).keys()].map(i => [frond(), ['#3f7d32', '#4d8f3a', '#356b2b'][i % 3], .5, 7.2 + (i % 2) * .12, 0, 0, i % 2 ? .12 : .55, i * 0.449 + (i % 2) * .2])]),
 };
 for (const g of Object.values(TREE)) g.userData.keep = true;
 // yaprak kümeleri: saydam yaprak dokulu kartlar (top ağaç yerine); normal dışa-yukarı bakar, ışık yumuşak düşer
@@ -343,8 +345,15 @@ function foliage(cy, rx, ry, n, size, cols, seed) { const P = [], N = [], C = []
     e.set(rn() * 6.283, rn() * 6.283, rn() * 6.283); q.setFromEuler(e); const col = new THREE.Color(cols[i % cols.length]).multiplyScalar(.8 + rn() * .35 - (u < -.3 ? .15 : 0)), nn = new THREE.Vector3(cx, (cyy - cy) + ry * .7, cz).normalize();
     for (const [qx, qy] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { v.set(qx * s / 2, qy * s / 2, 0).applyQuaternion(q); P.push(cx + v.x, cyy + v.y, cz + v.z); N.push(nn.x, nn.y, nn.z); C.push(col.r, col.g, col.b); U.push((qx + 1) / 2, (qy + 1) / 2); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.userData.keep = true; return g; }
+function coneFol(y0, y1, r0, r1, n, size, cols, seed, droop) { const P = [], N = [], C = [], U = []; let sd = seed; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647, e = new THREE.Euler(), q = new THREE.Quaternion(), v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { const t = rn(), a = rn() * 6.283, r = (r0 + (r1 - r0) * t) * (.55 + rn() * .5), cx = Math.cos(a) * r, cz = Math.sin(a) * r, cy = y0 + (y1 - y0) * t, s = size * (.7 + rn() * .5) * (1 - t * .45);
+    e.set(droop + rn() * .5, -a + Math.PI / 2 + (rn() - .5) * .8, (rn() - .5) * .6, 'YXZ'); q.setFromEuler(e); const col = new THREE.Color(cols[i % cols.length]).multiplyScalar(.75 + rn() * .4), nn = new THREE.Vector3(cx, r * .9 + .3, cz).normalize();
+    for (const [qx, qy] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { v.set(qx * s / 2, qy * s / 2, 0).applyQuaternion(q); P.push(cx + v.x, cy + v.y, cz + v.z); N.push(nn.x, nn.y, nn.z); C.push(col.r, col.g, col.b); U.push((qx + 1) / 2, (qy + 1) / 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.userData.keep = true; return g; }
 const BALCG = proto([[BX(2.5, .16, 1.0), '#bdbdbd', 0, .0, .5], [BX(2.5, .5, .07), '#ffffff', 0, .33, .97], [BX(2.5, .05, .05), '#4a4a4a', 0, 1.0, .97]]); BALCG.userData.keep = true; // balkon: döşeme + üç yanı korkuluk duvarı
-const FOL = {broad: foliage(5.4, 2.6, 2.1, 46, 2.3, ['#4a7f33', '#5a9140', '#3f6f2b'], 11), plane: foliage(6.9, 3.4, 2.6, 60, 2.7, ['#56883a', '#6a9a44', '#4a7a32'], 23), linden: foliage(4.9, 2.0, 2.5, 44, 2.0, ['#3f6f2e', '#4b7d35', '#3b6829'], 37)};
+const FOL = {broad: foliage(5.4, 2.6, 2.1, 46, 2.3, ['#4a7f33', '#5a9140', '#3f6f2b'], 11), plane: foliage(6.9, 3.4, 2.6, 60, 2.7, ['#56883a', '#6a9a44', '#4a7a32'], 23), linden: foliage(4.9, 2.0, 2.5, 44, 2.0, ['#3f6f2e', '#4b7d35', '#3b6829'], 37),
+  conifer: coneFol(2.0, 9.4, 2.3, .3, 120, 2.1, ['#22452a', '#2b5231', '#1d3b24', '#315a36'], 51, .75), cypress: coneFol(1.8, 9.4, .62, .1, 60, .8, ['#1f3d23', '#27482a', '#1b351f'], 67, .2),
+  stonepine: (() => { const g = foliage(7.9, 3.1, .95, 64, 2.1, ['#2f5527', '#3a6330', '#2c4f25', '#44703a'], 83); g.translate(.4, 0, 0); return g; })()};
 function instanceF(grp, geo, list) { if (!list.length) return; const im = new THREE.InstancedMesh(geo, leafMat, list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
   list.forEach((t, i) => { e.set(0, t[3] || 0, 0); q.setFromEuler(e); const k = t[4] || 1; s.set(k, k, k); v.set(t[0], t[1], t[2]); m.compose(v, q, s); im.setMatrixAt(i, m); }); im.customDepthMaterial = leafDepth; im.castShadow = !MOBILE; im.userData.sh = 1; grp.add(im); } // yaprak gölge düşürür ama almaz (kendi kendini karartmasın)
 function minaretProto(n) { // Osmanlı minaresi: kaide, 16 köşeli gövde, n şerefe, kurşun külah, alem
@@ -757,6 +766,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       else if (t[3] == 'P') k = h < .35 ? 'broad' : h < .55 ? 'plane' : h < .7 ? 'linden' : h < .82 ? 'stonepine' : h < .92 ? 'cypress' : 'conifer';
       else k = h < .45 ? 'broad' : h < .7 ? 'plane' : h < .9 ? 'linden' : 'stonepine';
       (TL[k] = TL[k] || []).push([t[0], hl(t[0], t[1]) - 0.15, t[1], h * 6.28, t[2]]); });
+    if (QA.agac && !window.__agac) { window.__agac = 1; ['broad', 'plane', 'linden', 'stonepine', 'conifer', 'cypress', 'palm'].forEach((k, i) => { const c = window.__cam || [iMZ(P.z), iMX(P.x)], x = MX(c[1]) - 27 + i * 9 - ax, z = MZ(c[0]) - 40 - az; (TL[k] = TL[k] || []).push([x, hl(x, z) - .15, z, i, 1]); }); } // QA: ağaç türleri yan yana
     for (const k in TL) { instance(grp, TREE[k], TL[k]); if (FOL[k]) instanceF(grp, FOL[k], TL[k]); if (btOver()) { yield; curAx = ax; curAz = az; } }
   }
   if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .46;

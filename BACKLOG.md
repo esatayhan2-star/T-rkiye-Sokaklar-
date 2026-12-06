@@ -104,3 +104,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Cephe dokuları 4 aks × 2 kat (1024×512): her pencere ayrı — perde, stor, ışıklı oda, klima dış ünitesi, çanak anten, balkonda çamaşır, sıva ton farkı, denizlik akıntı izi.
 - Trafik: üst sınır 22→32, ana yollar üç kat ağırlıklı.
 - Sırada: iğne yapraklı/selvi/palmiye, yüz işaretleri → bıyık/sakal, saç halesi, AO.
+
+## v65
+- Ağaçlar: çam (koni yerine sarkık dal kartları), selvi (ince sütun + kart), fıstık çamı (şemsiye taç kartları), palmiye (halkalı eğik gövde, 14 sarkan yaprak). QA: `agac=1` yedi türü kameranın 40 m kuzeyine dizer.
+- Sırada: yüz işaretleri → bıyık/sakal, saç halesi, AO.
