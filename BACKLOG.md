@@ -68,3 +68,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v57
 - Q2 zemin katlar: 8 akslı zemin kat atlası (kepenk, BAKKAL/FIRIN/ECZANE/KUAFÖR/MANAV vitrinleri, apartman girişi, parmaklıklı konut penceresi). Dükkânlı binalarda aks aks rastgele vitrin; şehirde 3+ katlı konutlarda zemin kat + en uzun cephede giriş kapısı.
 - Bilinen sınır: giriş kapısı en uzun cephede, sokağa bakıp bakmadığı denetlenmiyor; tabelalar 5 genel tür; kapı/vitrin düz doku (derinlik yok).
+
+## v58
+- Koza Han (elle model, OSM taban izi + avlu deliği üzerine): iki katlı sivri kemerli revak, galeri döşemesi, korkuluk, oda kapıları, her aks üstünde kurşun kubbecik, bacalar, kiremit çatı, avlu ortasında şadırvanlı köşk mescit, kuzeyde turkuaz çini bordürlü taç kapı.
+- Bilinen sınırlar: avluya yürüyerek girilemiyor (dış çizgi çarpışması); avlu zemini eğimli arazide düz platform; ağaçlar ve çay bahçesi yok; dış cephe genel kesme taş dokusu (tuğla-taş almaşık örgü değil); ölçüler OSM izinden, yükseklikler tahmini (4,6 + 4,4 m).

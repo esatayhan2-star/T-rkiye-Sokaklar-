@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 57;
+window.__qaVersion = 58;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -434,6 +434,10 @@ const HAND = [
   {n: 'Yeşil Türbe', lat: 40.18153, lon: 29.07422, q: 155, hall: [21, 21, 14], oct: 10.5, D: 15, H: 25, semi: 0, col: '#3aa6a0', mins: []}, // sekizgen, turkuaz çinili gövde, kurşun kubbe
   {n: 'Emir Sultan Camii', lat: 40.18075, lon: 29.08225, q: 155, hall: [20, 20, 14], D: 16.5, H: 26, semi: 0, turrets: 4, court: [30, 34], pdomes: 12, mins: [[-1, 1, 38, 1], [-1, -1, 38, 1]]},
 ].map(m => ({...m, x: MX(m.lon), z: MZ(m.lat)}));
+const HANS = [{n: 'Koza Han', lat: 40.18444, lon: 29.06361, portal: [-3, -34]}].map(m => ({...m, x: MX(m.lon), z: MZ(m.lat)})); // avlulu hanlar: OSM taban izi + avlu deliği üzerine elle model
+const archG = (st, hh, d) => { const a = st / 2 - .38, ys = hh * .42, ya = hh - .75, s = new THREE.Shape(); s.moveTo(-st / 2, 0); s.lineTo(-a, 0); s.lineTo(-a, ys); s.quadraticCurveTo(-a * .9, ya * .93, 0, ya); s.quadraticCurveTo(a * .9, ya * .93, a, ys); s.lineTo(a, 0); s.lineTo(st / 2, 0); s.lineTo(st / 2, hh); s.lineTo(-st / 2, hh); s.lineTo(-st / 2, 0);
+  const g = new THREE.ExtrudeGeometry(s, {depth: d || .45, bevelEnabled: false, curveSegments: 6}); g.translate(0, 0, -(d || .45) / 2); return g; };
+const archFill = (w, hh) => { const a = w / 2, ys = hh * .6, s = new THREE.Shape(); s.moveTo(-a, 0); s.lineTo(a, 0); s.lineTo(a, ys); s.quadraticCurveTo(a * .9, hh * .95, 0, hh); s.quadraticCurveTo(-a * .9, hh * .95, -a, ys); s.lineTo(-a, 0); return new THREE.ExtrudeGeometry(s, {depth: .2, bevelEnabled: false, curveSegments: 6}); };
 function handMosque(m, ax, az, MQ, minarets, polys) {
   const b = m.q * Math.PI / 180, dx = Math.sin(b), dz = -Math.cos(b), ry = -Math.atan2(dz, dx), cx = m.x - ax, cz = m.z - az;
   const W2 = (u, v) => [cx + u * dx - v * dz, cz + u * dz + v * dx], base = hl(cx, cz), stone = m.col || '#e6dfcf', lead = m.lead || '#7f8b94', gold = '#d4a83a';
@@ -752,6 +756,33 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     let ar = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], c = pts[(i + 1) % pts.length]; ar += a[0] * c[1] - c[0] * a[1]; }
     const area = Math.abs(ar) / 2;
     let cx = 0, cz = 0; for (const p of pts) { cx += p[0]; cz += p[1]; } cx /= pts.length; cz /= pts.length;
+    const hanM = holes.length && HANS.find(o => Math.abs(o.x - ax - cx) < 90 && Math.abs(o.z - az - cz) < 90 && pip(pts, o.x - ax, o.z - az));
+    if (hanM) { // avlulu han: iki katlı kemerli revak, kurşun kubbecikler, kiremit çatı, avlu ortasında köşk mescit, taç kapı
+      const hole = holes[0], g0 = Math.max(...pts.concat(hole).map(q => hl(q[0], q[1]))), H1 = 4.6, H2 = 4.4, HT_ = H1 + H2, top = g0 + HT_, stone = '#e3cba6', st2 = '#d6bd96', lead = '#8a8f94', cst = new THREE.Color(stone);
+      let per = 0; for (let i = 0; i < pts.length; i++) { let a = pts[i], c = pts[(i + 1) % pts.length]; if (ar > 0) [a, c] = [c, a]; const l = Math.hypot(c[0] - a[0], c[1] - a[1]); wall(W[4], a, c, g0, top, per / 8, (per + l) / 8, 0, 1, cst); wall(W[3], a, c, g0 - 9, g0, 0, 1, 0, .001, cst.clone().multiplyScalar(.82)); per += l; }
+      flatPoly(pts, holes, () => top + .3, new THREE.Color('#b25a3c'), true); for (let i = 0; i < pts.length; i++) quad2(pts[i], pts[(i + 1) % pts.length], top - .25, top + .3, top - .25, top + .3, new THREE.Color('#c9b592'));
+      flatPoly(hole, [], () => g0 + .1, new THREE.Color('#8f887b'), true);
+      let hx = 0, hz = 0; for (const q of hole) { hx += q[0]; hz += q[1]; } hx /= hole.length; hz /= hole.length;
+      for (let i = 0; i < hole.length; i++) { const P0 = hole[i], P1 = hole[(i + 1) % hole.length], len = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]); if (len < 6) continue; const ex = (P1[0] - P0[0]) / len, ez = (P1[1] - P0[1]) / len; let nx = ez, nz = -ex; const mx = (P0[0] + P1[0]) / 2, mz = (P0[1] + P1[1]) / 2; if ((mx - hx) * nx + (mz - hz) * nz < 0) { nx = -nx; nz = -nz; }
+        const nb = Math.max(2, Math.round(len / 4.3)), st = len / nb, ry = -Math.atan2(ez, ex), at = (t, o) => [P0[0] + ex * t + nx * o, P0[1] + ez * t + nz * o], A1 = archG(st, H1), A2 = archG(st, H2);
+        { const [x, z] = at(len / 2, 1.7); MQ.push([BX(len, .3, 3.5), '#cbbfa8', x, g0 + H1 - .15, z, 0, 0, ry]); const [x2, z2] = at(len / 2, 3.5); MQ.push([BX(len + 6, HT_ + 6, .3), st2, x2, g0 + HT_ / 2 - 3, z2, 0, 0, ry]); }
+        for (let k = 0; k <= nb; k++) { const [x, z] = at(k * st, 0); MQ.push([BX(.78, HT_, .78), stone, x, g0 + HT_ / 2, z, 0, 0, ry], [BX(.95, .22, .95), '#f0e3c8', x, g0 + H1 * .42, z, 0, 0, ry], [BX(.95, .22, .95), '#f0e3c8', x, g0 + H1 + H2 * .42, z, 0, 0, ry]); }
+        for (let k = 0; k < nb; k++) { const t = (k + .5) * st, [x, z] = at(t, 0), [dx_, dz_] = at(t, 3.3), [ux, uz] = at(t, 1.8);
+          MQ.push([A1, k % 2 ? stone : '#dcc39c', x, g0, z, 0, 0, ry], [A2, k % 2 ? '#dcc39c' : stone, x, g0 + H1, z, 0, 0, ry]);
+          MQ.push([BX(st - .8, .07, .07), '#33363a', x, g0 + H1 + .95, z, 0, 0, ry], [BX(st - .8, .07, .07), '#33363a', x, g0 + H1 + .5, z, 0, 0, ry]);
+          MQ.push([BX(1.15, 2.2, .14), '#4a3423', dx_, g0 + 1.1, dz_, 0, 0, ry], [BX(1.15, 2.1, .14), '#4a3423', dx_, g0 + H1 + 1.05, dz_, 0, 0, ry], [BX(.7, .7, .14), '#2e3a44', dx_, g0 + H1 + 3, dz_, 0, 0, ry]);
+          MQ.push([new THREE.SphereGeometry(Math.min(1.75, st * .4), 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), lead, ux, top + .3, uz]);
+          if (k % 2 == 0) { const [qx, qz] = at(t, 6.5); MQ.push([BX(.6, 1.9, .6), '#cdbb9b', qx, top + 1.2, qz, 0, 0, ry], [BX(.85, .18, .85), '#8f8271', qx, top + 2.2, qz, 0, 0, ry]); } } }
+      { const yb = g0 + .1, body = yb + 3.9; MQ.push([CY(3.3, 3.5, .7, 8), '#e8e4da', hx, yb + .35, hz], [CY(2.9, 2.9, .1, 8), '#5fa3b5', hx, yb + .74, hz], [CY(.25, .35, 1.3, 8), '#e8e4da', hx, yb + 1.3, hz]); // şadırvan + köşk mescit
+        for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + Math.PI / 8, a2 = k / 8 * Math.PI * 2; MQ.push([BX(.6, 3.9, .6), stone, hx + Math.cos(a) * 4.1, yb + 1.95, hz + Math.sin(a) * 4.1, 0, 0, -a], [BX(.14, 1.5, 1.1), '#2e3a44', hx + Math.cos(a2) * 4.28, body + 1.9, hz + Math.sin(a2) * 4.28, 0, 0, -a2]); }
+        MQ.push([CY(4.65, 4.65, 3.6, 8), stone, hx, body + 1.8, hz, 0, 0, Math.PI / 8], [CY(4.9, 4.9, .3, 8), '#f0e3c8', hx, body + .1, hz, 0, 0, Math.PI / 8], [CY(4.9, 4.9, .3, 8), '#f0e3c8', hx, body + 3.6, hz, 0, 0, Math.PI / 8], [new THREE.SphereGeometry(4.1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), lead, hx, body + 3.7, hz], [CY(.05, .05, 1.4), '#d4a83a', hx, body + 8.4, hz]);
+        for (let k = 0; k < 9; k++) MQ.push([BX(1.5, (k + 1) * .43, .5), '#d8cdb8', hx + 5.4, yb + (k + 1) * .215, hz + 4.6 - k * .5]); }
+      if (hanM.portal) { let bi_ = 0, bd = 1e9; const px = hanM.x - ax + hanM.portal[0], pz = hanM.z - az + hanM.portal[1]; for (let i = 0; i < pts.length; i++) { const c = pts[(i + 1) % pts.length], d = Math.hypot((pts[i][0] + c[0]) / 2 - px, (pts[i][1] + c[1]) / 2 - pz); if (d < bd) { bd = d; bi_ = i; } }
+        const P0 = pts[bi_], P1 = pts[(bi_ + 1) % pts.length], len = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]), ex = (P1[0] - P0[0]) / len, ez = (P1[1] - P0[1]) / len, mx = (P0[0] + P1[0]) / 2, mz = (P0[1] + P1[1]) / 2; let nx = ez, nz = -ex; if ((mx - cx) * nx + (mz - cz) * nz < 0) { nx = -nx; nz = -nz; } const ry = -Math.atan2(ez, ex), fr = Math.atan2(nx, nz), o = d => [mx + nx * d, mz + nz * d];
+        { const [x, z] = o(.35); MQ.push([BX(Math.min(len, 9), HT_ + 1.6, .8), '#eadcc0', x, g0 + (HT_ + 1.6) / 2, z, 0, 0, ry]); } { const [x, z] = o(.8); MQ.push([BX(6.6, .7, .12), '#2aa39c', x, g0 + 7.9, z, 0, 0, ry], [BX(.5, 6.6, .12), '#2aa39c', x + ex * 3.3, g0 + 4.3, z + ez * 3.3, 0, 0, ry], [BX(.5, 6.6, .12), '#2aa39c', x - ex * 3.3, g0 + 4.3, z - ez * 3.3, 0, 0, ry]); }
+        { const [x, z] = o(.72); MQ.push([archFill(4.6, 6.6), '#d9c7a4', x, g0, z, 0, 0, fr]); const [x2, z2] = o(.86); MQ.push([archFill(3, 4.6), '#2a2018', x2, g0, z2, 0, 0, fr]); } }
+      const wp = pts.map(q => [q[0] + ax, q[1] + az]); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of wp) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+      tile.blds.push(wp); gadd(bldGrid, x0, z0, x1, z1, wp, tile.keysB); return; }
     if (kind == 12) { // sundurma (peron, çarşı, benzinlik çatısı): direkler üstünde ince çatı; altından geçilir
       const g0 = Math.max(...pts.map(q => hl(q[0], q[1]))), top = g0 + (hdm ? Math.max(2.6, Math.min(hdm / 10, 14)) : 4.3), c12 = new THREE.Color('#a3aaae'), u12 = new THREE.Color('#7f878c');
       flatPoly(pts, holes, () => top + .25, c12, true); flatPoly(pts, holes, () => top, u12, false);
