@@ -77,3 +77,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Ulu Cami Q10–Q13: işlemsel kesme taş (açık bej kireçtaşı) dokusu gövdede; üst sıra pencereler sivri kemerli, koyu camlı, demir şebekeli; kubbeler kurşun grisi #8a8f94 + 8 dilim çizgisi; cami çevresinde 7 m taş döşeli meydan (seki duvarlı).
 - Öndeki sundurmalar OSM'de çatı (building=roof) etiketli: korundu, 80 m² altı sundurmalar ince sac çatı + 11 cm direk.
 - Kesme taş dokusu rengi verilmemiş diğer elle yapılmış camilere de uygulandı (Sultanahmet, Selimiye vb.) — oralarda bakılmadı.
+
+## v60
+- Çatı yüzeyleri: işlemsel doku (karo-yerel koordinat) — kırmızı tonlu çatılarda kiremit sıraları, gri çatılarda membran/çakıl + ek yerleri; 45–150 m arasında söner, geniş ölçekli ton farkı.
+- Bilinen sınır: çatılar hâlâ düz (eğimli kırma çatı geometrisi yok); kiremit sıraları her binada aynı yöne bakıyor.

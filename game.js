@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 59;
+window.__qaVersion = 60;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -128,6 +128,15 @@ const stoneTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#e9e2d2'; g.fillRe
   g.fillStyle = '#d8cfbc'; g.fillRect(0, 128, w, 6); });
 const wallMats = [0, 1, 2].map(s => new THREE.MeshLambertMaterial({map: facade(s), vertexColors: true})).concat([new THREE.MeshLambertMaterial({map: shopTex, vertexColors: true}), new THREE.MeshLambertMaterial({map: stoneTex, vertexColors: true}), new THREE.MeshLambertMaterial({map: gfTex, vertexColors: true})]);
 const roofMat = new THREE.MeshLambertMaterial({vertexColors: true});
+roofMat.onBeforeCompile = sh => { // çatı yüzeyi: dünya konumundan işlemsel doku — kırmızı tonlarda alaturka kiremit sıraları, grilerde membran / çakıl + ek yerleri
+  sh.vertexShader = 'varying vec3 vRw;varying float vRd;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRw = position; vRd = -(modelViewMatrix * vec4(position, 1.)).z;');
+  sh.fragmentShader = 'varying vec3 vRw;varying float vRd;\nfloat rh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat rn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(rh(i), rh(i + vec2(1., 0.)), f.x), mix(rh(i + vec2(0., 1.)), rh(i + vec2(1., 1.)), f.x), f.y); }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    { float fd = 1. - smoothstep(45., 150., vRd); vec2 w = vRw.xz; float red = smoothstep(.1, .22, vColor.r - vColor.b), big = rn(w * .09);
+      float row = fract(w.y / .4), rid = floor(w.y / .4), cl = fract(w.x / .24 + rid * .5), tv = rh(vec2(floor(w.x / .24 + rid * .5), rid));
+      float tile = (.74 + .34 * row) * (1. - .16 * smoothstep(.34, .5, abs(cl - .5))) * (.9 + .2 * tv);
+      float seam = 1. - .22 * step(.985, fract(w.x / 1.1)) - .1 * step(.99, fract(w.y / 6.)); float mem = (.9 + .2 * rn(w * 7.)) * seam;
+      float pat = mix(mem, tile, red); diffuseColor.rgb *= mix(1., pat, fd) * (.88 + .24 * big); }`); };
+roofMat.customProgramCacheKey = () => 'roof3';
 const cableMat = new THREE.LineBasicMaterial({color: '#2a2a2a'});
 const areaMat = new THREE.MeshLambertMaterial({vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2}), grassMat = new THREE.MeshLambertMaterial({vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2});
 const urbanMat = new THREE.MeshLambertMaterial({color: '#8d8a83'});
