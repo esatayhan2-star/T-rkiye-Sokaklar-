@@ -7,10 +7,11 @@ M = [('seda', '39894be8516b4cf7a8cbca7033c2d636', 4.45, 6500, 0), ('sed9', '1968
      ('hb80', 'fbe2f56fd06f40eaa88388a9c76b6a7c', 3.75, 7000, 0), 
      ('s124', 'fb0a08cf22b34feaa5df2b7bfe8e5bb2', 4.15, 7600, 1), ('stwg', '83192a4d7ccb4aa8ba0928bebcfe83ae', 4.4, 4400, 0),
      ('vank', '794dd0d59d7d4eae9a15a87802546619', 4.3, 7000, 0),
-     ('obus', 'd1b260bf1af646d5a1f81921c7eae6f3', 11.4, 8000, 0)]
+     ('obus', 'd1b260bf1af646d5a1f81921c7eae6f3', 11.4, 8000, 0),
+     ('pkup', '813647cb02614fa3bcd6c3401bd69f02', 4.3, 7000, 1)]
 DROP = re.compile(r'shadow|ground|plate|badge|interior|steering|seat|bottom|suspens|number|logo|emblem|text|decal|driver|kpp|gas|brush|hand_stop|connect', re.I)
-PAINT = re.compile(r'paint|bodymat|^base$', re.I); GLASS = re.compile(r'glass|window|screen', re.I); WHEEL = re.compile(r'wheel|tyre|tire|rim|rubber|disc', re.I)
-def conv(key, uid, L, budget, flip):
+PAINT = re.compile(r'paint|bodymat|bodycolor|^base$', re.I); GLASS = re.compile(r'glass|window|screen', re.I); WHEEL = re.compile(r'wheel|tyre|tire|rim|rubber|disc', re.I)
+def conv(key, uid, L, budget, flip, ov=None):
     sc = trimesh.load(f'{SRC}/{uid}/m.glb'); parts = []
     for n in sc.graph.nodes_geometry:
         T, gname = sc.graph[n]; m = sc.geometry[gname].copy(); m.apply_transform(T)
@@ -19,6 +20,7 @@ def conv(key, uid, L, budget, flip):
         if DROP.search(tag): continue
         tex = getattr(mat, 'baseColorTexture', None); bc = getattr(mat, 'baseColorFactor', None)
         k = 'w' if WHEEL.search(tag) else 'g' if GLASS.search(mn) else 'p' if PAINT.search(mn) else 'c'
+        if ov: k = 'p' if re.search(ov['p'], mn) else 'g' if re.search(ov['g'], mn) else 'c'
         V = np.asarray(m.vertices, np.float64); F = np.asarray(m.faces)
         if tex is not None:
             try: col = m.visual.to_color().vertex_colors[:, :3].astype(np.float32)
@@ -77,8 +79,8 @@ def conv(key, uid, L, budget, flip):
     return out
 def main():
     blob = bytearray(); idx = {}; atif = ['Araç modelleri — Sketchfab, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Değişiklik: plaka/rozet/iç mekân çıkarıldı, sadeleştirildi, yeniden renklendirildi, adlar kurgusaldır.', '']
-    for key, uid, L, budget, flip in M:
-        try: parts = conv(key, uid, L, budget, flip)
+    for key, uid, L, budget, flip, *ov in M:
+        try: parts = conv(key, uid, L, budget, flip, ov[0] if ov else None)
         except Exception as e: print(key, 'HATA', e); continue
         info = json.load(open(f'{SRC}/{uid}.json')); P = []; nt = 0
         allv = np.vstack([p[1] for p in parts if p[0] == 'p'] + [p[1] + p[5] for p in parts if p[0] == 'w']); ext = allv.max(0) - allv.min(0); ext[1] = allv.max(0)[1]

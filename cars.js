@@ -12,6 +12,7 @@ const TYPES = {
   yaban: {mdl: 'seda', ad: 'Yaban', yil: 1987, L: 4.3, W: 1.7, belt: .92, hf: .8, ht: .92, Xa: .65, Xb: .02, Xc: -.95, Xd: -1.42, R: 1.4, wf: 1.38, wr: -1.15, r: .3, kapi: 4, far: 'serit', tampon: 'plastik', izgara: 4, fiyat: 45000, hiz: 50, ivme: 11.5},
   turna: {mdl: 'sed9', ad: 'Turna', yil: 1985, L: 4.4, W: 1.68, belt: .93, hf: .82, ht: 1.0, Xa: .66, Xb: .05, Xc: -2.0, Xd: -2.12, R: 1.43, wf: 1.4, wr: -1.18, r: .3, kapi: 4, far: 'serit', tampon: 'plastik', izgara: 4, fiyat: 52000, hiz: 50, ivme: 11},
   dogu: {mdl: 'sed9', ad: 'Doğu', yil: 1995, L: 4.45, W: 1.72, belt: .95, hf: .8, ht: .98, Xa: .75, Xb: .05, Xc: -1.0, Xd: -1.55, R: 1.42, wf: 1.42, wr: -1.2, r: .31, kapi: 4, far: 'serit', tampon: 'renkli', izgara: 5, fiyat: 85000, hiz: 58, ivme: 13},
+  kamyonet: {mdl: 'pkup', ad: 'Yörük kamyonet', yil: 1995, L: 4.45, W: 1.72, belt: .95, hf: .8, ht: .98, Xa: .75, Xb: .05, Xc: -1.0, Xd: -1.55, R: 1.42, wf: 1.42, wr: -1.2, r: .31, kapi: 4, far: 'serit', tampon: 'renkli', izgara: 5, fiyat: 85000, hiz: 58, ivme: 13},
 };
 // kutu gövdeli toplu taşıma: minibüs, dolmuş, servis, belediye otobüsü (kamu: galeride satılmaz, yalnız trafikte). H tavan, bn burun eğimi, cam: yan cam bandı [alt, üst], kp: sağ yandaki kapıların konumu
 Object.assign(TYPES, {
@@ -55,7 +56,7 @@ function ext(shape, depth, bevel = .04) { const g = new T.ExtrudeGeometry(shape,
 // X ekseni: araba +X'e değil -Z'ye bakar; ext sonrası şekil x → -z
 function quad(a, b, c, d) { const g = new T.BufferGeometry(), p = [...a, ...b, ...c, ...a, ...c, ...d, ...a, ...c, ...b, ...a, ...d, ...c]; g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; }
 function make(type, color, o = {}) {
-  if (modelsReady && TYPES[type] && MODELS[TYPES[type].mdl] && !o.polis) return makeModel(type, color, o);
+  if (modelsReady && TYPES[type] && MODELS[TYPES[type].mdl]) return makeModel(type, color, o);
   if (TYPES[type] && TYPES[type].kasa) return makeVan(type, o.taksi || o.polis ? null : color, o);
   const t = TYPES[type] || TYPES.atmaca, {L, W, belt, hf, ht, Xa, Xb, Xc, Xd, R, wf, wr, r} = t, P = [];
   const col = o.polis ? '#f4f4f2' : o.taksi ? '#f2c80f' : color || COLORS[Math.floor(Math.random() * COLORS.length)], dk = new T.Color(col).multiplyScalar(.55).getStyle();
@@ -138,7 +139,7 @@ function plaka() { if (plakaC.length >= 40) return plakaC[Math.floor(Math.random
   g.fillStyle = '#111'; g.font = '700 30px Arial,sans-serif'; g.textBaseline = 'middle'; g.fillText(String(1 + R(81)).padStart(2, '0') + ' ' + L() + L() + (R(2) ? L() : '') + ' ' + String(10 + R(990)), 114, 23);
   const t = new T.CanvasTexture(c); t.anisotropy = 4; const m = new T.MeshLambertMaterial({map: t}); plakaC.push(m); return m; }
 const plakaG = new T.PlaneGeometry(.5, .106);
-function loadModels(base) { return fetch(base + 'arac.json?v=2').then(r => r.json()).then(d => { const J = d.m, bs = atob(d.b), U = new Uint8Array(bs.length); for (let i = 0; i < bs.length; i++) U[i] = bs.charCodeAt(i); const B = U.buffer;
+function loadModels(base) { return fetch(base + 'arac.json?v=3').then(r => r.json()).then(d => { const J = d.m, bs = atob(d.b), U = new Uint8Array(bs.length); for (let i = 0; i < bs.length; i++) U[i] = bs.charCodeAt(i); const B = U.buffer;
   for (const k in J) { const m = J[k], parts = m.parts.map(p => { const g = new T.BufferGeometry(), P = new Int16Array(B, p.o, p.n * 3), N = new Int8Array(B, p.o + p.n * 6, p.n * 3), C = new Uint8Array(B, p.o + p.n * 9, p.n * 3), F = new Float32Array(p.n * 3);
       for (let i = 0; i < F.length; i++) F[i] = P[i] / 1000;
       g.setAttribute('position', new T.BufferAttribute(F, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(N), 3, true)); if (p.k != 'p' && p.k != 'g') g.setAttribute('color', new T.BufferAttribute(new Uint8Array(C), 3, true));
@@ -149,12 +150,14 @@ function model(key, color, toz = 0) { const M = MODELS[key]; if (!M) return null
   for (const p of M.parts) { const me = new T.Mesh(p.g, p.k == 'p' ? paintM(color, toz) : p.k == 'g' ? glassM : partM); me.castShadow = true;
     if (p.k == 'w') { me.position.set(p.p[0], p.p[1], p.p[2]); wheels.push(me); r = (p.g.boundingBox.max.y - p.g.boundingBox.min.y) / 2; } g.add(me); }
   g.userData = {wheels, r, model: key}; return g; }
-function makeModel(type, color, o) { const t = TYPES[type], M = MODELS[t.mdl], k = t.kasa && t.H && !t.hat ? t.H / M.H : t.L / M.L, rk = Array.isArray(t.renk) ? t.renk[Math.floor(Math.random() * t.renk.length)] : t.renk; if (t.kamu) o = {}; const col = o.taksi ? '#f2c80f' : color || rk || COLORS[Math.floor(Math.random() * COLORS.length)];
+function makeModel(type, color, o) { const t = TYPES[type], M = MODELS[t.mdl], k = t.kasa && t.H && !t.hat ? t.H / M.H : t.L / M.L, rk = Array.isArray(t.renk) ? t.renk[Math.floor(Math.random() * t.renk.length)] : t.renk; if (t.kamu) o = {}; const col = o.polis ? '#f4f4f2' : o.taksi ? '#f2c80f' : color || rk || COLORS[Math.floor(Math.random() * COLORS.length)];
   const g = new T.Group(), b = model(t.mdl, col, Math.random() < .45 ? 0 : Math.random() < .6 ? 1 : 2), H = M.H * k; b.scale.setScalar(k); g.add(b);
   { const pm = plaka(), zl = M.L * k / 2 + .012, py = t.hat ? .62 : .4; for (const sg of [-1, 1]) { const m = new T.Mesh(plakaG, pm); m.position.set(0, py, sg * zl); if (sg < 0) m.rotation.y = PI; g.add(m); } }
   if (o.taksi) { const m = label('TAKSİ', .62, .17, '#f6d21a', '#111111'); m.position.set(0, H + .1, -.1); m.rotation.y = PI; g.add(m); const m2 = m.clone(); m2.rotation.y = 0; m2.position.z = -.08; g.add(m2); }
   if (t.levha && !t.hat) for (const ry of [PI, 0]) { const big = t.levha.length > 8, m = label(t.levha, big ? 1.5 : .95, .2, big ? '#f2c80f' : '#1d3fa0', big ? '#111111' : '#ffffff'); m.position.set(0, H + .12, ry ? -t.L * .28 : t.L * .3); m.rotation.y = ry; g.add(m); }
   if (t.hat) { const m = label(String(1 + Math.floor(Math.random() * 97)) + '  MERKEZ', 1.7, .26, '#141414', '#ffb21a'); m.position.set(0, H - .2, -t.L / 2 - .02); m.rotation.y = PI; g.add(m); }
-  g.userData = {type, ad: t.ad, wheels: b.userData.wheels, r: b.userData.r, color: col, siren: null, model: t.mdl}; return g; }
+  let siren = null; if (o.polis) { siren = []; for (const [x, c] of [[-.27, '#2a5cff'], [.27, '#ff2030']]) { const m = new T.Mesh(new T.BoxGeometry(.42, .11, .2), new T.MeshBasicMaterial({color: c})); m.position.set(x, H + .05, .1); g.add(m); siren.push(m); }
+    for (const sx of [-1, 1]) { const m = label('POLİS', 1.5, .2, '#1d3fa0', '#ffffff'); m.position.set(sx * (M.W * k / 2 + .012), H * .5, 0); m.rotation.y = sx * PI / 2; g.add(m); } }
+  g.userData = {type, ad: t.ad, wheels: b.userData.wheels, r: b.userData.r, color: col, siren, model: t.mdl}; return g; }
 window.Cars = {make, TYPES, COLORS, loadModels, model, MODELS, get ready() { return modelsReady; }};
 })();

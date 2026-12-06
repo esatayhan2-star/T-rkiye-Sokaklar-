@@ -127,3 +127,6 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Sokak panoramalarından cephe: Panoramax (CC BY-SA 4.0, burakonder) 360° panoları tools/pano_cephe.py ile yola dik bakışa çevrilir, zemin kat (tabela/marka/insan/araç) kesilir, yüz ve plaka bulanıklaştırılır; elle seçilen 12 cephe (p000–p011) Bursa merkezinde en yakın duvara oturur, zemin kat düz kalır. Künye tex/cephe/ATIF.txt.
 - V3–V5: araçlarda MeshStandard boya + işlemsel gök küpü yansıması, koyu yansıtıcı cam, alt panel gölgesi, araca göre toz/matlık; V4: mavi TR şeritli kurgusal rastgele plaka.
 - Açık: V6 station/pikap, polis/servis modeli, uzak LOD; pano cephelerini çoğaltma (150 panodan 41 aday çıktı), Görükle/Korupark; KartaView ağı kapalı, Mapillary bekliyor.
+
+## v71
+- V6 (kısmi): pikap modeli (Pivoga "Old Pickup Truck", CC BY) → "Yörük kamyonet", trafikte. Polis artık gerçek gövdede: beyaz boya, yan POLİS şeridi, tepe lambası. Station wagon: denenen model dönem dışı ve sadeleştirmede bozuldu, eklenmedi.
