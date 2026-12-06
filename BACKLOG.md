@@ -317,6 +317,13 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v124 — kavşak adası malzemeleri (yönetici v122 notu)
+- Çim: zemin çim dokusu (yerel UV/5 m), koyu doğal yeşil; bordürün 0,28 m içinden başlar. Bordür: açık gri taş, üst kenarı görünür.
+- Çiçek: düz bant yok; kahverengi toprak şerit üstünde dağınık küçük öbekler (kırmızı, sarı, beyaz, mor + yaprak), ~%80 doluluk.
+- Çit: 0,66 m, üstü pahlı/yuvarlatılmış, köşe bazlı ton farkı ve üstte alçak öbekler; keskin duvar değil.
+- Üçgen: ada başına ~1–1,7 bin; en yoğun karoda 71 bin (43 ada). Süre tipik 85–180 ms (yazılım işleyici, gürültülü) — 0,1 sn hedefinin üstüne çıkabiliyor.
+- Dürüst sınırlar: öbekler küçük piramit (yakından geometrik); sivri köşede içe öteleme küçük bir üçgen artığı bırakabiliyor.
+
 ## v123 — eski mahalle bölgesi (V-9, ilk adım)
 - Dört bölge (daire): Muradiye (40.1905,29.0465 r380), Hisar/Tophane (40.1868,29.0570 r280), Kayhan (40.1828,29.0665 r300), Yeşil (40.1819,29.0745 r320). Bölge içinde dolgu binaları: cephe 6–9,5 m, derinlik 8–11,5 m, 2–3 kat, kaldırımın hemen arkasında (kaldırım + 0,4 m), bir öncekine bitişik zincir (ara sıra 3–5 m geçit), tek arka sıra.
 - Görünüm: hepsi kiremit kırma çatı, sıva renkleri (beyaz, aşı sarısı, gül kurusu, açık mavi-gri), apartman balkonu yok.
