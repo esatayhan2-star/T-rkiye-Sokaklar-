@@ -130,3 +130,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 
 ## v71
 - V6 (kısmi): pikap modeli (Pivoga "Old Pickup Truck", CC BY) → "Yörük kamyonet", trafikte. Polis artık gerçek gövdede: beyaz boya, yan POLİS şeridi, tepe lambası. Station wagon: denenen model dönem dışı ve sadeleştirmede bozuldu, eklenmedi.
+
+## v72
+- Panorama cepheleri gerçek uzaklıkla: pano konumu + bakış yönü saklanır; oyun ışını bina izlerine atar, ilk çarpan duvara (<45 m) fotoğrafı gerçek uzaklığa göre ölçekleyip ışının değdiği yere koyar, duvara kırpar, döşemez. Duvarın kalanı ve zemin kat (dükkân/giriş atlası) işlemsel. 347 panodan 66 aday, elle 17 seçildi (p000–p016).
+- Sırada: Görükle, Mapillary (yalnız derleme aracından), station, servis, uzak LOD.
