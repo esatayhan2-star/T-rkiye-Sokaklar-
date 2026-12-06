@@ -317,6 +317,11 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v108
+- G5: dükkân vitrini girintisi (Bursa merkezi, karo başına en çok 1600 aks): tabela bandı ve yan ayaklar cephe düzleminde, vitrin/kepenk 0,45 m içeride; yan yüzler, tavan ve eşik gerçek geometri (koyu gölgeli).
+- Kapsam dışı: 3,2 m'den dar cepheler ve tek parça dükkân dokulu duvarlar (W[3]); tente ve tabelalar eski konumunda.
+- Sıradaki: balkonlu cephe tipi.
+
 ## v107
 - V-4c: viyadük kıvrımının dış kenarına sarı-siyah viraj (şevron) levhaları (en çok 5).
 - G4b: pencere denizliği/lentosu daha çıkıntılı ve koyu (yakında okunur).

@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 107;
+window.__qaVersion = 108;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -927,7 +927,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   const CLK = (T.m || []).filter(m => m[0] == 48).map(m => { const q = decode(m, 2, ox, oy)[0]; return q ? [q[0] - ax, q[1] - az, 0] : null; }).filter(Boolean);
   const LANDC = []; // Yeşil Türbe: firuze çini
   const SHOPP = []; for (let c = 1; c <= 11; c++) for (const q of PTS[c] || []) SHOPP.push([q[0], q[1], c]);
-  let roofN = 0, awnN = 0, depN = 0; const depOK = Math.hypot(ax + 1200 - MX(29.063), az + 1200 - MZ(40.185)) < 4500; const BL = [], domes = [], MQ = MQ0, minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
+  let roofN = 0, awnN = 0, depN = 0, recN = 0; const depOK = Math.hypot(ax + 1200 - MX(29.063), az + 1200 - MZ(40.185)) < 4500; const BL = [], domes = [], MQ = MQ0, minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
   // 3D bina parçaları (OSM building:part): gerçek kubbe, minare, kule ölçüleri
   const QP = (T.q || []).map(q => { const pts = decode(q, 6, ox, oy).map(p => [p[0] - ax, p[1] - az]); let cx = 0, cz = 0; for (const p of pts) { cx += p[0]; cz += p[1]; } return {q, pts, cx: cx / pts.length, cz: cz / pts.length}; }).filter(o => o.pts.length >= 3);
   const cupolas = [], cones = [];
@@ -1072,7 +1072,14 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
         else if (cw) { PHQ.push([a, c, b1, b1 + h, cw, l]); per += l; continue; } }
       if (shop || resG) { if (l < 3.2 || !plainK) wall(shop && !plainK ? W[3] : W[6], a, c, b1, b1 + gh, u0, u1, 0, shop && !plainK ? 1 : 0.001, shop && !plainK ? scol : col); // zemin kat: aks aks dükkân / giriş / parmaklıklı pencere
         else { const nb = Math.max(1, Math.round(l / 6.5)), ek = i == entI ? nb >> 1 : -1; for (let k = 0; k < nb; k++) { const hk = hash(bi * 13 + i, k * 7 + 5), ty = k == ek ? 6 : shop ? (hk < .12 ? 0 : 1 + Math.floor(hash(bi * 5 + k, i + 3) * 5)) : 7, t0 = k / nb, t1 = (k + 1) / nb;
-          wall(W[5], [a[0] + (c[0] - a[0]) * t0, a[1] + (c[1] - a[1]) * t0], [a[0] + (c[0] - a[0]) * t1, a[1] + (c[1] - a[1]) * t1], b1, b1 + gh, ty / 8 + .002, (ty + 1) / 8 - .002, 0, 1, ty >= 6 ? col : scol);
+          const wa = [a[0] + (c[0] - a[0]) * t0, a[1] + (c[1] - a[1]) * t0], wc = [a[0] + (c[0] - a[0]) * t1, a[1] + (c[1] - a[1]) * t1], U0 = ty / 8 + .002, U1 = (ty + 1) / 8 - .002;
+          if (ty <= 5 && depOK && recN < 1600 && l / nb > 4) { recN++; /* G5: vitrin girintisi — tabela ve ayaklar cephe düzleminde, vitrin 0,45 m içeride; yan yüzler, tavan ve eşik gerçek geometri */
+            let ix = -(c[1] - a[1]) / l, iz = (c[0] - a[0]) / l; if (!pip(pts, (wa[0] + wc[0]) / 2 + ix * .6, (wa[1] + wc[1]) / 2 + iz * .6)) { ix = -ix; iz = -iz; } const dp = .45, fa = 12 / 256, fb = 244 / 256, vb = 14 / 256, vt = 188 / 256, yb = b1 + gh * vb, yt2 = b1 + gh * vt, G = W[5], cl = scol;
+            const P = f => [wa[0] + (wc[0] - wa[0]) * f, wa[1] + (wc[1] - wa[1]) * f], Uf = f => ty / 8 + f / 8, pA = P(fa), pB = P(fb), qA = [pA[0] + ix * dp, pA[1] + iz * dp], qB = [pB[0] + ix * dp, pB[1] + iz * dp];
+            wall(G, wa, wc, yt2, b1 + gh, U0, U1, vt, 1, cl); wall(G, wa, wc, b1, yb, U0, U1, 0, vb, cl); wall(G, wa, pA, yb, yt2, U0, Uf(fa), vb, vt, cl); wall(G, pB, wc, yb, yt2, Uf(fb), U1, vb, vt, cl); wall(G, qA, qB, yb, yt2, Uf(fa), Uf(fb), vb, vt, cl);
+            const us = Uf(.02), sh = new THREE.Color(cl.r * .62, cl.g * .62, cl.b * .62), q4 = (p0, y0, p1, y1, p2, y2, p3, y3) => { for (const [p, y] of [[p0, y0], [p1, y1], [p2, y2], [p0, y0], [p2, y2], [p3, y3], [p0, y0], [p2, y2], [p1, y1], [p0, y0], [p3, y3], [p2, y2]]) { G.p.push(p[0], y, p[1]); G.u.push(us, .9); G.c.push(sh.r, sh.g, sh.b); } };
+            q4(pA, yb, qA, yb, qA, yt2, pA, yt2); q4(pB, yb, qB, yb, qB, yt2, pB, yt2); q4(pA, yt2, pB, yt2, qB, yt2, qA, yt2); q4(pA, yb, pB, yb, qB, yb, qA, yb); }
+          else wall(W[5], wa, wc, b1, b1 + gh, U0, U1, 0, 1, ty >= 6 ? col : scol);
           if (ty >= 1 && ty <= 5 && hk > .45 && awnN < 700) { awnN++; // G3: dükkân tentesi (eğik, renkli branda)
             const A = [a[0] + (c[0] - a[0]) * (t0 + .06 / nb * nb), a[1] + (c[1] - a[1]) * (t0 + .06)], Bq = [a[0] + (c[0] - a[0]) * (t1 - .06), a[1] + (c[1] - a[1]) * (t1 - .06)]; A[0] = a[0] + (c[0] - a[0]) * (t0 + .06 / nb); A[1] = a[1] + (c[1] - a[1]) * (t0 + .06 / nb); Bq[0] = a[0] + (c[0] - a[0]) * (t1 - .06 / nb); Bq[1] = a[1] + (c[1] - a[1]) * (t1 - .06 / nb);
             let ux = -(c[1] - a[1]) / l, uz = (c[0] - a[0]) / l; if (pip(pts, (A[0] + Bq[0]) / 2 + ux * .6, (A[1] + Bq[1]) / 2 + uz * .6)) { ux = -ux; uz = -uz; }
