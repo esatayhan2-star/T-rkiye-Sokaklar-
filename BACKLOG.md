@@ -289,3 +289,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v97
 - V-3 (ilk adım) Tophane kuzey yamacı: etek boyunca taş istinat duvarı (2,2 m) + siyah demir parmaklık (yamaç tarafındaki yol kenarını izler, viyadük dahil); yamaca ~70 sedir/çam/çınar; OSM'deki üç merdiven yoluna basamak + yeşil korkuluk.
 - Kalan V-3: yamaca yaslı beyaz otel yapısı, etekteki 1–2 katlı kiremitli evler, "30" levhalı dar sokak, kale suru, VD4 yeşil şerit korkuluğu ve süs ayağı. Arazi verisi kaba (235 m hücre): yamaç gerçekte olduğundan yumuşak.
+
+## v98
+- F1: "havada taksi" — ölçüm: arabalar yol yüzeyindeydi ama yokuşta (İnebey Cd ~%9) yatay kalıyorlardı; trafik ve park arabaları artık eğime uyuyor (±20°), yükseklik +4 cm.
+- F3: kameraya 3,2 m'den yakın yaprak kartları çizilmiyor.
+- Açık: F2 (o görünümde yaya yok), F5 (Altıparmak yükleme profili), motokurye modeli.
