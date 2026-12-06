@@ -26,6 +26,6 @@
     d.appendChild(b); d.appendChild(s);
   }
   addEventListener('load', () => {
-    fetch('data/foto_bursa.json?v=1').then(r => r.json()).then(j => { L = j; cells = {}; for (const f of L) (cells[key(f[0], f[1])] = cells[key(f[0], f[1])] || []).push(f); ui(); setInterval(tick, 1500); }).catch(() => {});
+    fetch('data/foto_bursa.json?v=2').then(r => r.json()).then(j => { L = j; cells = {}; for (const f of L) (cells[key(f[0], f[1])] = cells[key(f[0], f[1])] || []).push(f); ui(); setInterval(tick, 1500); }).catch(() => {});
   });
 })();

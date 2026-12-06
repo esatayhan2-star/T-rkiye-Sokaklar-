@@ -108,3 +108,6 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v65
 - Ağaçlar: çam (koni yerine sarkık dal kartları), selvi (ince sütun + kart), fıstık çamı (şemsiye taç kartları), palmiye (halkalı eğik gövde, 14 sarkan yaprak). QA: `agac=1` yedi türü kameranın 40 m kuzeyine dizer.
 - Sırada: yüz işaretleri → bıyık/sakal, saç halesi, AO.
+
+## v66
+- Q23: fotoğraf kartı yalnız insan içermeyen fotoğrafları gösterir. 539 kayıttan küçük resmi inen 165 tanesi yüz/profil/gövde (Haar) + HOG insan algılayıcısından geçirildi (tools/foto_yuz.py), 68 temiz çıktı; elle bakılıp 12 tanesi daha (küçük yaya, yakın plaka) çıkarıldı → 56. Küçük resmi inmemiş 374 kayıt denetlenene kadar listede değil.
