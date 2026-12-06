@@ -267,3 +267,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v94
 - G4 (ilk adım): Bursa merkezinde düz cepheli çok katlı binalara gerçek geometriyle saçak kornişi (38 cm), zemin kat üstü silme (20 cm) ve kat silmeleri (10 cm). Sınır 5200 cephe/karo.
 - Kalan G4: girintili pencere, denizlik, vitrin içi. s124 modeline standart tekerlek takılacak (düşük öncelik).
+
+## v95
+- G6: otobüs duraklarının ~%60'ında yol kenarında bekleyen belediye otobüsü (durak sağda kalacak yönde, şerit kenarında; park arabası havuzuyla aynı çarpışma). Yaya üst sınırı 32→48 (mobil 12→16).
+- Kalan: durakta bekleyen yayalar, otobüsün kalkıp gitmesi; fps gerçek cihazda ölçülmedi.

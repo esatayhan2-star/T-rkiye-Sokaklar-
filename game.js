@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 94;
+window.__qaVersion = 95;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -1258,7 +1258,10 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   for (const w of cemW) add('cemwall', w[0], w[1], w[2]);
   for (const g of graves) add(g[2] < .75 ? 'grave' : 'grave2', g[0], g[1], g[2] * 0.4 - 0.2);
   const busL = [], mL = [];
-  for (const q of PTS[24] || []) { const e = toEdge(q[0], q[1], 1.6); add('bus', e[0], e[1], e[2] + Math.PI); busL.push([e[0], e[1], e[2] + Math.PI]); if (QA && (window.__bus = window.__bus || []).length < 6) window.__bus.push([iMZ(e[1] + az).toFixed(5), iMX(e[0] + ax).toFixed(5), Math.round((e[2] + Math.PI) * 57.3)]); }
+  for (const q of PTS[24] || []) { const e = toEdge(q[0], q[1], 1.6); add('bus', e[0], e[1], e[2] + Math.PI); busL.push([e[0], e[1], e[2] + Math.PI]);
+    if (hash(Math.round(e[0]), Math.round(e[1])) < .6) { let bd = 1e9, bq = null; for (let ri = 0; ri < roadsPts.length; ri++) { const rp_ = roadsPts[ri], rd = tile.roads[ri]; if (!rd || rd.ys || rd.cls > 7 || rd.w < 6) continue; for (let i = 0; i < rp_.length - 1; i++) { const a = rp_[i], b = rp_[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((e[0] - a[0]) * dx + (e[1] - a[1]) * dz) / L2)), cx = a[0] + dx * t, cz = a[1] + dz * t, d = Math.hypot(e[0] - cx, e[1] - cz); if (d < bd) { bd = d; bq = [cx, cz, dx, dz, rd.w]; } } }
+      if (bq && bd < 14 && bd > 2) { const L = Math.hypot(bq[2], bq[3]) || 1, sx = (e[0] - bq[0]) / bd, sz = (e[1] - bq[1]) / bd, o = Math.max(1.5, bq[4] / 2 - 1.55); let hx = bq[2] / L, hz = bq[3] / L; if (-hz * sx + hx * sz < 0) { hx = -hx; hz = -hz; } // durak sağda kalacak yönde
+        (tile.parkS = tile.parkS || []).push([bq[0] + sx * o + ax, bq[1] + sz * o + az, Math.atan2(hx, -hz), .5, 'otobus']); } } /* G6: durakta bekleyen otobüs */ if (QA && (window.__bus = window.__bus || []).length < 6) window.__bus.push([iMZ(e[1] + az).toFixed(5), iMX(e[0] + ax).toFixed(5), Math.round((e[2] + Math.PI) * 57.3)]); }
   for (const q of PTS[43] || []) { const e = toEdge(q[0], q[1], 3), r = e[2] + Math.PI / 2; add('mentry', e[0], e[1], r); mL.push([e[0], e[1], r]); }
   { const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), eu = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
     const put = (list, mat, sx, sy, off, yw = 0) => { if (!list.length) return; const im = new THREE.InstancedMesh(signGeo, mat, list.length); list.forEach((b, i) => { eu.set(0, b[2], 0); qq.setFromEuler(eu); const o = new THREE.Vector3(off[0], off[1], off[2]).applyQuaternion(qq); eu.set(0, b[2] + yw, 0); qq.setFromEuler(eu); v.set(b[0] + o.x, hl(b[0], b[1]) + o.y, b[1] + o.z); sc.set(sx, sy, 1); m4.compose(v, qq, sc); im.setMatrixAt(i, m4); }); grp.add(im); };
@@ -1502,11 +1505,11 @@ function makeCar(color, type, o) { const g = Cars.make(type || 'atmaca', color, 
 // G6: kaldırım kenarına park etmiş arabalar: oyuncunun çevresindeki en yakın yuvalar için küçük bir havuz (yuvalar karoda sabit, araba tipi yuvaya bağlı)
 const KP = new Map(), KP_MAX = MOBILE ? 6 : 14;
 function kerbCars() { if (!place || typeof P == 'undefined') return; const near = [];
-  for (const t of tiles.values()) if (t.parkS) for (const s of t.parkS) { const d = Math.hypot(s[0] - P.x, s[1] - P.z); if (d < 130) near.push([d, s]); }
+  for (const t of tiles.values()) if (t.parkS) for (const s of t.parkS) { const d = Math.hypot(s[0] - P.x, s[1] - P.z); if (d < (s[4] ? 170 : 130)) near.push([s[4] ? d * .4 : d, s]); }
   near.sort((a, b) => a[0] - b[0]); const want = new Map(); for (const [d, s] of near.slice(0, KP_MAX)) want.set(Math.round(s[0]) + '_' + Math.round(s[1]), s);
   for (const [k, c] of KP) if (!want.has(k)) { S.remove(c.m); c.m.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); KP.delete(k); }
-  let made = 0; for (const [k, s] of want) if (!KP.has(k) && made < 2) { made++; const W = CAR_W.reduce((a, c) => a + c[1], 0); let n = s[3] * 2 * W % W, type = 'atmaca'; for (const [t, w] of CAR_W) if ((n -= w) < 0) { type = t; break; }
-    const m = makeCar(Cars.COLORS[Math.floor(s[3] * 977 % Cars.COLORS.length)], type); S.add(m); KP.set(k, {m, x: s[0], z: s[1], h: s[2], y: H(s[0], s[1]) + .2}); } }
+  let made = 0; for (const [k, s] of want) if (!KP.has(k) && made < 2) { made++; const W = CAR_W.reduce((a, c) => a + c[1], 0); let n = s[3] * 2 * W % W, type = 'atmaca'; for (const [t, w] of CAR_W) if ((n -= w) < 0) { type = t; break; } if (s[4]) type = s[4];
+    const m = makeCar(s[4] ? null : Cars.COLORS[Math.floor(s[3] * 977 % Cars.COLORS.length)], type); S.add(m); KP.set(k, {m, x: s[0], z: s[1], h: s[2], y: H(s[0], s[1]) + .2, bus: !!s[4]}); } }
 setInterval(kerbCars, 600);
 function randomCar(cls) { { const q = Math.random(); // toplu taşıma: geniş yolda otobüs, her yolda dolmuş/minibüs/servis
     if (q < .05 && cls <= 5) return [makeCar(null, 'otobus'), 0]; if (q < .11) return [makeCar(null, 'dolmus'), 0]; if (q < .15) return [makeCar(null, 'serce'), 0]; if (q < .18 && cls <= 6) return [makeCar(null, 'servis'), 0]; }
@@ -1586,7 +1589,7 @@ function meReady() { if (ME.photo || !window.People) return; const c = People.RE
 ME.g.visible = false; S.add(ME.g);
 let onFoot = false; const PK = {x: 0, z: 0, h: 0, y: 0, pitch: 0}; // inilen (park edilmiş) araba
 const parked = []; // daha önce bırakılan arabalar {m, x, z, h, y}
-const peds = [], PED_MAX = MOBILE ? 12 : 32;
+const peds = [], PED_MAX = MOBILE ? 16 : 48;
 function toast(t) { const e = $('st'); e.style.display = 'block'; e.textContent = t; clearTimeout(toast.k); toast.k = setTimeout(() => { e.style.display = 'none'; }, 2200); }
 function walkY(x, z) { const g = GH(x, z, P.y - .2); if (LV) return g + .2; const [d, sg] = nearRoad(x, z, 1); if (sg && sg[10] && d > .02 && d < sg[10] + .3) return g + .37; if (sg && d <= .02) return g + .2; return g + .1; }
 function freeHuman(h) { S.remove(h.g); h.g.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); }
@@ -2030,7 +2033,7 @@ function loop(now) {
       ME.g.position.set(P.x - OX, P.y, P.z - OZ); ME.g.rotation.y = -P.h; ME.g.visible = P.cam != 2; meReady(); if (ME.photo) People.pose(ME, dt, Math.abs(P.v)); }
     else { const yr = P.y - 0.15, gf = GH(P.x + Math.sin(P.h) * 2, P.z - Math.cos(P.h) * 2, yr), gb = GH(P.x - Math.sin(P.h) * 2, P.z + Math.cos(P.h) * 2, yr); P.y = GH(P.x, P.z, yr) + 0.15; P.lv = LV; lastH = H(P.x, P.z); P.pitch += (Math.atan2(gf - gb, 4) - P.pitch) * 0.3; P.pitch = Math.max(-.42, Math.min(.42, P.pitch));
     car.position.set(P.x - OX, P.y, P.z - OZ); car.rotation.order = 'YXZ'; car.rotation.x = P.pitch; car.rotation.y = -(P.h - P.slip); car.rotation.z = -P.steer * Math.min(1, Math.abs(P.v) / 40) * 0.06; }
-    for (const c of KP.values()) { c.y = H(c.x, c.z) + .2; c.m.position.set(c.x - OX, c.y, c.z - OZ); c.m.rotation.x = 0; c.m.rotation.y = -c.h; c.m.rotation.z = .02; if (!onFoot) { const dp = Math.hypot(P.x - c.x, P.z - c.z); if (dp < 2.6) { P.x += (P.x - c.x) / (dp || 1) * (2.6 - dp); P.z += (P.z - c.z) / (dp || 1) * (2.6 - dp); P.v *= .92; } } }
+    for (const c of KP.values()) { c.y = H(c.x, c.z) + .2; c.m.position.set(c.x - OX, c.y, c.z - OZ); c.m.rotation.x = 0; c.m.rotation.y = -c.h; c.m.rotation.z = c.bus ? 0 : .02; if (!onFoot) { const dp = Math.hypot(P.x - c.x, P.z - c.z); if (dp < 2.6) { P.x += (P.x - c.x) / (dp || 1) * (2.6 - dp); P.z += (P.z - c.z) / (dp || 1) * (2.6 - dp); P.v *= .92; } } }
     for (const c of parked) { c.m.position.set(c.x - OX, c.y, c.z - OZ); c.m.rotation.y = -c.h; }
     camUpdate(dt, n); sun.position.set(P.x - OX + 300, 500, P.z - OZ + 150); sun.target.position.set(P.x - OX, 0, P.z - OZ); sun.target.updateMatrixWorld();
     ground.position.set(P.x - OX, P.y - 40, P.z - OZ);
