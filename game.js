@@ -411,6 +411,11 @@ function handMosque(m, ax, az, MQ, minarets, polys) {
   // minareler: [u çarpanı (salon yarı boyu), v çarpanı, yükseklik, şerefe]
   for (const [su, sv, mh, lv] of m.mins) { const u = Math.abs(su) <= 1.05 ? su * (L / 2 + 2.5) : -L / 2 - (m.court ? m.court[0] : 10) - 2.5, v = sv * (Math.abs(su) <= 1.05 ? Wd / 2 + 2.5 : (m.court ? m.court[1] : Wd) / 2 + 2.5), [px, pz] = W2(u, v); minarets.push([px, pz, mh / (34 + 9 * lv), lv, 1]); }
 }
+// Gerçek fotoğraflardan cephe rengi (data/renk_bursa.json: [enlem, boylam, r, g, b]); 45 m içindeki sıradan binalar en yakın fotoğrafın yapı tonunu alır
+const FOTOC = {}; fetch('data/renk_bursa.json?v=1').then(r => r.json()).then(j => { for (const f of j) { const x = MX(f[1]), z = MZ(f[0]), k = Math.floor(x / 64) + '_' + Math.floor(z / 64); (FOTOC[k] = FOTOC[k] || []).push([x, z, f[2], f[3], f[4]]); } }).catch(() => {});
+function fotoCol(x, z) { let best = null, bd = 45; const cx = Math.floor(x / 64), cz = Math.floor(z / 64);
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = FOTOC[(cx + i) + '_' + (cz + j)]; if (a) for (const f of a) { const d = Math.hypot(f[0] - x, f[1] - z); if (d < bd) { bd = d; best = f; } } }
+  if (!best) return null; const c = new THREE.Color(best[2] / 255, best[3] / 255, best[4] / 255), h = {}; c.getHSL(h); return c.setHSL(h.h, Math.min(h.s, .45), Math.min(.86, Math.max(.6, h.l + .12))); }
 function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() süre dolunca yield), karo ancak bitince sahneye eklenir
   const [ox, oy] = T.o, ax = MX(ox / 1e6), az = MZ(oy / 1e6);
   const grp = new THREE.Group(); grp.userData.ax = ax; grp.userData.az = az; grp.position.set(ax - OX, 0, az - OZ);
@@ -696,7 +701,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
     const hasShop = SHOPP.some(q => q[0] > x0 - 6 && q[0] < x1 + 6 && q[1] > z0 - 6 && q[1] < z1 + 6);
     const shop = !flat && floors >= 2 && (hasShop || (urban && floors >= 3 && !SHOPP.length && hash(bi, 9) < 0.35)), gh = shop ? 3.6 : 0, h = gh + (floors - (shop ? 1 : 0)) * fh;
-    const col = lc ? new THREE.Color(lc.wall) : clk || kind == 15 ? new THREE.Color('#e3dccb') : kind == 13 ? new THREE.Color('#dcd5c7') : kind == 14 ? new THREE.Color('#cfd6da') : kind == 11 ? new THREE.Color('#ead9bd') : kind == 5 ? new THREE.Color('#ece7dc') : new THREE.Color(PAST[Math.floor(hash(bi, 13) * PAST.length)]).offsetHSL(0, 0, (hash(bi, 7) - 0.5) * 0.08);
+    const col = lc ? new THREE.Color(lc.wall) : clk || kind == 15 ? new THREE.Color('#e3dccb') : kind == 13 ? new THREE.Color('#dcd5c7') : kind == 14 ? new THREE.Color('#cfd6da') : kind == 11 ? new THREE.Color('#ead9bd') : kind == 5 ? new THREE.Color('#ece7dc') : (fotoCol(pts[0][0] + ax, pts[0][1] + az) || new THREE.Color(PAST[Math.floor(hash(bi, 13) * PAST.length)])).offsetHSL(0, 0, (hash(bi, 7) - 0.5) * 0.08);
     const scol = new THREE.Color('#ffffff'), G = flat ? W[3] : W[Math.floor(hash(bi, 3) * 3)];
     let per = 0; const hs = pts.map(q => hl(q[0], q[1])), b0 = Math.min(...hs) - 1.5, b1 = Math.max(...hs);
     for (let i = 0; i < pts.length; i++) {
