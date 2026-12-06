@@ -34,7 +34,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 80;
+window.__qaVersion = 81;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -460,7 +460,7 @@ const HAND = [
   {n: 'Şehzade Camii', lat: 41.01379, lon: 28.95718, q: 151, hall: [38, 38, 18], D: 19, H: 37, semi: 4, turrets: 4, court: [38, 38], pdomes: 16, mins: [[-1, 1, 56, 2], [-1, -1, 56, 2]]},
   {n: 'Mihrimah Sultan Camii', lat: 41.02917, lon: 28.93583, q: 151, hall: [26, 26, 27], D: 20, H: 37, semi: 0, turrets: 4, tallTurrets: 1, court: [32, 40], pdomes: 7, mins: [[-1, 1, 51, 1]]},
   {n: 'Ortaköy Camii', lat: 41.04733, lon: 29.02681, q: 160, hall: [18, 18, 14], D: 12, H: 25, semi: 0, mins: [[-1, 1, 40, 1], [-1, -1, 40, 1]]},
-  {n: 'Bursa Ulu Camii', lat: 40.18389, lon: 29.06194, q: 155, hall: [56, 68, 12], grid: [4, 5], gridD: 10.5, lead: '#8a8f94', ribs: 8, plaza: 18, drumC: '#b0a898', lantern: [1, 2], mins: [[-1, 1, 45, 2], [-1, -1, 39, 1]]},
+  {n: 'Bursa Ulu Camii', lat: 40.18389, lon: 29.06194, q: 155, hall: [56, 68, 12], grid: [4, 5], gridD: 10.5, lead: '#8a8f94', ribs: 8, plaza: 18, drumC: '#b0a898', lantern: [1, 2], park: [-26, 34, -38, -64], mins: [[-1, 1, 45, 2], [-1, -1, 39, 1]]},
   {n: 'Sabancı Merkez Camii', lat: 36.99139, lon: 35.33417, q: 172, hall: [70, 70, 26], D: 32, H: 54, semi: 4, turrets: 4, court: [60, 70], pdomes: 26, mins: [[1, 1, 99, 3], [1, -1, 99, 3], [-1, 1, 99, 3], [-1, -1, 99, 3], [-3, 1, 75, 2], [-3, -1, 75, 2]]},
   {n: 'Eyüp Sultan Camii', lat: 41.04795, lon: 28.93379, q: 151, hall: [32, 32, 18], D: 17.5, H: 31, semi: 0, turrets: 4, court: [35, 45], pdomes: 14, mins: [[-1, 1, 52, 2], [-1, -1, 52, 2]]},
   {n: 'Üç Şerefeli Cami', lat: 41.67806, lon: 26.5535, q: 145, hall: [26, 64, 16], D: 24, H: 28, semi: 0, side: 1, court: [40, 64], pdomes: 22, mins: [[-2.5, 1, 67, 3], [-2.5, -1, 55, 2], [-1, 1, 45, 1], [-1, -1, 45, 1]]},
@@ -509,6 +509,13 @@ function handMosque(m, ax, az, MQ, minarets, polys, TX) {
       lay(1.5, 6.6, ph * .86, '#d9cfb4'); lay(1.42, 5.6, ph * .8, '#c3b795'); lay(1.34, 4.7, ph * .74, '#a99c7a'); lay(1.26, 3.9, ph * .68, '#8d8163'); // niş kademeleri (koyulaşarak derinlik)
       const dh = Math.min(4.4, ph * .4); box(-L / 2 - 1.75, 0, .12, 3.5, base, base + dh + .5, '#cfc4a8'); box(-L / 2 - 1.86, -.82, .12, 1.56, base, base + dh, '#5d3d22'); box(-L / 2 - 1.86, .82, .12, 1.56, base, base + dh, '#553720'); box(-L / 2 - 1.93, 0, .06, .08, base, base + dh, '#2c1c10');
       for (const sv of [-.82, .82]) for (const yy of [.28, .62]) box(-L / 2 - 1.93, sv, .05, 1.1, base + dh * yy, base + dh * yy + dh * .22, '#6f4a2b'); box(-L / 2 - 1.8, 0, .1, 3.3, base + dh + .55, base + dh + 1.25, '#3f4b3c'); box(-L / 2 - 1.86, 0, .05, 2.8, base + dh + .72, base + dh + 1.08, '#c9a84f'); } }
+  if (m.park) { const [u0, u1, v0, v1] = m.park, uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, pl = u1 - u0, pw = Math.abs(v1 - v0), yb = base + .16; // Havuzlu Park: uzun fıskiyeli havuz, taş yollar, çiçek tarhları, banklar, lambalar
+    const pb = (u, v, l, w, y0, y1, c) => { const [px, pz] = W2(u, v); MQ.push([BX(l, y1 - y0, w), c, px, yb + (y0 + y1) / 2, pz, 0, 0, ry]); };
+    pb(uc, vc, pl, pw, -6, 0, '#b9b2a4'); pb(uc, vc, pl * .7 + .8, 5.8, 0, .45, '#d8d2c4'); pb(uc, vc, pl * .7, 5, .3, .47, '#4f9fb8');
+    for (let k = 0; k < 9; k++) { const u = uc + (k - 4) * pl * .075, [px, pz] = W2(u, vc); MQ.push([CY(.05, .09, 2.4, 6), '#eef7fa', px, yb + 1.6, pz], [CO(.5, .9, 8), '#dff0f5', px, yb + 2.5, pz, Math.PI, 0, 0]); }
+    for (const sv of [-1, 1]) { for (let k = 0; k < 4; k++) { const u = u0 + (k + .5) * pl / 4, v = vc + sv * (pw / 2 - 3.2); pb(u, v, pl / 4 - 3, 3, 0, .25, '#6b4a2f'); pb(u, v, pl / 4 - 3.4, 2.6, .25, .42, '#3f7d34'); for (let q = 0; q < 5; q++) pb(u + (q - 2) * (pl / 4 - 4.4) / 5, v + (q % 2 ? .5 : -.5), .9, .9, .42, .58, ['#d24b6a', '#f0c330', '#e8e4f0', '#c2416b', '#f28a2e'][(k + q) % 5]); }
+      for (let k = 0; k < 3; k++) { const u = u0 + (k + 1) * pl / 4, v = vc + sv * 4.6; pb(u, v, 1.8, .45, .42, .5, '#8a6a45'); pb(u, v + sv * .2, 1.8, .06, .5, .95, '#8a6a45'); pb(u - .75, v, .08, .4, 0, .42, '#3c3f43'); pb(u + .75, v, .08, .4, 0, .42, '#3c3f43'); }
+      for (let k = 0; k < 3; k++) { const [px, pz] = W2(u0 + (k + .5) * pl / 3, vc + sv * 7.2); MQ.push([CY(.06, .09, 4, 6), '#2f3336', px, yb + 2, pz], [SP(.24), '#f6edc8', px, yb + 4.15, pz]); } } }
   polys.push([W2(-L / 2, -Wd / 2), W2(L / 2, -Wd / 2), W2(L / 2, Wd / 2), W2(-L / 2, Wd / 2)]);
   if (m.buttress) for (const sv of [1, -1]) for (const su of [-.33, .33]) box(su * L, sv * (Wd / 2 + 3), 7, 6, base - 2, top + 6);
   if (m.grid) { const [nu, nv] = m.grid, R = m.gridD / 2; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const u = -L / 2 + (i + .5) * L / nu, v = -Wd / 2 + (j + .5) * Wd / nv;
@@ -764,6 +771,10 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     tile.gmLum = null; }
   for (const [c, tk] of [[20, 'S'], [39, 'C'], [40, 'Y'], [42, 'Z']]) for (const q of PTS[c] || []) if (trees.length < 1500) trees.push([q[0], q[1], 0.8 + hash(q[0] | 0, q[1] | 0) * 0.5, tk]);
   for (const [k, ps] of LNS) if (k == 5) for (const q of densify(ps, 8)) if (trees.length < 1500) trees.push([q[0], q[1], 0.75 + hash(q[0] | 0, q[1] | 0) * 0.4, 'R']);
+  { const [tx, ty] = key.split('_').map(Number), n = 2 ** 14, tb = [((tx / n) - 0.5) * TWOPI_RE - ax, ((ty / n) - 0.5) * TWOPI_RE - az, (((tx + 1) / n) - 0.5) * TWOPI_RE - ax, (((ty + 1) / n) - 0.5) * TWOPI_RE - az];
+    for (const m of HAND) if (m.park) { const b = m.q * Math.PI / 180, dx = Math.sin(b), dz = -Math.cos(b), cx = m.x - ax, cz = m.z - az; if (Math.abs(cx) > 3000 || Math.abs(cz) > 3000) continue; const [u0, u1, v0, v1] = m.park; // park ağaçları: çınar ve ıhlamur sırası
+      for (const v of [v0 + 1.5, v1 - 1.5]) for (let k = 0; k < 6; k++) { const u = u0 + (k + .5) * (u1 - u0) / 6, x = cx + u * dx - v * dz, z = cz + u * dz + v * dx; if (x >= tb[0] && x < tb[2] && z >= tb[1] && z < tb[3]) trees.push([x, z, 1 + hash(k, v | 0) * .3, 'S']); } }
+  }
   if (trees.length) { // tür: S sokak, R sıra, P park, F yaprak orman, C iğne yapraklı, M karışık, Y palmiye, Z servi
     const TL = {}; trees.forEach(t => { const h = hash(t[0] * 7 | 0, t[1] * 3 | 0); let k;
       if (t[3] == 'Y') k = 'palm'; else if (t[3] == 'Z') k = 'cypress';

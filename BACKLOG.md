@@ -178,3 +178,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - v78 yapıtta yayınlandı (yönetici onayı).
 - U5: Ulu Cami'nin 75 m çevresindeki bütün building=roof sundurmaları çizilmez (kubbelerin önünden geçen kiriş). U2b: kasnaklar %15 koyu.
 - Açık: U4b (Atatürk Cd güneyi ve cami doğusundaki çim).
+
+## v81 (Pages'te; onay bekliyor)
+- v80 yapıtta yayınlandı (yönetici onayı).
+- Havuzlu Park (Ulu Cami doğusu): taş zemin, uzun fıskiyeli havuz (9 jet), çiçek tarhları, banklar, lambalar, iki sıra ağaç. Elle yerleşim (cami eksenine göre), OSM park sınırı kullanılmadı.
+- Açık: parkın güneyinde ve Atatürk Cd güneyinde kalan çim; ağaç türü (çınar/ıhlamur ayrımı yok).
