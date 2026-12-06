@@ -311,3 +311,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v102
 - V-3: yamaca yaslı beyaz otel (9 kat, koyu pencere bantları, çatıda "OTEL"), istinat duvarının yamaç tarafında ~40.1884,29.0583'e en yakın duvar parçasının arkasında. Etekte 2 katlı kiremitli ev sırası (en çok 7, 29.0586–29.0596 arası duvar boyunca) — görüntüde doğrulanmadı.
 - Kale suru: koyu taş etek bandı, ara silme, koyu başlık, düzensiz mazgal yükseklikleri, güney ucunda yıkık kademe.
+
+## v103
+- Etek evleri: kural gevşetildi (yoldan ≥3 m, tüm duvar boyunca, en çok 8), OSM bina ayak izleriyle çakışma denetimi eklendi (otel için de) — görüntüde doğrulandı.
+- Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
+- Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
