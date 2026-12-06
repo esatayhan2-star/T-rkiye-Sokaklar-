@@ -22,6 +22,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 
 - v47: yapraklı ağaçlar (çınar, ıhlamur, geniş yapraklı) top yerine yaprak dokulu kart kümeleri, gölge düşürüyor; QA kamerasında oyuncu aracı gizli. Kozalaklı, servi ve palmiye eski biçimde.
 
+- v48: çatı eşyaları (su deposu, güneş enerjili termosifon, çanak anten, klima dış ünitesi) ve parapet; karo başına en çok 500 bina. Çatı dokusu hâlâ düz renk.
+
 ## Sürüyor
 1. Serbest lisanslı fotoğraf indirme (Bursa, 1.995 fotoğraf; arka planda, bekçi süreçli; Wikimedia 429 ile yavaşlatıyor)
 

@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 47; // QA: denenen yapının sürümü
+window.__qaVersion = 48; // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
   setInterval(() => { const c = typeof cam != 'undefined' && cam ? cam.position : null; if (!c) return; const x = Math.round(c.x / 10) * 10, z = Math.round(c.z / 10) * 10; sun.target.position.set(x, 0, z); sun.target.position.y = Math.max(0, c.y - 30); sun.position.set(x + 210, sun.target.position.y + 420, z + 105);
@@ -698,7 +698,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   const CLK = (T.m || []).filter(m => m[0] == 48).map(m => { const q = decode(m, 2, ox, oy)[0]; return q ? [q[0] - ax, q[1] - az, 0] : null; }).filter(Boolean);
   const LANDC = []; // Yeşil Türbe: firuze çini
   const SHOPP = []; for (let c = 1; c <= 11; c++) for (const q of PTS[c] || []) SHOPP.push([q[0], q[1], c]);
-  const BL = [], domes = [], MQ = [], minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
+  let roofN = 0; const BL = [], domes = [], MQ = [], minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
   // 3D bina parçaları (OSM building:part): gerçek kubbe, minare, kule ölçüleri
   const QP = (T.q || []).map(q => { const pts = decode(q, 6, ox, oy).map(p => [p[0] - ax, p[1] - az]); let cx = 0, cz = 0; for (const p of pts) { cx += p[0]; cz += p[1]; } return {q, pts, cx: cx / pts.length, cz: cz / pts.length}; }).filter(o => o.pts.length >= 3);
   const cupolas = [], cones = [];
@@ -778,6 +778,14 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
         else if (flat) wall(W[3], a, c, y0, b1 + h, u0, u1, 0, .001, col); else wall(G, a, c, y0, b1 + h, u0, u1, 0, (b1 + h - y0) / 3, col); per2 += l; } }
     const rcol = kind == 13 || kind == 14 ? new THREE.Color('#8e9398') : kind == 11 ? new THREE.Color('#8c4f34') : kind == 5 ? new THREE.Color('#7d8a94') : hash(bi, 11) < 0.35 ? new THREE.Color('#b0553c') : new THREE.Color().setHSL(0, 0, 0.5 + hash(bi, 5) * 0.2);
     flatPoly(pts, holes, () => b1 + h, rcol, true);
+    if (![5, 9, 10, 11, 12, 13, 14, 15].includes(kind) && !lc && !b.noProc && h >= 6 && area > 70 && roofN < 500) { roofN++; // çatı eşyaları: su deposu, güneş enerjili termosifon, çanak anten, klima dış ünitesi, parapet
+      const top = b1 + h, n = 2 + (hash(bi, 21) * 4 | 0), R = Math.sqrt(area) * .32;
+      if (pts.length <= 8) for (let i = 0; i < pts.length; i++) { const a = pts[i], c = pts[(i + 1) % pts.length], l = Math.hypot(c[0] - a[0], c[1] - a[1]); if (l > 1) MQ.push([BX(l, .55, .18), '#b9b6ae', (a[0] + c[0]) / 2, top + .27, (a[1] + c[1]) / 2, 0, 0, -Math.atan2(c[1] - a[1], c[0] - a[0])]); }
+      for (let k = 0; k < n; k++) { const an = hash(bi, 30 + k) * 6.283, rr = (.25 + hash(bi, 40 + k) * .75) * R, x = cx + Math.cos(an) * rr, z = cz + Math.sin(an) * rr; if (!pip(pts, x, z)) continue; const t = hash(bi, 50 + k), ry = hash(bi, 60 + k) * 6.283;
+        if (t < .3) MQ.push([CY(.5, .5, 1.1, 10), t < .15 ? '#e8e8e4' : '#3d6fa8', x, top + 1.05, z], [BX(1, .5, 1), '#8a8a86', x, top + .25, z]);
+        else if (t < .6) MQ.push([BX(1.9, .06, 1.1), '#1f2a3a', x, top + .7, z, .6, 0, 0], [CY(.24, .24, 1.7, 8), '#d9d9d6', x, top + 1.15, z - .45, 0, Math.PI / 2], [BX(1.7, .5, .05), '#8a8a86', x, top + .25, z - .35]);
+        else if (t < .8) MQ.push([CY(.38, .38, .04, 12), '#d5d5d2', x, top + .8, z, 1.1, 0, ry], [CY(.03, .03, .8, 5), '#777', x, top + .4, z]);
+        else MQ.push([BX(.85, .6, .34), '#e3e3df', x, top + .3, z, 0, 0, ry]); } }
     if ((kind == 15 || lc) && area > 8 && !b.noProc) { // türbe: kasnak + kubbe + alem
       const top = b1 + h, r = Math.max(1.6, Math.min(11, Math.sqrt(area) * .44)), dc = lc ? lc.dome : '#7f8b94';
       MQ.push([CY(r * 1.0, r * 1.05, r * .38, 8), lc ? lc.wall : '#e3dccb', cx, top + r * .19, cz], [new THREE.SphereGeometry(r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), dc, cx, top + r * .38, cz], [CY(.05, .05, .9), '#d4a83a', cx, top + r * 1.38 + .4, cz], [SP(.16), '#d4a83a', cx, top + r * 1.38 + .2, cz]); }
