@@ -183,3 +183,4 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - v80 yapıtta yayınlandı (yönetici onayı).
 - Havuzlu Park (Ulu Cami doğusu): taş zemin, uzun fıskiyeli havuz (9 jet), çiçek tarhları, banklar, lambalar, iki sıra ağaç. Elle yerleşim (cami eksenine göre), OSM park sınırı kullanılmadı.
 - Açık: parkın güneyinde ve Atatürk Cd güneyinde kalan çim; ağaç türü (çınar/ıhlamur ayrımı yok).
+- Sıra (yönetici, B serisinden sonra): 2–3 CC0/CC-BY iskeletli, yürüme döngülü insan modeli indir (Sketchfab ya da Mixamo uyumlu CC0), yeniden hedefle, yüzlerimizi işle; kullanıcının öbür oturumuyla paylaşılabilir tut.
