@@ -580,7 +580,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     for (const p of pts) { const k = Math.round(p[0] * 2) + ',' + Math.round(p[1] * 2); nodeCount.set(k, (nodeCount.get(k) || 0) + 1); }
     const z = RZ && RZ[ri]; let bh = null;
     if (z) { let d = 0; bh = pts.map((q, i) => { if (i) d += Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]); return (z[0] & 1 ? 0 : hl(q[0], q[1])) + prof(z, d); }); pgAdd(ri, pts, bh, roadW(r) / 2 + 0.3); }
-    roadsH.push(bh); } }
+    roadsH.push(bh); if (QA.nokta) { const [la, lo] = QA.nokta.split(',').map(Number), X = MX(lo) - ax, Z = MZ(la) - az; let dm = 1e9; for (const q of pts) dm = Math.min(dm, Math.hypot(q[0] - X, q[1] - Z)); if (dm < 70) console.log('ZEB YOL', ri, 'sınıf', r[0], 'bayrak', r[4], 'profil', z ? JSON.stringify(z).slice(0, 60) : '-', 'uzaklık', dm | 0, 'uçlar', iMZ(pts[0][1] + az).toFixed(5), iMX(pts[0][0] + ax).toFixed(5), iMZ(pts[pts.length - 1][1] + az).toFixed(5), iMX(pts[pts.length - 1][0] + ax).toFixed(5), bh ? 'h ' + (Math.max(...bh) - hl(pts[0][0], pts[0][1])).toFixed(1) : ''); } } }
   const quad = (G, a, b, c, d, u0, u1) => { const o = G.p.length / 3; G.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2]); if (u0 == null) G.u.push(0, 0, 1, 0, 1, 1, 0, 1); else G.u.push(u0, a[1] / 4, u1, b[1] / 4, u1, c[1] / 4, u0, d[1] / 4); G.i.push(o, o + 1, o + 2, o, o + 2, o + 3); };
   // profilli yolun yapısı: köprü tabliyesi + ayak, dolgu duvarı, korkuluk; zeminin altında istinat duvarı ya da tünel tüpü
   const structure = (r, pts, w, bh, z, id) => { const n = pts.length, tun = (r[4] & 2) && (z[0] & 1), brg = (z[0] & 1) && !tun, hw = w / 2 + 0.3, E = [], flag = [], cu = [0];
