@@ -162,3 +162,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - U3 (kısmi): taş meydan 7→18 m, etek 9 m derin (yamaçta havada kalmaz). Kademeli meydan kenarı yapılmadı.
 - U6: minareler kuzey köşelerde; batı 45 m 2 şerefe, doğu 39 m 1 şerefe.
 - U7: cami izlerinin 25 m çevresine dolgu bina konmaz.
+
+## v78 (Pages'te; onay bekliyor)
+- B serisi: veri overrides/bursa.json'a taşındı (nesne biçimi; osm_id alanı şimdilik boş, karolarda OSM kimliği yok; seçim pano ışınıyla). Yeni alanlar: s pencere düzeni (0 tek, 1 balkon kapılı, 2 bant), d zemin kat dükkân.
+- Yapıt yayınında data/bina_bursa.json kaldırılacak.
+- Açık: aks sayısı/pencere dizilişi bina başına, çıkma, klima; merkezdeki bütün panoların işlenmesi; osm_id eşlemesi (pbf taraması).

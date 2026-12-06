@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 77;
+window.__qaVersion = 78;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -541,7 +541,7 @@ function handMosque(m, ax, az, MQ, minarets, polys, TX) {
 // Gerçek fotoğraflardan cephe rengi (data/renk_bursa.json: [enlem, boylam, r, g, b]); 45 m içindeki sıradan binalar en yakın fotoğrafın yapı tonunu alır
 const FOTOC = {}; fetch('data/renk_bursa.json?v=1').then(r => r.json()).then(j => { for (const f of j) { const x = MX(f[1]), z = MZ(f[0]), k = Math.floor(x / 64) + '_' + Math.floor(z / 64); (FOTOC[k] = FOTOC[k] || []).push([x, z, f[2], f[3], f[4]]); } }).catch(() => {});
 // Gerçek fotoğraftan cephe dokusu (data/cephe_bursa.json: [enlem, boylam, dosya, genişlik m, yükseklik m, başlık, yazar, lisans]); fotoğraf noktasına en yakın bina duvarına giydirilir
-let CEPHE = []; const CEPHEP = fetch('data/bina_bursa.json?v=1').then(r => r.json()).then(j => { CEPHE = j.map(f => ({x: MX(f[1]), z: MZ(f[0]), px: MX(f[1]), pz: MZ(f[0]), yaw: f[2], dx: Math.sin(f[2] * Math.PI / 180), dz: -Math.cos(f[2] * Math.PI / 180), kk: Math.cos(f[0] * Math.PI / 180), o: f[3]})); }).catch(() => {}), cepheMats = {};
+let CEPHE = []; const CEPHEP = fetch('overrides/bursa.json?v=1').then(r => r.json()).then(j => { CEPHE = j.b.map(f => ({x: MX(f.lon), z: MZ(f.lat), px: MX(f.lon), pz: MZ(f.lat), yaw: f.yaw, dx: Math.sin(f.yaw * Math.PI / 180), dz: -Math.cos(f.yaw * Math.PI / 180), kk: Math.cos(f.lat * Math.PI / 180), o: f})); }).catch(() => {}), cepheMats = {};
 const cepheMat = f => cepheMats[f] || (cepheMats[f] = (() => { const t = new THREE.TextureLoader().load('tex/cephe/' + f); t.wrapS = THREE.RepeatWrapping; t.anisotropy = MAXANI; return new THREE.MeshLambertMaterial({map: t, side: THREE.DoubleSide, emissive: new THREE.Color(.3, .3, .3), emissiveMap: t}); })());
 function fotoCol(x, z) { let best = null, bd = 45; const cx = Math.floor(x / 64), cz = Math.floor(z / 64);
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = FOTOC[(cx + i) + '_' + (cz + j)]; if (a) for (const f of a) { const d = Math.hypot(f[0] - x, f[1] - z); if (d < bd) { bd = d; best = f; } } }
@@ -911,10 +911,10 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     if (kind == 11) { flat = true; if (floors > 3) floors = 3; }
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
     const hasShop = SHOPP.some(q => q[0] > x0 - 6 && q[0] < x1 + 6 && q[1] > z0 - 6 && q[1] < z1 + 6);
-    const shop = !flat && floors >= 2 && (hasShop || (urban && floors >= 3 && !SHOPP.length && hash(bi, 9) < 0.35)), plainK = !(kind == 13 || kind == 14 || kind == 5 || kind == 9 || kind == 10 || kind == 11 || kind == 15 || clk), resG = !shop && !flat && urban && floors >= 3 && plainK && !b.noProc, gh = shop ? 3.6 : resG ? 3 : 0, h = gh + (floors - (shop || resG ? 1 : 0)) * fh;
+    const shop = ov && ov.d != null && !flat ? !!ov.d && floors >= 2 : !flat && floors >= 2 && (hasShop || (urban && floors >= 3 && !SHOPP.length && hash(bi, 9) < 0.35)), plainK = !(kind == 13 || kind == 14 || kind == 5 || kind == 9 || kind == 10 || kind == 11 || kind == 15 || clk), resG = !shop && !flat && urban && floors >= 3 && plainK && !b.noProc, gh = shop ? 3.6 : resG ? 3 : 0, h = gh + (floors - (shop || resG ? 1 : 0)) * fh;
     const col = lc ? new THREE.Color(lc.wall) : clk || kind == 15 ? new THREE.Color('#e3dccb') : kind == 13 ? new THREE.Color('#dcd5c7') : kind == 14 ? new THREE.Color('#cfd6da') : kind == 11 ? new THREE.Color('#ead9bd') : kind == 5 ? new THREE.Color('#ece7dc') : (fotoCol(pts[0][0] + ax, pts[0][1] + az) || new THREE.Color(PAST[Math.floor(hash(bi, 13) * PAST.length)])).offsetHSL(0, 0, (hash(bi, 7) - 0.5) * 0.08);
     if (ov && ov.c) col.set(ov.c);
-    const scol = new THREE.Color('#ffffff'), G = flat ? W[3] : W[Math.floor(hash(bi, 3) * 3)];
+    const scol = new THREE.Color('#ffffff'), G = flat ? W[3] : W[ov && ov.s != null ? ov.s : Math.floor(hash(bi, 3) * 3)];
     let per = 0; const hs = pts.map(q => hl(q[0], q[1])), hmn = Math.min(...hs), hmx = Math.max(...hs), b0 = hmn - 1.5, b1 = Math.max(hmx - 1.2, hmn + (hmx - hmn) * .65), plc = new THREE.Color('#8d877d'); // eğimde bina yamaca biraz gömülür; görünen taban nötr taş tonu
     let entI = 0; { let bl = 0; for (let i = 0; i < pts.length; i++) { const c = pts[(i + 1) % pts.length], l = Math.hypot(c[0] - pts[i][0], c[1] - pts[i][1]); if (l > bl) { bl = l; entI = i; } } }
     for (let i = 0; i < pts.length; i++) {
