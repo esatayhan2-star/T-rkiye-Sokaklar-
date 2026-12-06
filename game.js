@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 120;
+window.__qaVersion = 121;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -898,7 +898,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     if (QA.dbg) console.log('ZEB KERB', key, [0, 1, 2, 3, 4].map(q => KERB.filter(k => k[4] == q).length).join(' '), 'park', (tile.parkS || []).length, 'ağaç', trees.length);
     { let nk = 0; for (const k of KERB) if (k[4] == 1 && nk++ < 1100 && vyD(k[0], k[1]) > 8) trees.push([k[0], k[1], .8 + k[5] * .35, 'S']); } }
  const MQ0 = [];
-  if (Math.hypot(ax + 1200 - MX(29.063), az + 1200 - MZ(40.185)) < 4500 && QA.noada != '1') { /* V-8: kavşak adaları — yolların (kaldırım dahil) çevrelediği 10–600 m² boşluklar bordürlü, çimli, şimşirli, çiçekli ada olur */
+  if (Math.hypot(ax + 1200 - MX(29.063), az + 1200 - MZ(40.185)) < 4500 && QA.ada == '1') { /* V-8 (varsayılan kapalı; ada=1 ile açılır — düzgün kenar ve hız düzeltilene kadar): kavşak adaları — yolların (kaldırım dahil) çevrelediği 10–600 m² boşluklar bordürlü, çimli, şimşirli, çiçekli ada olur */
     const tA0 = performance.now(); const W14 = TWOPI_RE / 2 ** 14, N = Math.min(2048, Math.ceil(W14 / 1.5)), k = N / W14, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.lineCap = 'round'; g.lineJoin = 'round';
     g.fillStyle = g.strokeStyle = '#00f'; g.lineWidth = 3 * k; for (const b of T.b || []) { const q = decode(b, 1, ox, oy); if (q.length < 3) continue; g.beginPath(); q.forEach((p, i) => i ? g.lineTo((p[0] - ax) * k, (p[1] - az) * k) : g.moveTo((p[0] - ax) * k, (p[1] - az) * k)); g.closePath(); g.fill(); g.stroke(); }
     for (const [k0, ps] of LNS) { const kk = k0 > 20 ? k0 - 20 : k0; if (kk < 7 || kk > 10 || ps.length < 2) continue; g.lineWidth = 5 * k; g.beginPath(); ps.forEach((p, i) => i ? g.lineTo(p[0] * k, p[1] * k) : g.moveTo(p[0] * k, p[1] * k)); g.stroke(); }

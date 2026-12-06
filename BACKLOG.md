@@ -317,6 +317,11 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v121 — kavşak adaları varsayılan kapalı
+
+- Yönetici v119'u reddetti (kare kare görünüm, rampa altına taşma, +%30 yükleme). Adalar `ada=1` ile açılır, varsayılan kapalı.
+- Açmadan önce gereken: marching squares + Douglas–Peucker (~0,5 m) + 0,3 m içe çekme ile düzgün kenar; tabliye/rampa izdüşümü + 1 m içinde ada yok; 25 m² altı ve 2,5 m'den dar şeritler atılır; çokgenler karo verisine önceden yazılır ya da çalışma süresi < 0,1 s/karo.
+
 ## v120 — cumbalı sıra cilası
 
 - Zemin kat: ışıklı vitrin (kayıtlı), renkli alınlık, tente çeşidi (tam boy / vitrin boyu / yok). Çıkma altı koyu + 5 ahşap payanda. Her üç evden birinde ince koyu kepenk.
