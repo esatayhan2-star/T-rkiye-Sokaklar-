@@ -317,6 +317,14 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v116 — V-6: viyadük inişi (Altıparmak / Cemal Nadir)
+
+- Yamaçtaki penceresiz kutu ev sırası kaldırıldı. Yerine tramvay kaldırımına bitişik 11 yapılık 3 katlı cumbalı sıra (üst katlar 0,8 m çıkma, saçak, kırma kiremit çatı, iki kanatlı dik pencereler, zeminde dükkân, 8 renk); doğu ucunda krem taş, kemerli revaklı köşe yapısı + demir balkon. OSM'de bu adada bina yok; sıra elle, 2026 sokak görüntülerine göre (yalnız başvuru).
+- Otel: arka ve yan cephelerde de pencere bantları ve dikmeler.
+- İniş düz kavşak: zemindeki yaklaşımda korkuluk/yeşil-beyaz bordür yok (yükseklik < 0,6 m); tramvay profili 29.0580'e kadar zeminle hemyüz, yükselme sonra başlıyor.
+- Katener: çekirdekte kırmızı tramvay şeridi boyunca ~30 m'de bir direk + konsol, taşıyıcı ve temas teli.
+- Açık: OSM profiline göre tramvay 29.0590'da 4,2 m'ye çıkıyor (viyadük); gerçekte çıkıp çıkmadığı sokak görüntüsünden doğrulanmalı. Kavşak adaları (çit, şimşir), reklam panosu, projektör direği, tuğla cami bahçesi yapılmadı.
+
 ## v115 — R1d: eksen kaydırma, cami kavşağı, yamaç mahallesi dolgusu
 
 - Ekseni cepheye 4,2 m'den yakın yol noktası boş tarafa kayar (en çok 4 m; yalnız konuma bağlı, kavşak düğümü ortak kayar; karo kenarına 10 m kala sıfıra iner). Çekirdek sayım: taşıt yoluna giren OSM binası 2056 → 539 (v114) → 255 / 5644. 2924 nokta kaydı.
