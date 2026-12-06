@@ -55,7 +55,7 @@ const tTwo = ctex(256, 1024, (g, w, h) => { asph(g, w, h); LN(g, 6, 0, 5, h); LN
 const tOne = ctex(256, 1024, (g, w, h) => { asph(g, w, h); LN(g, 6, 0, 5, h); LN(g, w - 11, 0, 5, h); LN(g, w / 3 - 2, 0, 5, h * .4); LN(g, 2 * w / 3 - 2, 0, 5, h * .4); });
 const tMot = ctex(256, 1024, (g, w, h) => { asph(g, w, h); LN(g, 8, 0, 7, h); LN(g, w - 15, 0, 7, h); LN(g, w / 4 - 2, 0, 5, h * .4); LN(g, 3 * w / 4 - 2, 0, 5, h * .4); LN(g, w / 2 - 2, 0, 5, h * .4); });
 const tPlain = ctex(128, 128, asph);
-const tWalk = ctex(256, 256, (g, w, h) => { if (PHOTO.pav) { g.drawImage(PHOTO.pav, 0, 0, w, h); return; } g.fillStyle = '#6f6b66'; g.fillRect(0, 0, w, h); // kilit parke taşı
+const tWalk = ctex(256, 256, (g, w, h) => { if (PHOTO.pav) { g.filter = 'grayscale(.82) brightness(1.22) contrast(.9)'; g.drawImage(PHOTO.pav, 0, 0, w, h); g.filter = 'none'; return; } g.fillStyle = '#6f6b66'; g.fillRect(0, 0, w, h); // kilit parke taşı
   for (let y = 0; y < h; y += 16) for (let x = -16; x < w; x += 32) { const o = (y / 16) % 2 ? 16 : 0, v = 150 + Math.random() * 30, r = Math.random() < .12; g.fillStyle = r ? `rgb(${v - 10},${v - 60},${v - 70})` : `rgb(${v},${v - 4},${v - 10})`; g.fillRect(x + o + 1, y + 1, 30, 14); }
   for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .12})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
 const tKerb = ctex(64, 256, (g, w, h) => { if (PHOTO.kerb) { g.drawImage(PHOTO.kerb, 0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 64) { g.fillStyle = '#7e7a73'; g.fillRect(0, y, w, 2); } return; } g.fillStyle = '#c9c6bf'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 64) { g.fillStyle = '#8e8a83'; g.fillRect(0, y, w, 2); } for (let i = 0; i < 800; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .15})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
@@ -213,6 +213,13 @@ function densify(pts, step) { const o = [pts[0]]; for (let i = 1; i < pts.length
 const mkGround = () => { const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 2, 2); const t = new THREE.Texture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MAXANI; t.needsUpdate = true; return t; };
 const terrTexU = mkGround(), terrTexR = mkGround();
 const terrMat = new THREE.MeshLambertMaterial({vertexColors: true, map: terrTexR}), terrMatU = new THREE.MeshLambertMaterial({vertexColors: true, map: terrTexU});
+// bağlama göre zemin: karo maskesi (bina ve yol çevresi = parke, boş parsel = çim); gerekiyorsa arazi kesimi de aynı gölgelendiricide
+function groundMat(mask, cut, sx, sz) { const k = terrMatU.clone();
+  k.onBeforeCompile = sh => { sh.uniforms.tGm = {value: mask}; sh.uniforms.tGr = {value: terrTexR}; sh.uniforms.tGmS = {value: new THREE.Vector2(sx, sz)}; if (cut) sh.uniforms.tCut = {value: cut};
+    sh.vertexShader = 'varying vec2 vGm;uniform vec2 tGmS;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGm = position.xz * tGmS;');
+    sh.fragmentShader = 'varying vec2 vGm;uniform sampler2D tGm;uniform sampler2D tGr;' + (cut ? 'uniform sampler2D tCut;' : '') + '\n' + sh.fragmentShader.replace('void main() {', 'void main() {' + (cut ? '\nif (texture2D(tCut, vGm).r > .5) discard;' : ''))
+      .replace('#include <map_fragment>', 'float gm = smoothstep(.3, .6, texture2D(tGm, vGm).r);\nvec4 tp = mapTexelToLinear(texture2D(map, vUv)); vec4 tg = mapTexelToLinear(texture2D(tGr, vUv * .3333));\ndiffuseColor *= mix(tg * vec4(.84, .97, .66, 1.), tp, gm);'); };
+  k.customProgramCacheKey = () => 'gm' + (cut ? 1 : 0); return k; }
 const SAND = new THREE.Color('#d9c89a');
 const seaTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#2f78b5'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.25})`; g.fillRect(Math.random() * w, Math.random() * h, 6 + Math.random() * 14, 2); } }); seaTex.repeat.set(30, 30);
 const seaMat = new THREE.MeshLambertMaterial({map: seaTex, polygonOffset: true, polygonOffsetFactor: 1});
@@ -590,7 +597,17 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       const c = base.clone().lerp(alt, hash(i + tx, j + ty)); if (!urban && h > 1800) c.lerp(new THREE.Color('#9a9488'), Math.min(1, (h - 1800) / 800)); if (h < 2.5) c.lerp(SAND, Math.min(1, (2.5 - h) / 2)); col.push(c.r, c.g, c.b); }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; idx.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(tuv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    grp.add(new THREE.Mesh(g, CM(urban ? terrMatU : terrMat)));
+    let gmat = CM(terrMat);
+    if (urban) { const GN = 512, cv = document.createElement('canvas'); cv.width = cv.height = GN; const c2 = cv.getContext('2d'), kx = GN / x1, kz = GN / z1;
+      c2.fillStyle = '#000'; c2.fillRect(0, 0, GN, GN); c2.strokeStyle = c2.fillStyle = '#fff'; c2.lineJoin = c2.lineCap = 'round';
+      const path = pts => { c2.beginPath(); pts.forEach((q, i) => i ? c2.lineTo(q[0] * kx, q[1] * kz) : c2.moveTo(q[0] * kx, q[1] * kz)); };
+      roadsPts.forEach((pts, ri) => { if (!pts || pts.length < 2 || !tile.roads[ri]) return; c2.lineWidth = (tile.roads[ri].w + 9) * kx; path(pts); c2.stroke(); });
+      c2.lineWidth = 13 * kx; let nb = 0; for (const b of T.b || []) { const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; path(pts); c2.closePath(); c2.fill(); c2.stroke(); if ((++nb & 255) == 255 && btOver()) { yield; curAx = ax; curAz = az; } }
+      const cb = document.createElement('canvas'); cb.width = cb.height = GN; const c3 = cb.getContext('2d'); c3.filter = 'blur(1.2px)'; c3.drawImage(cv, 0, 0);
+      const im = c3.getImageData(0, 0, GN, GN).data, lum = new Uint8Array(GN * GN); for (let i = 0; i < GN * GN; i++) lum[i] = im[i * 4];
+      const tex = new THREE.DataTexture(lum, GN, GN, THREE.LuminanceFormat); tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true; tile.gmTex = tex; tile.gmLum = lum; tile.gmK = [kx, kz, GN];
+      gmat = tile.gmMat = groundMat(tex, tile.cutTex || null, 1 / x1, 1 / z1); }
+    grp.add(new THREE.Mesh(g, gmat));
     if (minH < 0.3) { const wg = new THREE.PlaneGeometry(Math.abs(x1), Math.abs(z1), 1, 1); wg.rotateX(-Math.PI / 2); wg.translate(x1 / 2, 0.02, z1 / 2); const wm = new THREE.Mesh(wg, seaMat); grp.add(wm); }
   }
   if (btOver()) { yield; curAx = ax; curAz = az; }
@@ -626,6 +643,14 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   if (btOver()) { yield; curAx = ax; curAz = az; }
   const PTS = {}; for (const p of T.p || []) PTS[p[0]] = decode(p, 1, ox, oy).map(q => [q[0] - ax, q[1] - az]);
   const LNS = (T.l || []).map(l => [l[0], decode(l, 1, ox, oy).map(q => [q[0] - ax, q[1] - az])]);
+  if (tile.gmLum) { // boş parsel: seyrek ağaç (parke, yol, bina ve işaretli alanların dışında)
+    const [kx, kz, GN] = tile.gmK, lum = tile.gmLum, cv = document.createElement('canvas'); cv.width = cv.height = 256; const c2 = cv.getContext('2d'), s = 256 / GN; c2.fillStyle = '#fff';
+    for (const a of T.a || []) { const pts = decode(a, 1, ox, oy); if (pts.length < 3) continue; c2.beginPath(); pts.forEach((q, i) => { const X = (q[0] - ax) * kx * s, Z = (q[1] - az) * kz * s; i ? c2.lineTo(X, Z) : c2.moveTo(X, Z); }); c2.fill(); }
+    const ar = c2.getImageData(0, 0, 256, 256).data, st = 15; let n = 0;
+    for (let z = st; z < GN / kz - st && n < 450; z += st) for (let x = st; x < GN / kx - st && n < 450; x += st) { const h1 = hash(x + ax | 0, z + az | 0); if (h1 > .5) continue;
+      const X = x + (hash(z + az | 0, x + ax | 0) - .5) * 9, Z = z + (hash(x + az | 0, z + ax | 0) - .5) * 9, px = Math.min(GN - 1, X * kx | 0), pz = Math.min(GN - 1, Z * kz | 0);
+      if (lum[pz * GN + px] > 6 || ar[((pz * s | 0) * 256 + (px * s | 0)) * 4 + 3] > 0 || hl(X, Z) < 2) continue; trees.push([X, Z, 0.75 + h1 * .9, h1 < .05 ? 'C' : 'P']); n++; }
+    tile.gmLum = null; }
   for (const [c, tk] of [[20, 'S'], [39, 'C'], [40, 'Y'], [42, 'Z']]) for (const q of PTS[c] || []) if (trees.length < 1500) trees.push([q[0], q[1], 0.8 + hash(q[0] | 0, q[1] | 0) * 0.5, tk]);
   for (const [k, ps] of LNS) if (k == 5) for (const q of densify(ps, 8)) if (trees.length < 1500) trees.push([q[0], q[1], 0.75 + hash(q[0] | 0, q[1] | 0) * 0.4, 'R']);
   if (trees.length) { // tür: S sokak, R sıra, P park, F yaprak orman, C iğne yapraklı, M karışık, Y palmiye, Z servi
@@ -1024,9 +1049,9 @@ function strip(G, pts, o0, o1, ya, yb, vs, ok) { // yolun ekseninden o0..o1 yana
     const p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
     let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
     if (i) d += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]);
-    const x0 = p[0] - dz * o0, z0 = p[1] + dx * o0, x1 = p[0] - dz * o1, z1 = p[1] + dx * o1, hc = hl(p[0], p[1]), o = G.p.length / 3;
-    G.p.push(x0, ya + hc, z0, x1, yb + hc, z1); G.u.push(0, d / vs, 1, d / vs);
-    if (i && (!ok || (ok[i] && ok[i - 1]))) G.i.push(o - 2, o, o - 1, o - 1, o, o + 1, o - 2, o - 1, o, o - 1, o + 1, o);
+    const x0 = p[0] - dz * o0, z0 = p[1] + dx * o0, x1 = p[0] - dz * o1, z1 = p[1] + dx * o1, o = G.p.length / 3;
+    G.p.push(x0, ya + hl(x0, z0), z0, x1, yb + hl(x1, z1), z1); G.u.push(0, d / vs, 1, d / vs); // her kenar kendi zemin yüksekliğinde: enine eğimde kaldırım gömülmez
+    if (i && (!ok || (ok[i] && ok[i - 1]))) { if (o1 >= o0) G.i.push(o - 2, o - 1, o, o - 1, o + 1, o); if (o1 <= o0) G.i.push(o - 2, o, o - 1, o - 1, o, o + 1); } // yüz yukarı baksın (ters sarım normali sıfırlayıp şeridi karartıyordu)
   }
 }
 function disc(G, p, r, y, h) { y += h == null ? hl(p[0], p[1]) : h; const o = G.p.length / 3; G.p.push(p[0], y, p[1]); G.u.push(0.5, 0.5); for (let k = 0; k <= 14; k++) { const a = k / 14 * Math.PI * 2; G.p.push(p[0] + Math.cos(a) * r, y, p[1] + Math.sin(a) * r); G.u.push(0.5, 0.5); if (k) G.i.push(o, o + k + 1, o + k); } }
@@ -1034,6 +1059,7 @@ function addMesh(grp, G, mat) { if (!G.p.length) return; const g = new THREE.Buf
 function disposeTile(t) { // karonun sahnedeki ve ızgaralardaki her şeyini sil (yarım kurulmuş karo için de çalışır)
   S.remove(t.grp);
   t.grp.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose && o.dispose(); });
+  if (t.gmTex) { t.gmTex.dispose(); t.gmTex = null; if (t.gmMat) t.gmMat.dispose(); t.gmMat = null; }
   if (t.cutTex) { const c = cutMats.get(t.cutTex); if (c) for (const m of c.values()) m.dispose(); t.cutTex.dispose(); t.cutTex = null; } // arazi kesim maskesi ve ona bağlı malzeme kopyaları
   gremove(segGrid, t.keysS, new Set(t.segs)); if (t.junc) gremove(juncGrid, t.keysJ, new Set(t.junc)); gremove(bldGrid, t.keysB, new Set(t.blds));
 }
@@ -1384,10 +1410,10 @@ $('cities').onclick = e => { const b = e.target.closest('button'); if (b) telepo
 // yön: 0 kuzey, 90 doğu (derece); yükseklik: zeminden metre. Hazır olunca window.__qaReady = true olur.
 const QA = (() => { const q = {}; for (const kv of location.search.slice(1).split('&')) { const i = kv.indexOf('='); if (kv) q[i < 0 ? kv : kv.slice(0, i)] = i < 0 ? '1' : decodeURIComponent(kv.slice(i + 1)); }
   const h = location.hash.slice(1), m = h.match(/cam-(\d+(?:p\d+)?)-(\d+(?:p\d+)?)-(\d+)-(\d+(?:p\d+)?)/); if (m) q.cam = m.slice(1).map(x => x.replace('p', '.')).join(',');
-  if (/(^|-)auto(-|$)/.test(h)) q.auto = '1'; if (/(^|-)nonpc(-|$)/.test(h)) q.nonpc = '1'; const t = h.match(/(^|-)t(\d\d)(\d\d)(-|$)/); if (t) q.time = t[2] + ':' + t[3]; return q; })();
+  if (/(^|-)auto(-|$)/.test(h)) q.auto = '1'; if (/(^|-)snap(-|$)/.test(h)) q.snap = '1'; if (/(^|-)nonpc(-|$)/.test(h)) q.nonpc = '1'; const t = h.match(/(^|-)t(\d\d)(\d\d)(-|$)/); if (t) q.time = t[2] + ':' + t[3]; return q; })();
 if (QA.cam) { const c = QA.cam.split(',').map(Number); if (c.length >= 2 && c.every(isFinite)) { window.__cam = [c[0], c[1], c[2] || 0, c[3] == null ? 1.7 : c[3]]; if (QA.auto == null) QA.auto = '1'; } }
 if (QA.auto == '1') { const iv = setInterval(() => { if (!INDEX || !document.querySelector('#cities button')) return; clearInterval(iv); const c = window.__cam; if (c) teleport(c[0], c[1]); else document.querySelector('#cities button').click();
-  let ok = 0; const rv = setInterval(() => { ok = !spawnPending && !BGEN && !pending.size ? ok + 1 : 0; if (ok >= 6) { window.__qaReady = true; clearInterval(rv); } }, 500); }, 200); }
+  let ok = 0; const rv = setInterval(() => { ok = !spawnPending && !BGEN && !pending.size ? ok + 1 : 0; if (ok >= 6) { if (QA.snap == '1' && window.__cam) { snapToRoad(); window.__cam[0] = iMZ(P.z); window.__cam[1] = iMX(P.x); } window.__qaReady = true; clearInterval(rv); } }, 500); }, 200); } // snap: kamera en yakın yolun eksenine oturur
 function teleport(lat, lon, name) {
   btAbort(); for (const k of [...tiles.keys()]) dropTile(k); for (const c of traffic) S.remove(c.m); traffic.length = 0; for (const p of peds) freeHuman(p.h); peds.length = 0; for (const c of parked) S.remove(c.m); parked.length = 0; if (onFoot) { onFoot = false; ME.g.visible = false; $('bg').textContent = '🚶 Arabadan in (G)'; } if (wanted) { wanted = null; $('wanted').style.display = 'none'; }
   OX = MX(lon); OZ = MZ(lat); P.x = OX; P.z = OZ; P.v = 0; P.h = 0; place = name || (lat.toFixed(3) + '°K ' + lon.toFixed(3) + '°D');

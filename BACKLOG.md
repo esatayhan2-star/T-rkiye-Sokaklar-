@@ -12,6 +12,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Claude bağlantısında oyunun kendisi (273 dosya, 249,9 MiB; 24 uzak doğu bölgesi dışarıda)
 - Çizim insanlar tamamen kaldırıldı, oyuncu dahil (v39)
 
+- v42: QA `snap` seçeneği (`&snap=1` / `-snap`); bağlama göre zemin (bina ve yol çevresi parke, boş parsel çim + ağaç); kaldırımlar gri parke ve doğru aydınlanıyor (kararan "etek" şeritleri giderildi), kaldırım kenarları kendi zemin yüksekliğinde.
+
 ## Sürüyor
 1. Serbest lisanslı fotoğraf indirme (Bursa, 1.995 fotoğraf; arka planda, bekçi süreçli; Wikimedia 429 ile yavaşlatıyor)
 
