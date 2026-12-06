@@ -64,3 +64,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - R5 çim kenarı: düzensiz (dokuya bağlı) sınır, çim ile kaplama arasında toprak şeridi ve ince bordür tonu, çimde geniş ölçekli ton farkı.
 - Üretilmiş yaya geçidi şeritleri: tek yönlü üçgen (gölge hatası giderildi), yol yüzeyinden 6 cm daha yukarıda.
 - Bilinen sınır: zemin maskesi karo başına 512 px (≈3,6 m/px); bordür şeridi bu yüzden çok ince ve yer yer kayboluyor.
+
+## v57
+- Q2 zemin katlar: 8 akslı zemin kat atlası (kepenk, BAKKAL/FIRIN/ECZANE/KUAFÖR/MANAV vitrinleri, apartman girişi, parmaklıklı konut penceresi). Dükkânlı binalarda aks aks rastgele vitrin; şehirde 3+ katlı konutlarda zemin kat + en uzun cephede giriş kapısı.
+- Bilinen sınır: giriş kapısı en uzun cephede, sokağa bakıp bakmadığı denetlenmiyor; tabelalar 5 genel tür; kapı/vitrin düz doku (derinlik yok).

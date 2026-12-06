@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 56;
+window.__qaVersion = 57;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -95,6 +95,23 @@ const shopTex = ctex(256, 128, (g, w, h) => { g.fillStyle = '#d9d4cc'; g.fillRec
     const cols = ['#c0392b', '#2d6fb5', '#2e8b57']; for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? '#f2efe8' : cols[b]; g.fillRect(X + 4 + k * 15, 10, 15, 22); }
     g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(X + 4, 32, 120, 4); }
 });
+const gfTex = ctex(2048, 256, (g, w, h) => { // zemin kat atlası: 8 aks × (7 m × 3,6 m). 0 kepenk, 1–5 dükkân, 6 apartman girişi, 7 konut zemin katı
+  const F = '"Saira Condensed",system-ui,sans-serif', base = X => { g.fillStyle = '#e8e3da'; g.fillRect(X, 0, 256, h); g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(X, 0, 256, 6); g.fillStyle = '#a7a199'; g.fillRect(X, h - 14, 256, 14); g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(X, h - 15, 256, 2); };
+  const sign = (X, bg, fg, t) => { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(X + 10, 62, 236, 4); g.fillStyle = bg; g.fillRect(X + 10, 18, 236, 44); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(X + 10, 18, 236, 4); g.fillStyle = fg; g.font = '800 34px ' + F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, X + 128, 42); };
+  const glass = (x, y, ww, hh) => { const gr = g.createLinearGradient(0, y, 0, y + hh); gr.addColorStop(0, '#7f97a8'); gr.addColorStop(.45, '#4c6272'); gr.addColorStop(1, '#2c3a45'); g.fillStyle = gr; g.fillRect(x, y, ww, hh); g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.moveTo(x + ww * .15, y); g.lineTo(x + ww * .45, y); g.lineTo(x + ww * .2, y + hh); g.lineTo(x, y + hh); g.lineTo(x, y + hh * .6); g.fill(); };
+  const shop = (X, bg, fg, t, goods, left) => { base(X); sign(X, bg, fg, t); g.fillStyle = '#2a2f33'; g.fillRect(X + 12, 68, 232, 174); const dx = left ? X + 18 : X + 172, wx = left ? X + 90 : X + 18;
+    glass(wx, 74, 148, 146); g.fillStyle = '#2a2f33'; g.fillRect(wx + 72, 74, 4, 146); g.fillStyle = '#5b6064'; g.fillRect(wx - 6, 220, 160, 22); // vitrin + alt parapet
+    for (let k = 0; k < 7; k++) { g.fillStyle = goods[k % goods.length]; g.globalAlpha = .75; g.fillRect(wx + 6 + k * 20, 196 - (k * 37 % 3) * 9, 16, 24 + (k * 37 % 3) * 9); } g.globalAlpha = 1;
+    glass(dx, 74, 66, 168); g.strokeStyle = '#c9cdd0'; g.lineWidth = 4; g.strokeRect(dx + 2, 76, 62, 164); g.fillStyle = '#e8e8e8'; g.fillRect(left ? dx + 54 : dx + 8, 150, 4, 26); };
+  base(0); sign(0, '#6b7075', '#e9e9e9', 'KİRALIK'); g.fillStyle = '#9aa0a4'; g.fillRect(12, 68, 232, 174); g.fillStyle = '#7b8186'; for (let y = 70; y < 242; y += 7) g.fillRect(12, y, 232, 2); g.fillStyle = '#5d6266'; g.fillRect(12, 236, 232, 6);
+  shop(256, '#b3261e', '#ffffff', 'BAKKAL', ['#d9a441', '#c0392b', '#3d7ab8', '#e6e2d6'], 0); shop(512, '#8a5a2b', '#fff3d6', 'FIRIN', ['#d8a55a', '#c98a3c', '#e2c08a'], 1);
+  shop(768, '#f4f4f0', '#c81e1e', 'ECZANE', ['#ffffff', '#9fd0c0', '#d6e6f2'], 0); shop(1024, '#5a3d7a', '#ffffff', 'KUAFÖR', ['#d9c7e8', '#f0e6d2'], 1); shop(1280, '#2f7d46', '#ffffff', 'MANAV', ['#e2572b', '#f0b429', '#6fae3c', '#c0392b'], 0);
+  { const X = 1536; base(X); g.fillStyle = '#8d8d8a'; g.fillRect(X + 62, 62, 132, 12); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(X + 66, 74, 124, 6); g.fillStyle = '#33383d'; g.fillRect(X + 78, 80, 100, 162); glass(X + 84, 86, 42, 150); glass(X + 130, 86, 42, 150); // apartman girişi: saçak + çift kanat demir-cam kapı
+    g.fillStyle = '#23272b'; for (let k = 0; k < 3; k++) { g.fillRect(X + 84, 120 + k * 40, 42, 3); g.fillRect(X + 130, 120 + k * 40, 42, 3); } g.fillStyle = '#d7d2c4'; g.fillRect(X + 124, 150, 3, 22); g.fillRect(X + 129, 150, 3, 22);
+    g.fillStyle = '#c9c5bb'; g.fillRect(X + 66, 242, 124, 14); g.fillStyle = '#55595c'; g.fillRect(X + 188, 140, 14, 24); g.fillStyle = '#9fb3c0'; g.fillRect(X + 191, 143, 8, 6); g.fillStyle = '#1f4f8f'; g.fillRect(X + 106, 44, 44, 14); g.fillStyle = '#f2d98a'; g.fillRect(X + 48, 96, 10, 14); }
+  { const X = 1792; base(X); g.fillStyle = '#bdb6aa'; g.fillRect(X, h - 54, 256, 40); g.fillStyle = 'rgba(0,0,0,.12)'; for (let x = 0; x < 256; x += 42) g.fillRect(X + x, h - 54, 2, 40); g.fillRect(X, h - 55, 256, 2); // konut zemin katı: taş süpürgelik + demir parmaklıklı pencere
+    g.fillStyle = '#f4f4f0'; g.fillRect(X + 80, 60, 96, 106); glass(X + 86, 66, 84, 94); g.fillStyle = '#f4f4f0'; g.fillRect(X + 126, 66, 4, 94); g.fillStyle = '#2b2f33'; for (let k = 0; k < 8; k++) g.fillRect(X + 88 + k * 11, 66, 2, 94); g.fillRect(X + 86, 96, 84, 2); g.fillRect(X + 86, 130, 84, 2); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(X + 76, 166, 104, 5); }
+});
 const grassTex = new THREE.Texture(); grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping; grassTex.anisotropy = MAXANI;
 Promise.all([loadPhoto('asph', 'tex/clean_asphalt.jpg'), loadPhoto('pav', 'tex/interlocking_concrete_pavers.jpg'), loadPhoto('kerb', 'tex/concrete_pavement.jpg'), loadPhoto('grass', 'tex/leafy_grass.jpg')]).then(() => {
   for (const [c, f, t] of REDRAW) { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); f(g, c.width, c.height); t.needsUpdate = true; }
@@ -109,7 +126,7 @@ const stoneTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#e9e2d2'; g.fillRe
     g.fillStyle = c; g.beginPath(); g.moveTo(x, y + hh); g.lineTo(x, y + ww / 2); g.arc(x + ww / 2, y + ww / 2, ww / 2, Math.PI, 0); g.lineTo(x + ww, y + hh); g.fill(); g.strokeStyle = 'rgba(200,200,190,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + ww / 2, y + 4); g.lineTo(x + ww / 2, y + hh); g.moveTo(x, y + hh * .55); g.lineTo(x + ww, y + hh * .55); g.stroke(); };
   for (const X of [40, 168]) { arch(X, 150, 48, 80, '#2b3640'); arch(X + 8, 40, 32, 60, '#33414d'); }
   g.fillStyle = '#d8cfbc'; g.fillRect(0, 128, w, 6); });
-const wallMats = [0, 1, 2].map(s => new THREE.MeshLambertMaterial({map: facade(s), vertexColors: true})).concat([new THREE.MeshLambertMaterial({map: shopTex, vertexColors: true}), new THREE.MeshLambertMaterial({map: stoneTex, vertexColors: true})]);
+const wallMats = [0, 1, 2].map(s => new THREE.MeshLambertMaterial({map: facade(s), vertexColors: true})).concat([new THREE.MeshLambertMaterial({map: shopTex, vertexColors: true}), new THREE.MeshLambertMaterial({map: stoneTex, vertexColors: true}), new THREE.MeshLambertMaterial({map: gfTex, vertexColors: true})]);
 const roofMat = new THREE.MeshLambertMaterial({vertexColors: true});
 const cableMat = new THREE.LineBasicMaterial({color: '#2a2a2a'});
 const areaMat = new THREE.MeshLambertMaterial({vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2}), grassMat = new THREE.MeshLambertMaterial({vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2});
@@ -696,7 +713,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   }
   if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .46;
   // binalar
-  const W = [0, 1, 2, 3, 4].map(() => ({p: [], u: [], c: []})), rp = [], rc = [], BALC = [], BALCC = [];
+  const W = [0, 1, 2, 3, 4, 5].map(() => ({p: [], u: [], c: []})), rp = [], rc = [], BALC = [], BALCC = [];
   const PAST = ['#efe3c4', '#f2d2b0', '#e9d98f', '#e8b9a0', '#cfdcb3', '#c9d9e3', '#f4f1ea', '#e6c8c8', '#d8c9a8'];
   const wall = (G, a, c, y0, y1, u0, u1, v0, v1, col) => { G.p.push(a[0], y0, a[1], c[0], y0, c[1], c[0], y1, c[1], a[0], y0, a[1], c[0], y1, c[1], a[0], y1, a[1]); G.u.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1); for (let k = 0; k < 6; k++) G.c.push(col.r, col.g, col.b); };
   const V2 = p => new THREE.Vector2(p[0], p[1]);
@@ -768,15 +785,18 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     if (kind == 11) { flat = true; if (floors > 3) floors = 3; }
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
     const hasShop = SHOPP.some(q => q[0] > x0 - 6 && q[0] < x1 + 6 && q[1] > z0 - 6 && q[1] < z1 + 6);
-    const shop = !flat && floors >= 2 && (hasShop || (urban && floors >= 3 && !SHOPP.length && hash(bi, 9) < 0.35)), gh = shop ? 3.6 : 0, h = gh + (floors - (shop ? 1 : 0)) * fh;
+    const shop = !flat && floors >= 2 && (hasShop || (urban && floors >= 3 && !SHOPP.length && hash(bi, 9) < 0.35)), plainK = !(kind == 13 || kind == 14 || kind == 5 || kind == 9 || kind == 10 || kind == 11 || kind == 15 || clk), resG = !shop && !flat && urban && floors >= 3 && plainK && !b.noProc, gh = shop ? 3.6 : resG ? 3 : 0, h = gh + (floors - (shop || resG ? 1 : 0)) * fh;
     const col = lc ? new THREE.Color(lc.wall) : clk || kind == 15 ? new THREE.Color('#e3dccb') : kind == 13 ? new THREE.Color('#dcd5c7') : kind == 14 ? new THREE.Color('#cfd6da') : kind == 11 ? new THREE.Color('#ead9bd') : kind == 5 ? new THREE.Color('#ece7dc') : (fotoCol(pts[0][0] + ax, pts[0][1] + az) || new THREE.Color(PAST[Math.floor(hash(bi, 13) * PAST.length)])).offsetHSL(0, 0, (hash(bi, 7) - 0.5) * 0.08);
     const scol = new THREE.Color('#ffffff'), G = flat ? W[3] : W[Math.floor(hash(bi, 3) * 3)];
     let per = 0; const hs = pts.map(q => hl(q[0], q[1])), b0 = Math.min(...hs) - 1.5, b1 = Math.max(...hs);
+    let entI = 0; { let bl = 0; for (let i = 0; i < pts.length; i++) { const c = pts[(i + 1) % pts.length], l = Math.hypot(c[0] - pts[i][0], c[1] - pts[i][1]); if (l > bl) { bl = l; entI = i; } } }
     for (let i = 0; i < pts.length; i++) {
       let a = pts[i], c = pts[(i + 1) % pts.length]; if (ar > 0) [a, c] = [c, a];
       const l = Math.hypot(c[0] - a[0], c[1] - a[1]), u0 = Math.round(per / 7 * 2) / 2, u1 = u0 + Math.max(0.5, Math.round(l / 7 * 2) / 2);
       if (b1 - b0 > 2) wall(W[3], a, c, b0, b1 - 0.1, u0, u1, 0, 0.001, col.clone().multiplyScalar(0.8));
-      if (shop) wall(W[3], a, c, b1, b1 + gh, u0, u1, 0, 1, scol);
+      if (shop || resG) { if (l < 3.2 || !plainK) wall(W[3], a, c, b1, b1 + gh, u0, u1, 0, shop && !plainK ? 1 : 0.001, shop && !plainK ? scol : col); // zemin kat: aks aks dükkân / giriş / parmaklıklı pencere
+        else { const nb = Math.max(1, Math.round(l / 6.5)), ek = i == entI ? nb >> 1 : -1; for (let k = 0; k < nb; k++) { const hk = hash(bi * 13 + i, k * 7 + 5), ty = k == ek ? 6 : shop ? (hk < .12 ? 0 : 1 + Math.floor(hash(bi * 5 + k, i + 3) * 5)) : 7, t0 = k / nb, t1 = (k + 1) / nb;
+          wall(W[5], [a[0] + (c[0] - a[0]) * t0, a[1] + (c[1] - a[1]) * t0], [a[0] + (c[0] - a[0]) * t1, a[1] + (c[1] - a[1]) * t1], b1, b1 + gh, ty / 8 + .002, (ty + 1) / 8 - .002, 0, 1, ty >= 6 ? col : scol); } } }
       if (kind == 13 || kind == 14) { const gl = new THREE.Color(kind == 13 ? '#5f7787' : '#7c97a8'), gt = kind == 13 ? Math.min(h - 1, 4.6) : h - 1.6; // cam cephe: AVM'de zemin katta, istasyonda boydan
         wall(W[3], a, c, b1, b1 + gt, u0, u1, 0, 0.001, gl); wall(W[3], a, c, b1 + gt, b1 + h, u0, u1, 0, 0.001, col); }
       else if (kind == 5 || kind == 9 || kind == 10 || kind == 11 || kind == 15 || clk) wall(W[4], a, c, b1, b1 + h, u0, u1, 0, Math.max(1, Math.round(h / 7)), lc ? col : new THREE.Color('#ffffff'));
