@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 51; // QA: denenen yapının sürümü
+window.__qaVersion = 52; // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
   setInterval(() => { const c = typeof cam != 'undefined' && cam ? cam.position : null; if (!c) return; const x = Math.round(c.x / 10) * 10, z = Math.round(c.z / 10) * 10; sun.target.position.set(x, 0, z); sun.target.position.y = Math.max(0, c.y - 30); sun.position.set(x + 210, sun.target.position.y + 420, z + 105);
@@ -426,7 +426,15 @@ function handMosque(m, ax, az, MQ, minarets, polys) {
   const semiD = (u, v, R, y, eu, ev) => { const [px, pz] = W2(u, v); MQ.push([new THREE.SphereGeometry(R, 16, 8, 0, Math.PI, 0, Math.PI / 2), lead, px, y, pz, 0, 0, face(eu, ev)]); };
   // ana gövde
   if (m.oct) { MQ.push([CY(m.oct, m.oct, h + 2, 8), stone, cx, base - 2 + (h + 2) / 2, cz, 0, 0, ry + Math.PI / 8], [CY(m.oct + .3, m.oct + .3, .8, 8), '#d5ccb8', cx, top - .2, cz, 0, 0, ry + Math.PI / 8], [BX(.6, 5, 3.2), '#e9e4d6', ...(p => [p[0], base + 2.5, p[1]])(W2(-m.oct * .93, 0)), 0, 0, ry]); }
-  else {   box(0, 0, L, Wd, base - 2, top); box(0, 0, L + .6, Wd + .6, top - .6, top + .2, '#d5ccb8'); }
+  else {   box(0, 0, L, Wd, base - 2, top); box(0, 0, L + .6, Wd + .6, top - .6, top + .2, '#d5ccb8');
+    // cephe: kesme taş payandalar, iki sıra pencere (altta dikdörtgen, üstte kemerli), taç kapı
+    const dk = '#27313a', pil = '#d8cfbb', frame = '#f1ece0';
+    for (const [len, along] of [[L, 1], [Wd, 0]]) { const nb = Math.max(2, Math.round(len / 7)), st = len / nb;
+      for (const sg of [1, -1]) { const off = sg * ((along ? Wd : L) / 2);
+        for (let k = 0; k <= nb; k++) { const t = -len / 2 + k * st; along ? box(t, off + sg * .25, 1, .7, base - 2, top - .6, pil) : box(off + sg * .25, t, .7, 1, base - 2, top - .6, pil); }
+        for (let k = 0; k < nb; k++) { const t = -len / 2 + (k + .5) * st; if (!along && sg < 0 && Math.abs(t) < 4) continue; // taç kapının yeri
+          for (const [y0, hh, ww] of [[base + 1.8, 2.3, 1.5], [base + h * .58, Math.min(3, h * .24), 1.3]]) { if (along) { box(t, off + sg * .06, ww + .5, .2, y0 - .25, y0 + hh + .25, frame); box(t, off + sg * .14, ww, .2, y0, y0 + hh, dk); } else { box(off + sg * .06, t, .2, ww + .5, y0 - .25, y0 + hh + .25, frame); box(off + sg * .14, t, .2, ww, y0, y0 + hh, dk); } } } } }
+    box(-L / 2 - .7, 0, 1.6, 8, base - 2, base + h * .92, frame); box(-L / 2 - 1.5, 0, .3, 3.4, base, base + Math.min(6, h * .55), '#3a2a1c'); box(-L / 2 - 1.45, 0, .3, 5, base + Math.min(6, h * .55), base + Math.min(6, h * .55) + 1.2, pil); }
   polys.push([W2(-L / 2, -Wd / 2), W2(L / 2, -Wd / 2), W2(L / 2, Wd / 2), W2(-L / 2, Wd / 2)]);
   if (m.buttress) for (const sv of [1, -1]) for (const su of [-.33, .33]) box(su * L, sv * (Wd / 2 + 3), 7, 6, base - 2, top + 6);
   if (m.grid) { const [nu, nv] = m.grid, R = m.gridD / 2; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) dome(-L / 2 + (i + .5) * L / nu, -Wd / 2 + (j + .5) * Wd / nv, R, top, lead, 1.4, 8); }
