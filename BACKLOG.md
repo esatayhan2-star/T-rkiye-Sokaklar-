@@ -9,13 +9,14 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - "Gerçek fotoğraf" kartı (v35), fotoğraftan cephe rengi altyapısı (v36)
 - Yeşil Türbe, Emir Sultan, Yeşil Cami minareleri (v37)
 - Mapillary düğmesi kaldırıldı; denetim parametreleri ?cam / #cam-…, auto, nonpc (v38)
+- Claude bağlantısında oyunun kendisi (273 dosya, 249,9 MiB; 24 uzak doğu bölgesi dışarıda)
+- Çizim insanlar tamamen kaldırıldı, oyuncu dahil (v39)
 
 ## Sürüyor
-1. Claude bağlantısına tam sürüm (256 MiB sınırı: Bursa yüklendi, kalan iller sırada)
-2. Çizim insanların tamamen kaldırılması (oyuncu dahil), yalnız fotoğraf kimlikleri
+1. Serbest lisanslı fotoğraf indirme (Bursa, 1.995 fotoğraf; arka planda, bekçi süreçli; Wikimedia 429 ile yavaşlatıyor)
 
 ## Sırada
-3. Serbest lisanslı fotoğraf → cephe hattı (arka planda, bekçi süreçli, "fotoğraf gerekli" listesi)
+3. Fotoğraf → bina eşleştirme, cepheye yapıştırma, "fotoğraf gerekli" listesi; kişi çeşitleme katmanları (bıyık, gözlük, sakal, şapka, renk)
 4. Görsel kalite turu: yollar, şeritler, ağaçlar, ışık, sokak mobilyası
 5. Bursa gerçeklik denetimi (Haşim İşcan viyadüğü ↔ Tophane/Saat Kulesi dahil)
 6. Gerçekçi yürüyüş: iskeletli 3B insanlar + fotoğraf kimlikleri
@@ -26,3 +27,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## Engeller
 - Wikimedia toplu küçük resim indirme: iletişim adresli User-Agent istiyor
 - Claude bağlantısı tek sürümde en çok 256 MiB tutuyor; oyun verisi 270 MB
+- Haşim İşcan Caddesi (40.1873–40.1888 K, 29.0609–29.0702 D) OSM'de köprü/katman etiketi taşımıyor: viyadük oyunda yok; açık görüntüyle doğrulanınca elle eklenecek
+- Kişi havuzunda 30 kimlik var (43 değil); çeşitleme katmanları henüz yok
+- Bursa'da OSM'de binası olmayan mahalleler var (ör. 40.1925 K, 29.0560 D çevresi): yalnız yollar görünüyor
+- Uzak doğudaki 24 bölge Claude bağlantısına sığmadı (ikili paketleme gerekiyor)
