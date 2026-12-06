@@ -1114,8 +1114,7 @@ window.__fay = () => { const f = traffic.find(c => c.ada); return f ? [iMZ(f.z),
 window.__dbg = () => JSON.stringify({ada: ADALAR(P.x, P.z), lat: iMZ(P.z), n: traffic.length, na: traffic.filter(c => c.ada).length, running, roads: [...tiles.values()].reduce((s, t) => s + t.roads.length, 0), cand: [...tiles.values()].reduce((s, t) => s + t.roads.filter(r => { const p = r.pts[0], d = Math.hypot(p[0] - P.x, p[1] - P.z); return d > 120 && d < 450; }).length, 0)});
 function makeFayton() { const g = new THREE.Group(); g.add(new THREE.Mesh(FAYTON, propMat)); const hs = [];
   for (const hx of [-.48, .48]) { const h = Horse.make({harness: true}); h.g.position.set(hx, 0, -3.05); g.add(h.g); hs.push(h); } g.userData.horses = hs;
-  const d = Human.make({fem: false, style: 'jacket', phone: false, bag: false, backpack: false}); d.g.position.set(0, .98, -.95); const J = d.J; // oturan arabacı, dizgin elinde
-  J.thighL.rotation.x = J.thighR.rotation.x = 1.45; J.kneeL.rotation.x = J.kneeR.rotation.x = -1.4; J.shL.rotation.x = J.shR.rotation.x = .7; J.elL.rotation.x = J.elR.rotation.x = .9; J.shL.rotation.z = -.15; J.shR.rotation.z = .15; g.add(d.g);
+  // oturan çizim arabacı kaldırıldı (yalnız fotoğraf kişileri kullanılır)
   return g; }
 window.__traffic = null; const traffic = [], TCOL = ['#ffd23f', '#2f7de1', '#ffffff', '#3cbf5a', '#f28c28', '#9b59d0', '#1e1e1e', '#e8e8e8', '#ffcf00'];
 function spawnTraffic() {
@@ -1157,8 +1156,11 @@ function stepTraffic(dt) {
   }
 }
 // ---------- insanlar: oyuncu yaya modu (G: in / bin) ve kaldırımlarda yürüyen insanlar
-let peopleLoaded = false; const loadPeople = () => { Human.loadFaces('faces/'); if (window.People) People.load('people/'); }; // harita açıldıktan sonra (yükleme hızı)
-const ME = Human.make({fem: false, old: false, style: 'jacket', hairStyle: 'short', glasses: false, phone: false, backpack: false, bag: false, beard: false, watch: true, h: 1.78, jacket: '#1d2026', top: '#e9e6df', pants: '#2f4a72', shoes: ['#f4f4f2', '#d8d8d4']});
+let peopleLoaded = false; const loadPeople = () => { if (window.People) People.load('people/'); }; // harita açıldıktan sonra (yükleme hızı)
+// Oyuncu da fotoğraf kişilerinden biridir (çizim insan yok). Kişiler yüklenene kadar boş bir grup durur.
+let ME = {g: new THREE.Group()};
+function meReady() { if (ME.photo || !window.People) return; const c = People.READY.filter(t => t.H >= 1.55 && !(t.m && (t.m.bolge == 'kirsal' || t.m.meslek_kiyafeti))); const tp = c[0] || People.READY.find(t => t.H >= 1.45); if (!tp) return;
+  const h = People.make(tp); h.g.visible = ME.g.visible; S.remove(ME.g); ME = h; S.add(ME.g); }
 ME.g.visible = false; S.add(ME.g);
 let onFoot = false; const PK = {x: 0, z: 0, h: 0, y: 0, pitch: 0}; // inilen (park edilmiş) araba
 const parked = []; // daha önce bırakılan arabalar {m, x, z, h, y}
@@ -1167,11 +1169,14 @@ function toast(t) { const e = $('st'); e.style.display = 'block'; e.textContent 
 function walkY(x, z) { const g = GH(x, z, P.y - .2); if (LV) return g + .2; const [d, sg] = nearRoad(x, z, 1); if (sg && sg[10] && d > .02 && d < sg[10] + .3) return g + .37; if (sg && d <= .02) return g + .2; return g + .1; }
 function freeHuman(h) { S.remove(h.g); h.g.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); }
 // yaya üret: fotoğraf insan (varsa) ya da fotoğraf yüzlü / çizim insan
-function mkPed(o = {}) {
-  if (window.People && People.READY.length && Math.random() < .65) { let nb = 0; for (const t of tiles.values()) nb += t.blds ? t.blds.length : 0; const tp = People.pick({kid: o.kid, rural: nb < 400}); if (tp) return People.make(tp); }
-  if (o.kid) return Human.make({age: 'kid'});
-  const fm = Math.random() < .5, face = Human.pickFace({fem: fm}); return Human.make(face ? {face} : {fem: fm});
+function mkPed(o = {}) { // yalnız fotoğraf kişileri; aynı kişi aynı sahnede iki kez bulunmaz; uygun kişi yoksa yaya üretilmez
+  if (!window.People || !People.READY.length) return null;
+  const used = new Set(peds.map(p => p.h.tp)); if (ME.tp) used.add(ME.tp);
+  let nb = 0; for (const t of tiles.values()) nb += t.blds ? t.blds.length : 0;
+  for (let k = 0; k < 6; k++) { const tp = People.pick({kid: !!o.kid, rural: nb < 400}); if (tp && !used.has(tp)) return People.make(tp); }
+  return null;
 }
+Human.make = () => { throw new Error('çizim insan yolu kapatıldı'); };
 function toggleFoot() {
   if (!running) return;
   if (!onFoot) {
@@ -1220,9 +1225,9 @@ function spawnPed() {
     const a = r.pts[i], b = r.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, off = side * (r.w / 2 + r.sw * .55);
     const x = a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * off, z = a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * off;
     if (inBuilding(x, z) || Math.hypot(x - P.x, z - P.z) < 20) continue;
-    const h = mkPed(); S.add(h.g); const ii = dir > 0 ? i : i + 1;
+    const h = mkPed(); if (!h) return; S.add(h.g); const ii = dir > 0 ? i : i + 1;
     peds.push({h, r, i: ii, dir, t: dir > 0 ? t : 1 - t, side, v: h.old ? .85 + Math.random() * .25 : 1.1 + Math.random() * .5, x, z, hd: 0, ox: 0, oz: 0, wait: Math.random() < .15 ? 4 + Math.random() * 10 : 0});
-    const par = peds[peds.length - 1]; if (!h.kid && !h.old && Math.random() < .28) { const k = mkPed({kid: true}); S.add(k.g); peds.push({h: k, follow: par, x, z, hd: 0, ox: 0, oz: 0, v: 0, wait: 0}); } return;
+    const par = peds[peds.length - 1]; if (!h.kid && !h.old && Math.random() < .28) { const k = mkPed({kid: true}); if (k) { S.add(k.g); peds.push({h: k, follow: par, x, z, hd: 0, ox: 0, oz: 0, v: 0, wait: 0}); } } return;
   }
 }
 function pedNext(p) {
@@ -1232,6 +1237,7 @@ function pedNext(p) {
   if (!opts.length || Math.random() < .15) { p.dir *= -1; p.side *= -1; return; }
   const [r, d] = opts[Math.floor(Math.random() * opts.length)]; p.r = r; p.dir = d; p.i = d > 0 ? 0 : r.pts.length - 1;
 }
+window.__peds = () => [peds.length, peds.filter(p => p.h.photo).length, !!ME.photo, window.People ? People.READY.length : 0]; // denetim: [yaya, fotoğraf yaya, oyuncu fotoğraf mı, hazır kişi]
 window.__ped = () => { let b = null, bd = 1e9; for (const p of peds) { const d = Math.hypot(p.x - P.x, p.z - P.z); if (p.wait <= 0 && (d - (p.h.photo ? 1000 : 0)) < bd) { bd = d - (p.h.photo ? 1000 : 0); b = p; } } return b ? [iMZ(b.z), iMX(b.x), peds.length, onFoot] : [0, 0, peds.length, onFoot]; };
 function stepPeds(dt) {
   for (let k = peds.length - 1; k >= 0; k--) {
@@ -1563,7 +1569,7 @@ function loop(now) {
     if (running) { n = onFoot ? stepFoot(dt) : step(dt); checkRedLight(dt); earn(dt); if (tick % 6 == 0) updateSignals(); if (!onFoot) spin(car, P.v * dt); if (tick % 25 == 0) spawnPed(); stepPeds(dt); if (tick % 20 == 0) { updateTiles(); rebase(); } if (tick % 40 == 0) spawnTraffic(); stepTraffic(dt); tick++; }
     if (onFoot) { P.y += (walkY(P.x, P.z) - P.y) * Math.min(1, dt * 12); P.lv = LV; P.pitch = 0; lastH = H(P.x, P.z);
       car.position.set(PK.x - OX, PK.y, PK.z - OZ); car.rotation.order = 'YXZ'; car.rotation.x = PK.pitch; car.rotation.y = -PK.h; car.rotation.z = 0;
-      ME.g.position.set(P.x - OX, P.y, P.z - OZ); ME.g.rotation.y = -P.h; ME.g.visible = P.cam != 2; Human.pose(ME, dt, Math.abs(P.v)); }
+      ME.g.position.set(P.x - OX, P.y, P.z - OZ); ME.g.rotation.y = -P.h; ME.g.visible = P.cam != 2; meReady(); if (ME.photo) People.pose(ME, dt, Math.abs(P.v)); }
     else { const yr = P.y - 0.15, gf = GH(P.x + Math.sin(P.h) * 2, P.z - Math.cos(P.h) * 2, yr), gb = GH(P.x - Math.sin(P.h) * 2, P.z + Math.cos(P.h) * 2, yr); P.y = GH(P.x, P.z, yr) + 0.15; P.lv = LV; lastH = H(P.x, P.z); P.pitch += (Math.atan2(gf - gb, 4) - P.pitch) * 0.3;
     car.position.set(P.x - OX, P.y, P.z - OZ); car.rotation.order = 'YXZ'; car.rotation.x = P.pitch; car.rotation.y = -(P.h - P.slip); car.rotation.z = -P.steer * Math.min(1, Math.abs(P.v) / 40) * 0.06; }
     for (const c of parked) { c.m.position.set(c.x - OX, c.y, c.z - OZ); c.m.rotation.y = -c.h; }
