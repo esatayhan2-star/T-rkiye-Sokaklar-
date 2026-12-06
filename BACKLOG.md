@@ -317,6 +317,12 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v111
+- Park cebinde kaldırım mobilyası (bank, ağaç, direk) yok.
+- Viyadük ve yaklaşımının HUD adı "Çatalfırın Viyadüğü".
+- G5c: 3B balkon konabilen binalarda boyalı balkonlu cephe dokusu (stil 1) yerine düz pencereli doku (çift balkon yok); bu binalar pencere çerçevesi geometrisini de alır. Mobilde eski hali.
+- Bekleyen: inişteki çitli refüj (yeri belirsiz, yöneticiden konum istendi).
+
 ## v110
 - V-5: Bursa merkezinde hemzemin tramvay şeridi kırmızı zeminli, sarı kenar çizgili (3,4 m). Viyadük iniş bölgesinde şeridin taşıt tarafına turuncu delinatör, yaya tarafına yuvarlak taş baba.
 - Kalan: inişteki çitli refüj, cepteki bank, tabliye altı zemin.
