@@ -155,3 +155,10 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - U4 (kısmi): Bursa tarihî merkezinde (40.185,29.063 çevresi 3,2 km) dolgu bina sınırı 350→2200, yoğunluk koşulu yok, yaya sokakları da cephe alır, ada içine 3 sıraya kadar arka bina. Neden: karo başına sınır dolduğu için adalar çim kalıyordu.
 - Süreç: bundan sonra önce main'e (Pages) gönder, kameraları yöneticiye yolla, "GO" gelince yapıtı yayınla.
 - Sırada: B serisi ayrıntı (aks, pencere, dükkân; overrides), U1–U7 Ulu Cami.
+
+## v77 (Pages'te; onay bekliyor)
+- U1: Ulu Cami'de iç şadırvanın üstündeki kubbe camlı fener (kapıdan ikinci sıra, orta); cami çevresindeki (75 m) sundurmalar köşk şadırvana dönüşmez (U5'teki artık kiriş de buradan geliyordu, doğrulanacak).
+- U2: kasnaklar duvardan koyu kireçtaşı; kubbeler arası çatı kurşun grisi.
+- U3 (kısmi): taş meydan 7→18 m, etek 9 m derin (yamaçta havada kalmaz). Kademeli meydan kenarı yapılmadı.
+- U6: minareler kuzey köşelerde; batı 45 m 2 şerefe, doğu 39 m 1 şerefe.
+- U7: cami izlerinin 25 m çevresine dolgu bina konmaz.
