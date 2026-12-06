@@ -144,3 +144,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Q27: durak yeniden: ince çerçeve, yarı saydam arka ve yan cam, ayaklı arkalıklı bank, "HATLAR" panosu (kurgusal hat numaraları).
 - R2 beklemede: Panoramax'ta Haşim İşcan üzerinde (29.0609–29.0700) hiç pano yok; tabliye uçları kanıtsız çizilmedi.
 - Bilinen: bazı duraklar geniş caddede asfaltın üstüne düşüyor (ör. 40.18997,29.05257 Altıparmak).
+
+## v75
+- Fotoğraf yamaları tümüyle kaldırıldı (20 cephe; Q26 iptal). tex/cephe dosyaları ve data/cephe_bursa.json artık oyunda yüklenmiyor (dosyalar depoda duruyor; silme kullanıcıya bırakıldı).
+- B serisi (ilk tur): data/bina_bursa.json = [pano enlem, boylam, bakış yönü, {k: kat, km: en az kat, c: duvar rengi, b: balkon 0/1/2, r: çatı k=kiremit d=düz}]. Değerler başvuru panolarına bakılarak elle yazıldı, piksel yok. Bakış ışını bir OSM binasına ya da dolgu binasına çarparsa o bina bu veriyle kurulur; çarpmazsa ışın üstündeki ilk boş yere 14×12 m bina üretilir. 17 kayıttan 12'si merkez karolarında uygulandı (4 OSM, 8 yeni).
+- Bulgu: tarihî merkezde (Atatürk Cad. güneyi, 40.1833,29.0642 çevresi) küçük haritada bina izi görünen geniş adalar oyunda çim; neden henüz bulunmadı.
+- İptal: M1–M4 (yanlış gönderilmiş).
