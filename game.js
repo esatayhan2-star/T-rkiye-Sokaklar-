@@ -1113,6 +1113,7 @@ function makeFayton() { const g = new THREE.Group(); g.add(new THREE.Mesh(FAYTON
   return g; }
 window.__traffic = null; const traffic = [], TCOL = ['#ffd23f', '#2f7de1', '#ffffff', '#3cbf5a', '#f28c28', '#9b59d0', '#1e1e1e', '#e8e8e8', '#ffcf00'];
 function spawnTraffic() {
+  if (QA.nonpc == '1') return;
   if (traffic.length >= 22) return;
   const cands = []; for (const t of tiles.values()) for (const r of t.roads) if ((r.cls <= 7 || (r.cls <= 9 && ADALAR(r.pts[0][0], r.pts[0][1]))) && r.pts.length > 1) { const p = r.pts[0]; const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > 120 && d < 450) cands.push(r); }
   if (!cands.length) return;
@@ -1204,6 +1205,7 @@ function stepFoot(dt) {
   return false;
 }
 function spawnPed() {
+  if (QA.nonpc == '1') return;
   if (peds.length >= PED_MAX) return;
   const cands = []; for (const t of tiles.values()) for (const r of t.roads) if (r.sw && r.pts.length > 1) { const p = r.pts[r.pts.length >> 1], d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > 25 && d < 120) cands.push(r); }
   if (!cands.length) return;
@@ -1361,6 +1363,15 @@ function ezanMenu() { // menüde ezan ayarı ve bugünün gerçek vakitleri (oyu
 if ($('ezvol')) $('ezvol').oninput = e => { Ezan.setVol(+e.target.value); Ezan.unlock(); ezanMenu(); };
 $('cities').innerHTML = Object.keys(CITIES).map(c => `<button data-c="${c}">${c}</button>`).join('');
 $('cities').onclick = e => { const b = e.target.closest('button'); if (b) teleport(...CITIES[b.dataset.c], b.dataset.c); };
+// ---------- denetim (QA) parametreleri: ?cam=enlem,boylam,yön,yükseklik&auto=1&nonpc=1&time=12:00
+// Claude bağlantısında sorgu geçmediği için aynı şey # ile de yazılır: #cam-40p1839-29p0622-90-2-auto-nonpc-t1200 (p = ondalık nokta)
+// yön: 0 kuzey, 90 doğu (derece); yükseklik: zeminden metre. Hazır olunca window.__qaReady = true olur.
+const QA = (() => { const q = {}; for (const kv of location.search.slice(1).split('&')) { const i = kv.indexOf('='); if (kv) q[i < 0 ? kv : kv.slice(0, i)] = i < 0 ? '1' : decodeURIComponent(kv.slice(i + 1)); }
+  const h = location.hash.slice(1), m = h.match(/cam-(\d+(?:p\d+)?)-(\d+(?:p\d+)?)-(\d+)-(\d+(?:p\d+)?)/); if (m) q.cam = m.slice(1).map(x => x.replace('p', '.')).join(',');
+  if (/(^|-)auto(-|$)/.test(h)) q.auto = '1'; if (/(^|-)nonpc(-|$)/.test(h)) q.nonpc = '1'; const t = h.match(/(^|-)t(\d\d)(\d\d)(-|$)/); if (t) q.time = t[2] + ':' + t[3]; return q; })();
+if (QA.cam) { const c = QA.cam.split(',').map(Number); if (c.length >= 2 && c.every(isFinite)) { window.__cam = [c[0], c[1], c[2] || 0, c[3] == null ? 1.7 : c[3]]; if (QA.auto == null) QA.auto = '1'; } }
+if (QA.auto == '1') { const iv = setInterval(() => { if (!INDEX || !document.querySelector('#cities button')) return; clearInterval(iv); const c = window.__cam; if (c) teleport(c[0], c[1]); else document.querySelector('#cities button').click();
+  let ok = 0; const rv = setInterval(() => { ok = !spawnPending && !BGEN && !pending.size ? ok + 1 : 0; if (ok >= 6) { window.__qaReady = true; clearInterval(rv); } }, 500); }, 200); }
 function teleport(lat, lon, name) {
   btAbort(); for (const k of [...tiles.keys()]) dropTile(k); for (const c of traffic) S.remove(c.m); traffic.length = 0; for (const p of peds) freeHuman(p.h); peds.length = 0; for (const c of parked) S.remove(c.m); parked.length = 0; if (onFoot) { onFoot = false; ME.g.visible = false; $('bg').textContent = '🚶 Arabadan in (G)'; } if (wanted) { wanted = null; $('wanted').style.display = 'none'; }
   OX = MX(lon); OZ = MZ(lat); P.x = OX; P.z = OZ; P.v = 0; P.h = 0; place = name || (lat.toFixed(3) + '°K ' + lon.toFixed(3) + '°D');
@@ -1420,7 +1431,8 @@ function camUpdate(dt, n) {
   if (P.cam == 2) cam.position.set(lx + fx * 0.3, P.y + cfg[1], lz + fz * 0.3);
   else { const k = LOOK.drag ? 1 : Math.min(1, dt * 5), cp = Math.cos(LOOK.pitch); cam.position.x += (lx - fx * cfg[0] * cp - cam.position.x) * k; cam.position.z += (lz - fz * cfg[0] * cp - cam.position.z) * k; const under = P.lv && (P.lv[11] & 3); let cy = P.y + cfg[1] + Math.sin(LOOK.pitch) * cfg[0]; if (!under) cy = Math.max(cy, H(cam.position.x + OX, cam.position.z + OZ) + 1.5); else if (P.lv[11] & 2) cy = Math.min(cy, P.y + TUN_H - 1.1); cam.position.y += (cy - cam.position.y) * k; }
   if (shake > 0) { cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake * 0.5; shake = Math.max(0, shake - dt * 2); }
-  cam.lookAt(lx + fx * 8, P.y + (onFoot ? 1.45 : 1.3) + Math.sin(P.pitch) * 8 - (P.cam == 2 ? Math.sin(LOOK.pitch) * 8 : 0), lz + fz * 8); if (window.__fly) { const f = window.__fly; const [hx, hz] = [MX(f[1]) - OX, MZ(f[0]) - OZ]; cam.position.set(hx + f[3], H(MX(f[1]), MZ(f[0])) + f[2], hz + f[4]); cam.lookAt(hx, H(MX(f[1]), MZ(f[0])) + (f[2] < 20 ? 1.2 : 15), hz); }
+  cam.lookAt(lx + fx * 8, P.y + (onFoot ? 1.45 : 1.3) + Math.sin(P.pitch) * 8 - (P.cam == 2 ? Math.sin(LOOK.pitch) * 8 : 0), lz + fz * 8); if (window.__cam) { const f = window.__cam, cx = MX(f[1]) - OX, cz = MZ(f[0]) - OZ, a = f[2] * Math.PI / 180, y = GH(MX(f[1]), MZ(f[0]), null) + f[3]; cam.position.set(cx, y, cz); cam.lookAt(cx + Math.sin(a) * 50, y - (f[3] > 10 ? f[3] * .6 : 1), cz - Math.cos(a) * 50); }
+  if (window.__fly) { const f = window.__fly; const [hx, hz] = [MX(f[1]) - OX, MZ(f[0]) - OZ]; cam.position.set(hx + f[3], H(MX(f[1]), MZ(f[0])) + f[2], hz + f[4]); cam.lookAt(hx, H(MX(f[1]), MZ(f[0])) + (f[2] < 20 ? 1.2 : 15), hz); }
   const fov = 60 + sp * 0.16 + (n ? 12 : 0); cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix();
 }
 // ---------- mini harita
@@ -1523,7 +1535,7 @@ async function openPhoto() {
 function closePhoto() { photoOn = false; $('photo').style.display = 'none'; if (place && !spawnPending) running = true; }
 $('phx').onclick = closePhoto; $('phadd').onclick = () => $('phhelp').style.display = 'flex'; $('phhx').onclick = () => $('phhelp').style.display = 'none'; $('phcancel').onclick = closePhoto;
 $('phsave').onclick = () => { const t = $('phtok').value.trim(); if (!t) return; try { localStorage.setItem('mly_token', t); } catch (e) {} openPhoto(); };
-addEventListener('keydown', e => { if (e.key.toLowerCase() == 'f' && e.target.tagName != 'INPUT') { photoOn ? closePhoto() : openPhoto(); } });
+// fotoğraf modu (Mapillary) düğmesi ve F kısayolu kullanıcının isteğiyle kaldırıldı
 if (INGAME_PHOTO) { const b = $('bph'); b.removeAttribute('href'); b.removeAttribute('target'); b.removeAttribute('rel'); b.style.cursor = 'pointer'; b.textContent = MOBILE ? '📷' : '📷 Fotoğraf (F)'; b.onclick = e => { e.preventDefault(); openPhoto(); }; }
 // ---------- döngü
 function loadProgress() { // açılış yükleme çubuğu: dizin → oyuncunun karosunun dosyası (indirme) → açma → kurulum
