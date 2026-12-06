@@ -123,8 +123,21 @@ function make(type, color, o = {}) {
 function sy0(t, yb) { return (yb + t.ht) / 2 + .05; }
 // --- gerçekçi gövdeler: models/arac.json (Sketchfab CC-BY modellerinden sadeleştirilmiş; bkz. models/ATIF.txt). Boya parçası ayrı ağ, renk malzemeden gelir.
 const MODELS = {}; let modelsReady = false;
-const glassM = new T.MeshPhongMaterial({color: '#1c262e', shininess: 90, specular: '#8fa3b3'}), partM = new T.MeshLambertMaterial({vertexColors: true}), paintMs = new Map();
-const paintM = c => { let m = paintMs.get(c); if (!m) { m = new T.MeshPhongMaterial({color: c, shininess: 55, specular: '#555'}); paintMs.set(c, m); } return m; };
+const ENV = (() => { const face = k => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); // küçük işlemsel gök küpü: boya ve camdaki yansımalar için
+    if (k == 2) g.fillStyle = '#7fb2e6'; else if (k == 3) g.fillStyle = '#5b5d5f'; else { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#7fb2e6'); gr.addColorStop(.46, '#d6e6f2'); gr.addColorStop(.5, '#b9b4a8'); gr.addColorStop(.56, '#77726a'); gr.addColorStop(1, '#5b5d5f'); g.fillStyle = gr; }
+    g.fillRect(0, 0, 64, 64); if (k < 2 || k > 3) { g.fillStyle = 'rgba(70,66,60,.55)'; for (let i = 0; i < 6; i++) { const w = 6 + (i * 7 + k * 3) % 9, h = 4 + (i * 5 + k) % 9; g.fillRect((i * 11 + k * 5) % 58, 32 - h, w, h); } } return c; };
+  const t = new T.CubeTexture([0, 1, 2, 3, 4, 5].map(face)); t.needsUpdate = true; return t; })();
+const glassM = new T.MeshStandardMaterial({color: '#0e151b', metalness: .9, roughness: .08, envMap: ENV, envMapIntensity: 1.1}), partM = new T.MeshStandardMaterial({vertexColors: true, metalness: .25, roughness: .45, envMap: ENV, envMapIntensity: .5}), paintMs = new Map();
+const paintM = (c, toz = 0) => { const key = c + toz; let m = paintMs.get(key); if (!m) { m = new T.MeshStandardMaterial({color: c, metalness: .38, roughness: .34 + toz * .12, envMap: ENV, envMapIntensity: .75 - toz * .2}); // boya: alt panellerde gölge + toz, yaşa göre matlaşma
+    m.onBeforeCompile = sh => { sh.vertexShader = 'varying float vCy;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCy = position.y;');
+      sh.fragmentShader = 'varying float vCy;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= mix(.66, 1., smoothstep(.12, .62, vCy)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.47, .43, .37), ${(toz * .2).toFixed(2)} * (1. - smoothstep(.15, .95, vCy)) + ${(toz * .05).toFixed(2)});`); };
+    m.customProgramCacheKey = () => 'boya' + toz; paintMs.set(key, m); } return m; };
+const HARF = 'ABCDEFGHJKLMNPRSTUVYZ', plakaC = []; // kurgusal plaka: il kodu + rastgele harf/rakam; gerçek kişiyle ilgisi yoktur
+function plaka() { if (plakaC.length >= 40) return plakaC[Math.floor(Math.random() * 40)]; const c = document.createElement('canvas'); c.width = 208; c.height = 44; const g = c.getContext('2d'), R = n => Math.floor(Math.random() * n), L = () => HARF[R(HARF.length)];
+  g.fillStyle = '#f4f4f0'; g.fillRect(0, 0, 208, 44); g.strokeStyle = '#111'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 205, 41); g.fillStyle = '#1a3f9c'; g.fillRect(3, 3, 20, 38); g.fillStyle = '#fff'; g.font = '700 11px Arial,sans-serif'; g.textAlign = 'center'; g.fillText('TR', 13, 37);
+  g.fillStyle = '#111'; g.font = '700 30px Arial,sans-serif'; g.textBaseline = 'middle'; g.fillText(String(1 + R(81)).padStart(2, '0') + ' ' + L() + L() + (R(2) ? L() : '') + ' ' + String(10 + R(990)), 114, 23);
+  const t = new T.CanvasTexture(c); t.anisotropy = 4; const m = new T.MeshLambertMaterial({map: t}); plakaC.push(m); return m; }
+const plakaG = new T.PlaneGeometry(.5, .106);
 function loadModels(base) { return fetch(base + 'arac.json?v=2').then(r => r.json()).then(d => { const J = d.m, bs = atob(d.b), U = new Uint8Array(bs.length); for (let i = 0; i < bs.length; i++) U[i] = bs.charCodeAt(i); const B = U.buffer;
   for (const k in J) { const m = J[k], parts = m.parts.map(p => { const g = new T.BufferGeometry(), P = new Int16Array(B, p.o, p.n * 3), N = new Int8Array(B, p.o + p.n * 6, p.n * 3), C = new Uint8Array(B, p.o + p.n * 9, p.n * 3), F = new Float32Array(p.n * 3);
       for (let i = 0; i < F.length; i++) F[i] = P[i] / 1000;
@@ -132,12 +145,13 @@ function loadModels(base) { return fetch(base + 'arac.json?v=2').then(r => r.jso
       g.setIndex(new T.BufferAttribute(new Uint16Array(B.slice(p.oi, p.oi + p.ni * 2)), 1)); g.computeBoundingBox(); g.userData.keep = true; return {k: p.k, g, p: p.p}; });
     MODELS[k] = {W: m.W, H: m.H, L: m.L, parts}; }
   modelsReady = true; return MODELS; }); }
-function model(key, color) { const M = MODELS[key]; if (!M) return null; const g = new T.Group(), wheels = []; let r = .3;
-  for (const p of M.parts) { const me = new T.Mesh(p.g, p.k == 'p' ? paintM(color) : p.k == 'g' ? glassM : partM); me.castShadow = true;
+function model(key, color, toz = 0) { const M = MODELS[key]; if (!M) return null; const g = new T.Group(), wheels = []; let r = .3;
+  for (const p of M.parts) { const me = new T.Mesh(p.g, p.k == 'p' ? paintM(color, toz) : p.k == 'g' ? glassM : partM); me.castShadow = true;
     if (p.k == 'w') { me.position.set(p.p[0], p.p[1], p.p[2]); wheels.push(me); r = (p.g.boundingBox.max.y - p.g.boundingBox.min.y) / 2; } g.add(me); }
   g.userData = {wheels, r, model: key}; return g; }
 function makeModel(type, color, o) { const t = TYPES[type], M = MODELS[t.mdl], k = t.kasa && t.H && !t.hat ? t.H / M.H : t.L / M.L, rk = Array.isArray(t.renk) ? t.renk[Math.floor(Math.random() * t.renk.length)] : t.renk; if (t.kamu) o = {}; const col = o.taksi ? '#f2c80f' : color || rk || COLORS[Math.floor(Math.random() * COLORS.length)];
-  const g = new T.Group(), b = model(t.mdl, col), H = M.H * k; b.scale.setScalar(k); g.add(b);
+  const g = new T.Group(), b = model(t.mdl, col, Math.random() < .45 ? 0 : Math.random() < .6 ? 1 : 2), H = M.H * k; b.scale.setScalar(k); g.add(b);
+  { const pm = plaka(), zl = M.L * k / 2 + .012, py = t.hat ? .62 : .4; for (const sg of [-1, 1]) { const m = new T.Mesh(plakaG, pm); m.position.set(0, py, sg * zl); if (sg < 0) m.rotation.y = PI; g.add(m); } }
   if (o.taksi) { const m = label('TAKSİ', .62, .17, '#f6d21a', '#111111'); m.position.set(0, H + .1, -.1); m.rotation.y = PI; g.add(m); const m2 = m.clone(); m2.rotation.y = 0; m2.position.z = -.08; g.add(m2); }
   if (t.levha && !t.hat) for (const ry of [PI, 0]) { const big = t.levha.length > 8, m = label(t.levha, big ? 1.5 : .95, .2, big ? '#f2c80f' : '#1d3fa0', big ? '#111111' : '#ffffff'); m.position.set(0, H + .12, ry ? -t.L * .28 : t.L * .3); m.rotation.y = ry; g.add(m); }
   if (t.hat) { const m = label(String(1 + Math.floor(Math.random() * 97)) + '  MERKEZ', 1.7, .26, '#141414', '#ffb21a'); m.position.set(0, H - .2, -t.L / 2 - .02); m.rotation.y = PI; g.add(m); }

@@ -1,7 +1,19 @@
 Cephe dokuları — kaynak fotoğraflar (Wikimedia Commons), kırpılmış ve perspektifi düzeltilmiştir:
-
 c00.webp: "TARİHİ AHŞAP (KERPİÇ) EVLER BURSA - panoramio (1).jpg" — Mustafa DUMAN — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:TARİHİ_AHŞAP_(KERPİÇ)_EVLER_BURSA_-_panoramio_(1).jpg
 c01.webp: "Bursa-tahtakale - panoramio.jpg" — HALUK COMERTEL — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Bursa-tahtakale_-_panoramio.jpg
 c02.webp: "TARİHİ AHŞAP TÜRK EVLERİ - panoramio (13).jpg" — Mustafa DUMAN — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:TARİHİ_AHŞAP_TÜRK_EVLERİ_-_panoramio_(13).jpg
 c03.webp: "Building in Bursa.jpg" — Derbrauni — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Building_in_Bursa.jpg
 c04.webp: "Bursa, Turkey - panoramio.jpg" — HALUK COMERTEL — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Bursa,_Turkey_-_panoramio.jpg
+Panoramax sokak panoramalarından kırpılan cepheler (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/); yüz, insan ve plakalar bulanıklaştırıldı, perspektif düzeltildi:
+p000.webp: Panoramax görüntüsü 99d9bccb-1482-4737-82fb-8bcbbad9092b — burakonder — 2026-05-28 — https://api.panoramax.xyz/#focus=pic&pic=99d9bccb-1482-4737-82fb-8bcbbad9092b
+p001.webp: Panoramax görüntüsü da834e08-f046-4f45-bf31-8d67a5cc209b — burakonder — 2026-06-07 — https://api.panoramax.xyz/#focus=pic&pic=da834e08-f046-4f45-bf31-8d67a5cc209b
+p002.webp: Panoramax görüntüsü 2de0c125-7202-42f5-8c9d-ec6a3a589037 — burakonder — 2026-06-07 — https://api.panoramax.xyz/#focus=pic&pic=2de0c125-7202-42f5-8c9d-ec6a3a589037
+p003.webp: Panoramax görüntüsü 0f522e9d-c639-44a3-ae9a-d982f936fc6a — burakonder — 2026-05-28 — https://api.panoramax.xyz/#focus=pic&pic=0f522e9d-c639-44a3-ae9a-d982f936fc6a
+p004.webp: Panoramax görüntüsü b0e4e7dc-dacd-4e8b-b4d7-adc59aea7766 — burakonder — 2026-06-07 — https://api.panoramax.xyz/#focus=pic&pic=b0e4e7dc-dacd-4e8b-b4d7-adc59aea7766
+p005.webp: Panoramax görüntüsü f915eaf3-6c7a-4c06-bb64-54663ec26724 — burakonder — 2026-05-28 — https://api.panoramax.xyz/#focus=pic&pic=f915eaf3-6c7a-4c06-bb64-54663ec26724
+p006.webp: Panoramax görüntüsü d07de205-8984-47a7-a9f3-c5859a9e7580 — burakonder — 2026-06-07 — https://api.panoramax.xyz/#focus=pic&pic=d07de205-8984-47a7-a9f3-c5859a9e7580
+p007.webp: Panoramax görüntüsü 59c31d5e-ddcd-42bd-8f4b-84bbd4a95482 — burakonder — 2026-05-28 — https://api.panoramax.xyz/#focus=pic&pic=59c31d5e-ddcd-42bd-8f4b-84bbd4a95482
+p008.webp: Panoramax görüntüsü 429582d3-49bc-4ce7-9f3d-d82b28c141f1 — burakonder — 2026-05-28 — https://api.panoramax.xyz/#focus=pic&pic=429582d3-49bc-4ce7-9f3d-d82b28c141f1
+p009.webp: Panoramax görüntüsü 3175a4cc-77db-4697-bb58-0aba3e7165fc — burakonder — 2026-05-28 — https://api.panoramax.xyz/#focus=pic&pic=3175a4cc-77db-4697-bb58-0aba3e7165fc
+p010.webp: Panoramax görüntüsü 69544749-e382-4ecf-a23f-dfbd25145d2c — burakonder — 2026-05-28 — https://api.panoramax.xyz/#focus=pic&pic=69544749-e382-4ecf-a23f-dfbd25145d2c
+p011.webp: Panoramax görüntüsü aafeeec4-8dd5-4941-9021-a3eadf37583e — burakonder — 2026-05-28 — https://api.panoramax.xyz/#focus=pic&pic=aafeeec4-8dd5-4941-9021-a3eadf37583e

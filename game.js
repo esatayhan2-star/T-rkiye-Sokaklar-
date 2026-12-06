@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 69;
+window.__qaVersion = 70;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -535,7 +535,7 @@ function handMosque(m, ax, az, MQ, minarets, polys, TX) {
 // Gerçek fotoğraflardan cephe rengi (data/renk_bursa.json: [enlem, boylam, r, g, b]); 45 m içindeki sıradan binalar en yakın fotoğrafın yapı tonunu alır
 const FOTOC = {}; fetch('data/renk_bursa.json?v=1').then(r => r.json()).then(j => { for (const f of j) { const x = MX(f[1]), z = MZ(f[0]), k = Math.floor(x / 64) + '_' + Math.floor(z / 64); (FOTOC[k] = FOTOC[k] || []).push([x, z, f[2], f[3], f[4]]); } }).catch(() => {});
 // Gerçek fotoğraftan cephe dokusu (data/cephe_bursa.json: [enlem, boylam, dosya, genişlik m, yükseklik m, başlık, yazar, lisans]); fotoğraf noktasına en yakın bina duvarına giydirilir
-let CEPHE = []; const CEPHEP = fetch('data/cephe_bursa.json?v=1').then(r => r.json()).then(j => { CEPHE = j.map(f => ({x: MX(f[1]), z: MZ(f[0]), f: f[2], gm: f[3], ym: f[4], c: f[8]})); }).catch(() => {}), cepheMats = {};
+let CEPHE = []; const CEPHEP = fetch('data/cephe_bursa.json?v=2').then(r => r.json()).then(j => { CEPHE = j.map(f => ({x: MX(f[1]), z: MZ(f[0]), f: f[2], gm: f[3], ym: f[4], c: f[8]})); }).catch(() => {}), cepheMats = {};
 const cepheMat = f => cepheMats[f] || (cepheMats[f] = (() => { const t = new THREE.TextureLoader().load('tex/cephe/' + f); t.wrapS = THREE.RepeatWrapping; t.anisotropy = MAXANI; return new THREE.MeshLambertMaterial({map: t, side: THREE.DoubleSide, emissive: new THREE.Color(.3, .3, .3), emissiveMap: t}); })());
 function fotoCol(x, z) { let best = null, bd = 45; const cx = Math.floor(x / 64), cz = Math.floor(z / 64);
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = FOTOC[(cx + i) + '_' + (cz + j)]; if (a) for (const f of a) { const d = Math.hypot(f[0] - x, f[1] - z); if (d < bd) { bd = d; best = f; } } }
@@ -900,7 +900,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       let a = pts[i], c = pts[(i + 1) % pts.length]; if (ar > 0) [a, c] = [c, a];
       const l = Math.hypot(c[0] - a[0], c[1] - a[1]), u0 = Math.round(per / 7 * 2) / 2, u1 = u0 + Math.max(0.5, Math.round(l / 7 * 2) / 2);
       if (b1 - b0 > 2) wall(W[6], a, c, b0, b1 - 0.1, u0, u1, 0, 0.001, plc);
-      { const cw = !b.gen && CWm.size && CWm.get(bi * 1000 + i); if (cw) { PHQ.push([a, c, b1, b1 + h, cw, l]); per += l; continue; } }
+      { const cw = !b.gen && CWm.size && CWm.get(bi * 1000 + i); if (cw) { const zk = cw.f[0] == 'p' && h > 6 ? 3.6 : 0; if (zk) wall(W[6], a, c, b1, b1 + zk, 0, 1, 0, .001, col.clone().multiplyScalar(.86)); PHQ.push([a, c, b1 + zk, b1 + h, cw, l]); per += l; continue; } } // panorama cephesi yalnız üst katlar: zemin kat düz
       if (shop || resG) { if (l < 3.2 || !plainK) wall(shop && !plainK ? W[3] : W[6], a, c, b1, b1 + gh, u0, u1, 0, shop && !plainK ? 1 : 0.001, shop && !plainK ? scol : col); // zemin kat: aks aks dükkân / giriş / parmaklıklı pencere
         else { const nb = Math.max(1, Math.round(l / 6.5)), ek = i == entI ? nb >> 1 : -1; for (let k = 0; k < nb; k++) { const hk = hash(bi * 13 + i, k * 7 + 5), ty = k == ek ? 6 : shop ? (hk < .12 ? 0 : 1 + Math.floor(hash(bi * 5 + k, i + 3) * 5)) : 7, t0 = k / nb, t1 = (k + 1) / nb;
           wall(W[5], [a[0] + (c[0] - a[0]) * t0, a[1] + (c[1] - a[1]) * t0], [a[0] + (c[0] - a[0]) * t1, a[1] + (c[1] - a[1]) * t1], b1, b1 + gh, ty / 8 + .002, (ty + 1) / 8 - .002, 0, 1, ty >= 6 ? col : scol); } } }
