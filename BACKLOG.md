@@ -317,6 +317,13 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v118 — V-7: viyadük kıvrımı çevresi
+
+- Kıvrımın dış korkuluğunda reklam panosu arkası: 12 × 6 m çelik kafes çerçeve (pano yüzü boş).
+- Kıvrım içinde 24 m projektör direği, 4 lambalı başlık.
+- Kıvrım altındaki adada şimşir çit + sarı çiçek tarhı (yol dışı kalan yerlere); cami çevresinde alçak çit ve büyük çınar.
+- Açık: ada bitkilendirmesi seyrek (ada geometrisi yok, halka örneklemesi); siyah alçak çit yalnız çit üstünde bir çizgi.
+
 ## v117 — tramvay viyadük kesiminde baştan sona hemzemin
 
 - 2026 sokak görüntüleri: viyadükte ray yok, kırmızı şerit aşağıda sokak seviyesinde. Bu kesimde (29.0568–29.0601) tramvayın OSM köprü profili yok sayılır; şerit zemini izler, dolgu duvarı çizilmez.
