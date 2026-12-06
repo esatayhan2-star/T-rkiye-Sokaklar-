@@ -317,6 +317,10 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v110
+- V-5: Bursa merkezinde hemzemin tramvay şeridi kırmızı zeminli, sarı kenar çizgili (3,4 m). Viyadük iniş bölgesinde şeridin taşıt tarafına turuncu delinatör, yaya tarafına yuvarlak taş baba.
+- Kalan: inişteki çitli refüj, cepteki bank, tabliye altı zemin.
+
 ## v109
 - G5b: balkon geometrisi yenilendi — (a) dolu parapetli tip: döşeme + alt gölge + üç yanı parapet + harpuşta + boru korkuluk; (b) demir parmaklıklı tip (binaların ~%42'si).
 - HATA DÜZELTME (eski): karo kurulurken (sahneye eklenmeden önce) balkon parçaları görünürlük listesinden düşüyor ve o karonun 3B balkonları kalıcı kayboluyordu; artık düşmüyor. Sonuç: balkonlar çok daha fazla yerde görünür (çizim yükü artabilir; gerçek cihazda fps ölçülmedi).
