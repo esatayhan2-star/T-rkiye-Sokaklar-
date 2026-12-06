@@ -167,3 +167,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - B serisi: veri overrides/bursa.json'a taşındı (nesne biçimi; osm_id alanı şimdilik boş, karolarda OSM kimliği yok; seçim pano ışınıyla). Yeni alanlar: s pencere düzeni (0 tek, 1 balkon kapılı, 2 bant), d zemin kat dükkân.
 - Yapıt yayınında data/bina_bursa.json kaldırılacak.
 - Açık: aks sayısı/pencere dizilişi bina başına, çıkma, klima; merkezdeki bütün panoların işlenmesi; osm_id eşlemesi (pbf taraması).
+
+## v79 (Pages'te; onay bekliyor) — v76 NO-GO düzeltmeleri
+- X1: elle modellenen yapıların (cami + avlu) dolgu yasağı 4→10 m; cami izlerinde 25 m. Not: avlulu büyük bloklar dolgu değil, OSM'deki hanlar; genel apartman gibi çiziliyordu.
+- X2: Ulu Cami çevresi 600 m: yüksekliği bilinmeyen OSM yapıları en çok 2–3 kat, kiremit çatı; dolgu 9–13 m cephe, 2–3 kat, tek arka sıra. Dışında 4–7 kat.
+- X3: dolgu binalar arası yan boşluk en az 4 m, arka sıra boşluğu 5 m.
+- Merkezde dolgu sınırı 3200. Açık: cami batısındaki çim, han tipolojisi (kubbeli revak) yalnız Koza Han'da.
