@@ -317,6 +317,13 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v115 — R1d: eksen kaydırma, cami kavşağı, yamaç mahallesi dolgusu
+
+- Ekseni cepheye 4,2 m'den yakın yol noktası boş tarafa kayar (en çok 4 m; yalnız konuma bağlı, kavşak düğümü ortak kayar; karo kenarına 10 m kala sıfıra iner). Çekirdek sayım: taşıt yoluna giren OSM binası 2056 → 539 (v114) → 255 / 5644. 2924 nokta kaydı.
+- Alacahırka Camii (OSM yolu 1372897154, gerçek yapı; kavşak düğümü köşesine yapışık): ibadethane sıkıştırıyorsa 3.–4. sınıf cadde de daralır; tek minare yola gelmeyen köşeye konur.
+- Yamaç mahalleleri: dolgu eğim sınırı 2,5 → 6 m (bina taş kaideyle yamaca oturur). Eğim > %7 olan sokaklarda 2–3 katlı, sık aralıklı ev kipi. Dolgu: 9513_6191 275 → 1257, 9514_6191 2149 → 2835.
+- Açık: adalar hâlâ tam dolu değil (yol maskesi 6 m geri çekme istiyor, ada içi 3 sıra); karo kenarındaki kavşaklarda kaydırma zayıf.
+
 ## v114 — R1c: yol, cepheler arasındaki gerçek boşluğa sığar
 
 - Ön geçiş: her taşıt yolu (sınıf ≤ 8, köprü/tünel/profilli değil) için eksenden OSM bina kenarına en küçük açıklık ölçülür. Sığmıyorsa önce kaldırım daralır (en az 1,2 m), sonra şerit; ara sokaklarda kaldırımsız paylaşımlı yüzey (en az 2,6 m).
