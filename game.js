@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 113;
+window.__qaVersion = 114;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -687,8 +687,8 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   const roadFn = (r, ri) => {
     const cls = r[0], pts = roadsPts[ri], lanes = r[2], ow = r[3];
     const w = roadW(r);
-    const mi = r.wo ? (r.wo < 5.5 ? 3 : 0) : cls == 1 || cls == 2 ? 2 : cls == 9 || cls == 8 || w < 5.5 ? 3 : ow ? 1 : 0;
-    const y = 0.16 + (16 - cls) * 0.004, sideW = urban && cls >= 3 && cls <= 8 ? 2.6 : 0;
+    const mi = r.wo && !r.wn ? (r.wo < 5.5 ? 3 : 0) : cls == 1 || cls == 2 ? 2 : cls == 9 || cls == 8 || w < 5.5 ? 3 : ow ? 1 : 0;
+    const y = 0.16 + (16 - cls) * 0.004, sideW = urban && cls >= 3 && cls <= 8 ? (r.swo != null ? r.swo : 2.6) : 0;
     let bh = roadsH[ri], flag = null; const zp = RZ && RZ[ri];
     if (bh) flag = structure(r, pts, w, bh, zp, ri);
     if (r.vy && bh) { let last = -99, nc = 0; /* V-4c: tabliye kıvrımının dış kenarında sarı-siyah viraj levhaları */
@@ -717,6 +717,25 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     // kavşak diskleri
     pts.forEach((p, e) => { if (e && e < pts.length - 1) return; const k = Math.round(p[0] * 2) + ',' + Math.round(p[1] * 2); if (nodeCount.get(k) > 1) disc((zp ? geoP : geo)[3], p, w / 2 * 1.02, y + 0.002, bh ? bh[e] : null); });
   };
+  const DAR = {n: 0, sw: 0, w: 0, pay: 0, taban: 0};
+  if (nB && QA.nodar != '1') { /* R1c: yol + kaldırım, iki cephe arasındaki gerçek boşluğa sığar; cephe altına asfalt çizilmez */
+    const EC = 16, EG = new Map(), BP = [];
+    for (const b of T.b || []) { if ((b[0] & 15) == 12) continue; const q = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (q.length < 3) continue; BP.push(q);
+      for (let i = 0; i < q.length; i++) { const A = q[i], B = q[(i + 1) % q.length], e = [A[0], A[1], B[0], B[1], BP.length - 1]; for (let cx = Math.floor(Math.min(A[0], B[0]) / EC); cx <= Math.floor(Math.max(A[0], B[0]) / EC); cx++) for (let cz = Math.floor(Math.min(A[1], B[1]) / EC); cz <= Math.floor(Math.max(A[1], B[1]) / EC); cz++) { const k = cx * 4096 + cz; let l = EG.get(k); if (!l) EG.set(k, l = []); l.push(e); } } }
+    const TR = T.r || []; for (let ri = 0; ri < TR.length; ri++) { const r = TR[ri], pp = roadsPts[ri]; if (r.wn) { delete r.wo; delete r.swo; delete r.wn; }
+      if (!pp || r.wo || r[0] > 8 || (r[4] & 3) || roadsH[ri] || r.yaya || (r[3] && r[0] <= 4)) continue; /* bölünmüş ana cadde gidişleri daraltılmaz: refüj bozulur */ const w0 = roadW(r), sw0 = urban && r[0] >= 3 ? 2.6 : 0, need = w0 / 2 + sw0, R = need + .4; let c = 1e9, dar = 0;
+      const D = densify(pp, 3); for (const p of D) { let m = 1e9, ins = 0; const seen = new Set();
+        for (let cx = Math.floor((p[0] - R) / EC); cx <= Math.floor((p[0] + R) / EC); cx++) for (let cz = Math.floor((p[1] - R) / EC); cz <= Math.floor((p[1] + R) / EC); cz++) { const l = EG.get(cx * 4096 + cz); if (!l) continue;
+          for (const e of l) { const ex = e[2] - e[0], ez = e[3] - e[1], t = Math.max(0, Math.min(1, ((p[0] - e[0]) * ex + (p[1] - e[1]) * ez) / (ex * ex + ez * ez || 1))), d = Math.hypot(p[0] - e[0] - ex * t, p[1] - e[1] - ez * t); if (d < R) { if (d < m) m = d; seen.add(e[4]); } } }
+        if (m < R) { for (const bi of seen) if (pip(BP[bi], p[0], p[1])) { ins = 1; break; } if (!ins) { if (m < c) c = m; if (m < 3.15) dar++; } } }
+      const h = c - .15; if (h >= need) continue; DAR.n++;
+      const fw = r[0] <= 2 ? 9 : r[0] <= 4 && dar < 4 ? 6 : r[2] >= 2 && !r[3] ? 4.6 : 3; /* 3.–4. sınıf: tek köşe (< 12 m) için cadde daralmaz, sürekli dar ise daralır */
+      if (sw0 && h - w0 / 2 >= 1.2) { r.swo = h - w0 / 2; r.wo = w0; DAR.sw++; }
+      else if (sw0 && 2 * (h - 1.2) >= fw) { r.swo = 1.2; r.wo = 2 * (h - 1.2); DAR.w++; }
+      else if (r[0] >= 5 && 2 * h >= 2.6) { r.swo = 0; r.wo = Math.min(w0, 2 * h); DAR.pay++; }
+      else if (2 * h >= fw) { r.swo = 0; r.wo = Math.min(w0, 2 * h); DAR.w++; }
+      else { r.swo = sw0 ? (r[0] >= 5 ? 0 : 1.2) : 0; r.wo = Math.min(w0, r[0] >= 5 ? 2.6 : fw); DAR.taban++; }
+      r.wn = 1; } }
   { const TR = T.r || []; for (let ri = 0; ri < TR.length; ri++) { roadFn(TR[ri], ri); if ((ri & 15) == 15 && btOver()) { yield; curAx = ax; curAz = az; } } }
   btFrac = .15;
   // arazi kesimi maskesi (yalnız zeminin altına inen yolu olan karolarda)
@@ -964,10 +983,10 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       const wp = q.map(p => [p[0] + ax, p[1] + az]); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of wp) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } PHB.push(q); tile.blds.push(wp); gadd(bldGrid, x0, z0, x1, z1, wp, tile.keysB); if (QA.dbg) console.log('ZEB CEPHE ev', o.f, bd.toFixed(1)); }); }
   // R1: bina–yol çakışması. Tünel/köprü olmayan her yolun (yarı genişlik + kaldırım) tamponu; tampona giren köşeler dışarı itilir, alanının %60'ından fazlası tamponda kalan yapı atılır
   const R1G = new Map(), R1C = 32; (T.r || []).forEach((r, ri) => { const pp = roadsPts[ri], tr = tile.roads[ri]; if (!pp || !tr || r[0] > 8 || (r[4] & 3) || roadsH[ri]) return; const buf = tr.w / 2 + (tr.sw || 0) + .3;
-    for (let i = 1; i < pp.length; i++) { const A = pp[i - 1], B = pp[i], sg = [A[0], A[1], B[0], B[1], buf]; for (let cx = Math.floor((Math.min(A[0], B[0]) - buf) / R1C); cx <= Math.floor((Math.max(A[0], B[0]) + buf) / R1C); cx++) for (let cz = Math.floor((Math.min(A[1], B[1]) - buf) / R1C); cz <= Math.floor((Math.max(A[1], B[1]) + buf) / R1C); cz++) { const k = cx * 4096 + cz; let l = R1G.get(k); if (!l) R1G.set(k, l = []); l.push(sg); } } });
+    for (let i = 1; i < pp.length; i++) { const A = pp[i - 1], B = pp[i], sg = [A[0], A[1], B[0], B[1], buf, tr.w / 2, r[0]]; for (let cx = Math.floor((Math.min(A[0], B[0]) - buf) / R1C); cx <= Math.floor((Math.max(A[0], B[0]) + buf) / R1C); cx++) for (let cz = Math.floor((Math.min(A[1], B[1]) - buf) / R1C); cz <= Math.floor((Math.max(A[1], B[1]) + buf) / R1C); cz++) { const k = cx * 4096 + cz; let l = R1G.get(k); if (!l) R1G.set(k, l = []); l.push(sg); } } });
   const roadIn = (x, z) => { const l = R1G.get(Math.floor(x / R1C) * 4096 + Math.floor(z / R1C)); if (!l) return null; let best = null, bd = 0; for (const g of l) { const ex = g[2] - g[0], ez = g[3] - g[1], t = Math.max(0, Math.min(1, ((x - g[0]) * ex + (z - g[1]) * ez) / (ex * ex + ez * ez || 1))), fx = g[0] + ex * t, fz = g[1] + ez * t, d = Math.hypot(x - fx, z - fz); if (d < g[4] && g[4] - d > bd) { bd = g[4] - d; best = [fx, fz, d, g[4]]; } } return best; };
   const R1 = window.__r1 || (window.__r1 = {n: 0, kirp: 0, at: 0});
-  let RAILS = null; const BY = {gen: [0, 0], osm: 0, osmN: 0};
+  let RAILS = null; const BY = {gen: [0, 0], osm: 0, osmN: 0, cw: 0, cwL: []};
   const bldFn = (b, bi) => {
     const pts = b.pts || decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) return;
     if (QA.nokta && QA.dbg) { const [la, lo] = QA.nokta.split(',').map(Number), X = MX(lo) - ax, Z = MZ(la) - az; if (pts.some(q => Math.hypot(q[0] - X, q[1] - Z) < 25)) console.log('ZEB BINA?', bi, b.gen ? 'DOLGU' : 'VERİ', 'tür', b[0] & 15, 'ov', !!b.ov, 'içinde', pip(pts, X, Z), pts.map(q => iMZ(q[1] + az).toFixed(5) + ',' + iMX(q[0] + ax).toFixed(5)).join(' ').slice(0, 200)); }
@@ -977,7 +996,10 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       let bad = 0; for (const L of RAILS) { for (const q of L) { if (q[0] < x0 - 4.5 || q[0] > x1 + 4.5 || q[1] < z0 - 4.5 || q[1] > z1 + 4.5) continue; if (pip(pts, q[0], q[1])) { bad = 1; break; } for (let i = 0; i < pts.length && !bad; i++) { const A = pts[i], B = pts[(i + 1) % pts.length], dx = B[0] - A[0], dz = B[1] - A[1], t = Math.max(0, Math.min(1, ((q[0] - A[0]) * dx + (q[1] - A[1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(q[0] - A[0] - dx * t, q[1] - A[1] - dz * t) < 4.5) bad = 1; } if (bad) break; } if (bad) break; }
       if (!bad) for (let i = 0; i < pts.length && !bad; i++) { const A = pts[i], B = pts[(i + 1) % pts.length]; for (let t = 0; t <= 1.001 && !bad; t += .25) { const x = A[0] + (B[0] - A[0]) * t, z = A[1] + (B[1] - A[1]) * t; if (roadIn(x, z)) bad = 2; } }
       if (bad) { BY.gen[bad - 1]++; return; } }
-    else if (QA.dbg && R1G.size) { let hit = 0; for (const q of pts) if (roadIn(q[0], q[1])) { hit = 1; break; } if (hit) BY.osm++; BY.osmN++; }
+    else if (QA.dbg && R1G.size && (b[0] & 15) != 12) { let wd = 0, wq = null, wc = 0; for (let i = 0; i < pts.length; i++) { const A = pts[i], B = pts[(i + 1) % pts.length], L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.max(1, Math.ceil(L)); for (let j = 0; j < n; j++) { const x = A[0] + (B[0] - A[0]) * j / n, z = A[1] + (B[1] - A[1]) * j / n, l = R1G.get(Math.floor(x / R1C) * 4096 + Math.floor(z / R1C)); if (!l) continue;
+        for (const g of l) { const ex = g[2] - g[0], ez = g[3] - g[1], t = Math.max(0, Math.min(1, ((x - g[0]) * ex + (z - g[1]) * ez) / (ex * ex + ez * ez || 1))), d = g[5] - Math.hypot(x - g[0] - ex * t, z - g[1] - ez * t); if (d > wd) { wd = d; wq = [x, z]; wc = g[6]; } } } }
+      if (wd > .1) { BY.cw++; BY.cwL.push([+wd.toFixed(1), wc, iMZ(wq[1] + az).toFixed(5) + ',' + iMX(wq[0] + ax).toFixed(5)]); } }
+    if (!b.gen && QA.dbg && R1G.size) { let hit = 0; for (const q of pts) if (roadIn(q[0], q[1])) { hit = 1; break; } if (hit) BY.osm++; BY.osmN++; }
     if (R1G.size && (b[0] & 15) != 12 && !b.noR1) { R1.n++; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of pts) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
       const st = Math.max(1.5, Math.sqrt((x1 - x0) * (z1 - z0) / 160)); let ni = 0, nr = 0; for (let x = x0 + st / 2; x < x1; x += st) for (let z = z0 + st / 2; z < z1; z += st) if (pip(pts, x, z)) { ni++; if (roadIn(x, z)) nr++; }
       let mv = 0; const hit = pts.map(q => roadIn(q[0], q[1])); if (nr || hit.some(Boolean)) { if (ni && nr / ni > .6 || (b.gen && ni && nr / ni > .08)) { R1.at++; return; }
@@ -1243,7 +1265,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       tile.gmTex.needsUpdate = true; }
     if (QA.dbg) console.log('ZEB DOLGU', key, core, GEN.length, DBGN.join(' '), roadsPts.length);
     tile.gen = GEN.length; for (let k = 0; k < GEN.length; k++) { bldFn(GEN[k], TB0 + k); if ((k & 15) == 15 && btOver()) { yield; curAx = ax; curAz = az; } } }
-  if (QA.dbg) console.log('ZEB BINA-YOL', key, 'dolgu atılan: ray', BY.gen[0], 'yol', BY.gen[1], 'dolgu toplam', tile.gen || 0, '| OSM yola değen (kırpma öncesi)', BY.osm, '/', BY.osmN, '| R1 kırpılan', R1.kirp, 'atılan', R1.at);
+  if (QA.dbg) console.log('ZEB BINA-YOL', key, 'dolgu atılan: ray', BY.gen[0], 'yol', BY.gen[1], 'dolgu toplam', tile.gen || 0, '| OSM yola değen (kırpma öncesi)', BY.osm, '/', BY.osmN, '| R1 kırpılan', R1.kirp, 'atılan', R1.at); if (QA.dbg) { BY.cwL.sort((a, b) => b[0] - a[0]); console.log('ZEB TASIT', key, 'taşıt yoluna giren OSM bina', BY.cw, '/', BY.osmN, '| daraltılan yol', DAR.n, 'kaldırım', DAR.sw, 'genişlik', DAR.w, 'paylaşımlı', DAR.pay, 'tabanda', DAR.taban, '| en kötü', JSON.stringify(BY.cwL.slice(0, 6))); }
   btFrac = .78;
   // binası olmayan saat kuleleri (yalnızca nokta): taş gövde, dört kadran, külah
   for (const q of CLK) if (!q[2]) { const gy = hl(q[0], q[1]), hh = 18, e = 1.8, r = 1.2, fy = gy + hh - 2;

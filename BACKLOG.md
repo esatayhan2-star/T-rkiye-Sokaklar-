@@ -317,6 +317,14 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v114 — R1c: yol, cepheler arasındaki gerçek boşluğa sığar
+
+- Ön geçiş: her taşıt yolu (sınıf ≤ 8, köprü/tünel/profilli değil) için eksenden OSM bina kenarına en küçük açıklık ölçülür. Sığmıyorsa önce kaldırım daralır (en az 1,2 m), sonra şerit; ara sokaklarda kaldırımsız paylaşımlı yüzey (en az 2,6 m).
+- Bölünmüş ana cadde gidişleri (tek yön, sınıf ≤ 4) daraltılmaz (refüj bozuluyordu). 3.–4. sınıfta tek köşe (< 12 m) için cadde daralmaz.
+- Sayım (çekirdek 25 karo, 5644 OSM binası): taşıt yoluna giren bina 2056 → 539. 1118 yol parçası daraltıldı (173 yalnız kaldırım, 345 genişlik, 315 paylaşımlı, 285 tabanda).
+- Kalan 539: eksen cepheye < 1,3 m (OSM ekseni duvara yapışık) ya da daraltılmayan ana cadde; bunlarda eski R1 kuralı binanın köşesini kırpıyor. Sonraki adım: ekseni boş tarafa kaydırmak.
+- `nodar=1` daraltmayı kapatır; `dbg=1` "ZEB TASIT" satırı karo başına sayıları yazar.
+
 ## v113
 - R1b: dolgu (üretilmiş) bina ray eksenine 4,5 m'den yakın ya da taşıt yolu + kaldırım tamponunun içinde ise üretilmez. Ray çizgileri karolar arası ortak kayıtta (RAILREG): çizgi verisi komşu karoda dursa da görülür; ray sonradan gelen karodaysa etkilenen komşu karo bir kez yeniden kurulur.
 - Kök neden (40.1957,29.0603): iki dolgu apartman gerçek T1 tramvay hattının üstüne konmuştu (hat komşu karonun verisindeydi). OSM'de orada bina yok (yalnız Kent Meydanı AVM).
