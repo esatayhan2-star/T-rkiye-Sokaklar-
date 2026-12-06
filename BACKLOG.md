@@ -317,6 +317,12 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v112
+- V-5b: kırmızı tramvay şeridi yalnız çizgi bir yolun (sınıf ≤ 8) üstündeyken; yol dışında balastlı ray yatağı (tren rayı dokusu, 3 m).
+- V-5c: herhangi bir noktası bina tabanına 2 m'den yakın olan tramvay çizgisi yüzeyde hiç çizilmez (40.1957,29.0603: iki binanın içinden geçen çizgi; muhtemelen tünel/hatalı hizalama).
+- HUD: adsız yolda genel sınıf adı yerine 160 m içindeki en yakın adlı yol; yoksa eski genel ad kalır.
+- Bilinen: 40.1957,29.0603'te aynı iki binanın altından geçen dar bir yol (sınıf 3, adsız) hâlâ çiziliyor; orada 160 m içinde adlı yol olmadığından HUD "Ana cadde" diyor.
+
 ## v111
 - Park cebinde kaldırım mobilyası (bank, ağaç, direk) yok.
 - Viyadük ve yaklaşımının HUD adı "Çatalfırın Viyadüğü".

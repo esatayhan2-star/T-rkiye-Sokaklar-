@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 111;
+window.__qaVersion = 112;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -1422,10 +1422,14 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       const bh = RLH[i] = ps.map((q, j) => { if (j) d += Math.hypot(q[0] - ps[j - 1][0], q[1] - ps[j - 1][1]); return (zl[0] & 1 ? 0 : hl(q[0], q[1])) + prof(zl, d); }); pgAdd(1e6 + i, ps, bh, (k == 10 ? 3 : 4.2) / 2 + 0.9); });
     for (const [k0, ps0] of LNS) { li++; if (k0 < 7 || (k0 >= 14 && k0 <= 17)) continue; const br = k0 > 20, k = br ? k0 - 20 : k0; const ps = densify(ps0, 10);
       const zl = LZ && LZ[li], [m, w, y] = k == 11 ? ['runway', 45, 0.14] : k == 12 ? ['taxi', 18, 0.13] : k == 10 ? (depOK ? ['tramR', 3.4, 0.215] : ['tram', 3, 0.215]) : ['track', 4.2, 0.12];
+      if (m == 'tramR' && ps.some(p => { const X = p[0] + ax, Z = p[1] + az; for (const pl of tile.blds) { if (pl.length < 3 || Math.abs(pl[0][0] - X) > 120 || Math.abs(pl[0][1] - Z) > 120) continue; for (const [ox_, oz_] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]]) if (pip(pl, X + ox_, Z + oz_)) return 1; } return 0; })) continue; /* V-5c: bina tabanına 2 m'den yakın geçen tramvay çizgisi yüzeyde çizilmez (veri: tünel ya da hatalı hizalama) */
       let bh = RLH[li]; if (bh) structure([0, 0, 0, 0, 0], ps, w + 1.2, bh, zl, 1e6 + li);
       tile.rails.push([k, ps.map(p => [p[0] + ax, p[1] + az]), bh]); if (k == 13) continue; // yer altı metro: yalnızca haritada
       if (!bh && br) { const e0 = hl(ps[0][0], ps[0][1]), e1 = hl(ps[ps.length - 1][0], ps[ps.length - 1][1]); let L = 0; const cum = ps.map((q, i) => i ? (L += Math.hypot(q[0] - ps[i - 1][0], q[1] - ps[i - 1][1])) : 0); bh = cum.map(c => e0 + (e1 - e0) * (L ? c / L : 0) + y); }
-      ribbon(RG[m], ps, w, y, w * (m == 'runway' || m == 'taxi' ? 1.6 : 2), bh);
+      if (m == 'tramR') { /* V-5b: kırmızı şerit yalnız tramvay sokakta giderken; yol dışında balastlı ray yatağı */
+        const on = ps.map(p => { for (let ri = 0; ri < roadsPts.length; ri++) { const q = roadsPts[ri], r0 = T.r[ri]; if (!q || r0[0] > 8) continue; const hw2 = roadW(r0) / 2 + .8; for (let i = 1; i < q.length; i++) { const a = q[i - 1], c = q[i]; if (Math.min(a[0], c[0]) > p[0] + 20 || Math.max(a[0], c[0]) < p[0] - 20) continue; const dx = c[0] - a[0], dz = c[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t) < hw2) return 1; } } return 0; });
+        for (let i = 0; i < ps.length - 1;) { let j = i + 1; while (j < ps.length - 1 && on[j] == on[i]) j++; const run = ps.slice(i, j + 1); const bs = bh ? bh.slice(i, j + 1) : null; if (on[i]) ribbon(RG.tramR, run, w, y, w * 2, bs); else ribbon(RG.track, run, 3, 0.12, 6, bs); i = j; } }
+      else ribbon(RG[m], ps, w, y, w * (m == 'runway' || m == 'taxi' ? 1.6 : 2), bh);
       if (k >= 7 && k <= 10) { let acc = 0; for (let i = 1; i < ps.length; i++) { const a = ps[i - 1], b = ps[i], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); acc += l; if (acc > 45) { acc = 0; const r = Math.atan2(dx, dz) + Math.PI / 2; poles.push([b[0] - dz / l * 2.6, (bh ? bh[i] : hl(b[0], b[1])), b[1] + dx / l * 2.6, r + Math.PI / 2, 1]); } } }
     }
     for (const m in RG) addMesh(grp, RG[m], CM(railMats[m])); addMesh(grp, ST.wall, wallCMat); addMesh(grp, ST.deck, bridgeMat); addMesh(grp, ST.fill, fillMat); instance(grp, PROTO.catpole, poles.slice(0, 600));
@@ -1945,7 +1949,7 @@ function rebase() { // kayan başlangıç: büyük koordinatlarda titremeyi önl
   cam.position.x -= dx; cam.position.z -= dz;
 }
 // ---------- fizik
-let tick = 0, curName = '', curCls = 0;
+let tick = 0, curName = '', curCls = 0; const NNM = {x: 1e12, z: 0, n: ''}, nearNm = () => { if (Math.hypot(P.x - NNM.x, P.z - NNM.z) < 12) return NNM.n; NNM.x = P.x; NNM.z = P.z; let bd = 160, bn = ''; for (const t of tiles.values()) for (const r of t.roads || []) { if (!r.name) continue; for (let i = 0; i < r.pts.length; i += 2) { const d = Math.hypot(r.pts[i][0] - P.x, r.pts[i][1] - P.z); if (d < bd) { bd = d; bn = r.name; } } } return NNM.n = bn; }; /* adsız yolda genel ad yerine 70 m içindeki en yakın adlı yol */
 function step(dt) {
   const f = K.w || K.arrowup || K.tf, b = K.s || K.arrowdown || K.tb, l = K.a || K.arrowleft || K.tl, r = K.d || K.arrowright || K.tr, hb = K[' '];
   const n = (K.shift || K.n || K.tn) && P.nitro > 0.02 && f;
@@ -2126,7 +2130,7 @@ function loop(now) {
     camUpdate(dt, n); sun.position.set(P.x - OX + 300, 500, P.z - OZ + 150); sun.target.position.set(P.x - OX, 0, P.z - OZ); sun.target.updateMatrixWorld();
     ground.position.set(P.x - OX, P.y - 40, P.z - OZ);
     $('sv').textContent = Math.round(Math.abs(P.v) * 3.6); if (tick % 10 == 0) $('para').textContent = '💰 ' + fmtTL(SAVE.para); $('nf').style.width = (P.nitro * 100) + '%';
-    $('ist').textContent = curName || (P.off ? 'Yol dışı' : NAMES[curCls] || place); $('isn').textContent = place + ' · ' + iMZ(P.z).toFixed(4) + '°K ' + iMX(P.x).toFixed(4) + '°D';
+    $('ist').textContent = curName || (P.off ? 'Yol dışı' : nearNm() || NAMES[curCls] || place); $('isn').textContent = place + ' · ' + iMZ(P.z).toFixed(4) + '°K ' + iMX(P.x).toFixed(4) + '°D';
     mini();
     if (!INGAME_PHOTO && tick % 30 == 0) $('bph').href = 'https://www.mapillary.com/app/?lat=' + iMZ(P.z).toFixed(6) + '&lng=' + iMX(P.x).toFixed(6) + '&z=18';
   }
