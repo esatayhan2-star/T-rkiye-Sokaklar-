@@ -55,3 +55,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kişi havuzunda 30 kimlik var (43 değil); çeşitleme katmanları henüz yok
 - Bursa'da OSM'de binası olmayan mahalleler var (ör. 40.1925 K, 29.0560 D çevresi): yalnız yollar görünüyor
 - Uzak doğudaki 24 bölge Claude bağlantısına sığmadı (ikili paketleme gerekiyor)
+
+## v55
+- Kavşaklarda üretilmiş yaya geçidi + dur çizgisi: kavşak, iki yolun geometrik kesişimiyle bulunur (veride ortak düğüm sadeleşmiş olabiliyor). Sınıf 3–7 yollar, köprü/tünel hariç, OSM geçidi varsa yinelemez. Karo başına en çok 1600 geçit.
+- Bilinen sınır: ışıklı kavşak ayrımı yok; çok dar açılı birleşmelerde geçit konmaz.

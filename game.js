@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 54;
+window.__qaVersion = 55;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -1030,6 +1030,25 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     for (let k = -w / 2 + 0.4; k < w / 2 - 0.3; k += 1) { const cx = q[0] + vx * k, cz = q[1] + vz * k, y = 0.25 + surf(cx, cz), o = zebra.p.length / 3;
       for (const [s1, s2] of [[-1.5, 0], [1.5, 0], [1.5, 0.5], [-1.5, 0.5]]) zebra.p.push(cx + ux * s1 + vx * s2, y, cz + uz * s1 + vz * s2);
       zebra.u.push(0, 0, 0, 0, 0, 0, 0, 0); zebra.i.push(o, o + 2, o + 1, o, o + 3, o + 2); } }
+  if (urban) { // üretilmiş yaya geçidi + dur çizgisi: kaldırımlı sokakların kavşak ağızlarında (OSM'de geçit yoksa). Kavşak = iki yolun geometrik kesişimi
+    let nz = 0; const have = (PTS[25] || []).slice(), GC = 26, SG = new Map(), ok = ri => T.r[ri][0] <= 9 && !roadsH[ri] && !(T.r[ri][4] & 3) && tile.roads[ri];
+    roadsPts.forEach((pts, ri) => { if (!pts || !ok(ri)) return; for (let i = 1; i < pts.length; i++) { const kx = Math.floor((pts[i][0] + pts[i - 1][0]) / 2 / GC), kz = Math.floor((pts[i][1] + pts[i - 1][1]) / 2 / GC), key = kx * 4096 + kz; let a = SG.get(key); if (!a) SG.set(key, a = []); a.push(ri, i); } });
+    const quad = (cx, cz, ux, uz, vx, vz, a0, a1, b0, b1) => { const y = 0.25 + surf(cx, cz), o = zebra.p.length / 3; for (const [s1, s2] of [[a0, b0], [a1, b0], [a1, b1], [a0, b1]]) zebra.p.push(cx + ux * s1 + vx * s2, y, cz + uz * s1 + vz * s2); zebra.u.push(0, 0, 0, 0, 0, 0, 0, 0); zebra.i.push(o, o + 2, o + 1, o, o + 3, o + 2, o, o + 1, o + 2, o, o + 2, o + 3); };
+    for (let ri = 0; ri < roadsPts.length && nz < 1600; ri++) { const r = T.r[ri], cls = r[0], pts = roadsPts[ri]; if (cls < 3 || cls > 7 || !pts || pts.length < 2 || !ok(ri)) continue; const w = tile.roads[ri].w, cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const L = cum[cum.length - 1]; if (L < 24) continue;
+      const hits = [];
+      for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dz = b[1] - a[1], sl = cum[i] - cum[i - 1]; if (sl < .01) continue; const kx = Math.floor((a[0] + b[0]) / 2 / GC), kz = Math.floor((a[1] + b[1]) / 2 / GC);
+        for (let gx = kx - 1; gx <= kx + 1; gx++) for (let gz = kz - 1; gz <= kz + 1; gz++) { const lst = SG.get(gx * 4096 + gz); if (!lst) continue;
+          for (let n = 0; n < lst.length; n += 2) { const rj = lst[n]; if (rj == ri) continue; const q = roadsPts[rj], c = q[lst[n + 1] - 1], d = q[lst[n + 1]], ex = d[0] - c[0], ez = d[1] - c[1], el = Math.hypot(ex, ez); if (el < .01) continue;
+            const den = dx * ez - dz * ex; if (Math.abs(den) < .45 * sl * el) continue; // koşut / devam eden yol kavşak değildir
+            const t = ((c[0] - a[0]) * ez - (c[1] - a[1]) * ex) / den, u = ((c[0] - a[0]) * dz - (c[1] - a[1]) * dx) / den, et = 1.2 / sl, eu = 1.2 / el;
+            if (t < -et || t > 1 + et || u < -eu || u > 1 + eu) continue; hits.push([cum[i - 1] + Math.max(0, Math.min(1, t)) * sl, tile.roads[rj].w]); } } }
+      if (!hits.length) continue; hits.sort((p1, p2) => p1[0] - p2[0]); const J = []; for (const h of hits) { const l = J[J.length - 1]; if (l && h[0] - l[0] < 7) l[1] = Math.max(l[1], h[1]); else J.push(h.slice()); }
+      for (const [sj, wo] of J) for (const sgn of [-1, 1]) { const d0 = wo / 2 + 4.2, s0 = sj + sgn * d0; if (s0 < 2 || s0 > L - 2 || J.some(o => o[0] != sj && Math.abs(o[0] - s0) < o[1] / 2 + 5)) continue;
+        let i = 1; while (i < pts.length - 1 && cum[i] < s0) i++; const sl = cum[i] - cum[i - 1] || 1, t = (s0 - cum[i - 1]) / sl, zx = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, zz = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t, ux = sgn * (pts[i][0] - pts[i - 1][0]) / sl, uz = sgn * (pts[i][1] - pts[i - 1][1]) / sl, vx = uz, vz = -ux;
+        if (have.some(h => Math.hypot(h[0] - zx, h[1] - zz) < 6)) continue; have.push([zx, zz]); nz++;
+        for (let k = -w / 2 + 0.4; k < w / 2 - 0.3; k += 1) quad(zx + vx * k, zz + vz * k, ux, uz, vx, vz, -1.5, 1.5, 0, 0.5);
+        if (s0 + sgn * 3 > 1 && s0 + sgn * 3 < L - 1) quad(zx + ux * 2.6, zz + uz * 2.6, ux, uz, vx, vz, 0, .4, -w / 2 + .3, w / 2 - .3); } } }
+  if (QA.dbg) { const c = {}; roadsPts.forEach((pts, ri) => { const k = T.r[ri][0]; c[k] = (c[k] || 0) + 1; }); console.log('ZEB', JSON.stringify(c), zebra.p.length / 12); }
   if (zebra.p.length) addMesh(grp, zebra, zebraMat);
   // raylar (tren/metro/hafif raylı/tramvay) ve havalimanı pist/taksi yolları
   if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .9;
