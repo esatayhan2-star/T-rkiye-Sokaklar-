@@ -285,3 +285,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - VD1/VD2: Çatalfırın viyadüğü ve rampaları — alçak açık beton kenar (35 cm) + koyu yeşil dikey çubuklu demir korkuluk (1,3 m'ye kadar), yol hizasında yeşil/beyaz boyalı bordür şeridi.
 - D3: trafik karışımı — taksi payı artırıldı (bozuk s124 gövdesi takside kullanılmıyor), beyaz panelvan (yeni tür, yalnız trafikte), koyu renk sedanlar.
 - Kalan: V-3 Tophane yamacı, VD4 yeşil şerit/süs ayağı, D1 refüj bitkilendirme, D4 şevron, motokurye, zemin yol bordürlerinde yeşil/beyaz boya.
+
+## v97
+- V-3 (ilk adım) Tophane kuzey yamacı: etek boyunca taş istinat duvarı (2,2 m) + siyah demir parmaklık (yamaç tarafındaki yol kenarını izler, viyadük dahil); yamaca ~70 sedir/çam/çınar; OSM'deki üç merdiven yoluna basamak + yeşil korkuluk.
+- Kalan V-3: yamaca yaslı beyaz otel yapısı, etekteki 1–2 katlı kiremitli evler, "30" levhalı dar sokak, kale suru, VD4 yeşil şerit korkuluğu ve süs ayağı. Arazi verisi kaba (235 m hücre): yamaç gerçekte olduğundan yumuşak.

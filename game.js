@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 96;
+window.__qaVersion = 97;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -839,6 +839,21 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
           if (kind < 0) continue; const x = cx + nx * sd * off, z = cz + nz * sd * off; if (x < tb[0] || x >= tb[2] || z < tb[1] || z >= tb[3] || inH(x, z)) continue; KERB.push([x, z, -nx * sd, -nz * sd, kind, h]); } } }
     if (QA.dbg) console.log('ZEB KERB', key, [0, 1, 2, 3, 4].map(q => KERB.filter(k => k[4] == q).length).join(' '), 'park', (tile.parkS || []).length, 'ağaç', trees.length);
     { let nk = 0; for (const k of KERB) if (k[4] == 1 && nk++ < 1100) trees.push([k[0], k[1], .8 + k[5] * .35, 'S']); } }
+ const MQ0 = [];
+  { // V-3 Tophane kuzey yamacı: etekte taş istinat duvarı + siyah demir parmaklık, yamaçta sedir/çınar, yeşil korkuluklu merdivenler
+    const X0 = MX(29.0568) - ax, X1 = MX(29.0601) - ax, Za = MZ(40.18775) - az, Zb = MZ(40.18895) - az, Z0 = Math.min(Za, Zb), Z1 = Math.max(Za, Zb), W14 = TWOPI_RE / 2 ** 14;
+    if (X1 > 0 && X0 < W14 && Z1 > 0 && Z0 < W14) { const inB = (x, z) => x > X0 && x < X1 && z > Z0 && z < Z1 && x >= 0 && x < W14 && z >= 0 && z < W14;
+      const rdD = (x, z) => { let m = 1e9; for (let ri = 0; ri < roadsPts.length; ri++) { const q = roadsPts[ri], hw = roadW(T.r[ri]) / 2; for (let i = 0; i < q.length - 1; i++) { const a = q[i], b = q[i + 1]; if (Math.min(a[0], b[0]) > x + 40 || Math.max(a[0], b[0]) < x - 40) continue; const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) - hw); } } return m; };
+      let nw = 0; for (let ri = 0; ri < roadsPts.length && nw < 110; ri++) { const r = T.r[ri]; if (r[0] > 4 || r[0] < 2 || (r[4] & 2)) continue; const q = roadsPts[ri], hw = roadW(r) / 2;
+        for (let i = 0; i < q.length - 1; i++) { const a = q[i], b = q[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .5) continue; const dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L, n = Math.max(1, Math.round(L / 3));
+          for (let k = 0; k < n; k++) for (const sd of [1, -1]) { const t = (k + .5) / n, off = hw + (r.vy || r.vyn ? 5.5 : 4.2), x = a[0] + (b[0] - a[0]) * t - dz * sd * off, z = a[1] + (b[1] - a[1]) * t + dx * sd * off, x2 = x - dz * sd * 9, z2 = z + dx * sd * 9;
+            if (!inB(x, z)) continue; if (hl(x2, z2) - hl(x, z) < .85 || rdD(x, z) < 2.5 || rdD(x2, z2) < 3) continue; const y = hl(x, z), ry = Math.atan2(-dz, dx), sl = L / n + .12; nw++;
+            MQ0.push([BX(sl, 2.3, .55), k % 2 ? '#8d8576' : '#978f80', x, y + .95, z, 0, 0, ry], [BX(sl, .12, .65), '#a9a294', x, y + 2.16, z, 0, 0, ry], [BX(sl, .05, .05), '#17191b', x, y + 3.2, z, 0, 0, ry], [BX(sl, .04, .04), '#17191b', x, y + 2.45, z, 0, 0, ry], [BX(.05, 1.05, .05), '#17191b', x, y + 2.72, z, 0, 0, ry], [BX(.03, .95, .03), '#17191b', x + dx * sl * .25, y + 2.72, z + dz * sl * .25, 0, 0, ry], [BX(.03, .95, .03), '#17191b', x - dx * sl * .25, y + 2.72, z - dz * sl * .25, 0, 0, ry]); } } }
+      let nt = 0; for (let x = Math.max(0, X0); x < Math.min(W14, X1) && nt < 70; x += 11) for (let z = Math.max(0, Z0); z < Math.min(W14, Z1); z += 11) { const h1 = hash(Math.round(x), Math.round(z)), h2 = hash(Math.round(z), Math.round(x) + 5), px = x + h1 * 8, pz = z + h2 * 8; if (!inB(px, pz)) continue;
+        const sl = Math.hypot(hl(px + 5, pz) - hl(px - 5, pz), hl(px, pz + 5) - hl(px, pz - 5)); if (sl < 1.3 || rdD(px, pz) < 7 || h1 > .72) continue; trees.push([px, pz, 1 + h2 * .6, h1 < .4 ? 'C' : 'S']); nt++; }
+      for (const way of [[[40.188102, 29.057337], [40.187941, 29.057674]], [[40.187925, 29.057601], [40.187964, 29.057455]], [[40.187569, 29.057868], [40.18734, 29.058088]]]) { const A = [MX(way[0][1]) - ax, MZ(way[0][0]) - az], B = [MX(way[1][1]) - ax, MZ(way[1][0]) - az], L = Math.hypot(B[0] - A[0], B[1] - A[1]), dx = (B[0] - A[0]) / L, dz = (B[1] - A[1]) / L, n = Math.ceil(L / 1.1), ry = Math.atan2(-dx, -dz) + Math.PI;
+        for (let k = 0; k < n; k++) { const t = (k + .5) / n, x = A[0] + (B[0] - A[0]) * t, z = A[1] + (B[1] - A[1]) * t; if (!inB(x, z)) continue; const y = hl(x, z); MQ0.push([BX(2.4, .3, 1.16), k % 2 ? '#bdb7ab' : '#aea89c', x, y + .1, z, 0, 0, ry]);
+          for (const sd of [1, -1]) { const rx = x - dz * sd * 1.15, rz = z + dx * sd * 1.15; MQ0.push([BX(.06, .06, 1.2), '#2f7d46', rx, y + 1.15, rz, 0, 0, ry], [BX(.05, .05, 1.2), '#2f7d46', rx, y + .65, rz, 0, 0, ry]); if (k % 2 == 0) MQ0.push([BX(.06, 1.1, .06), '#2f7d46', rx, y + .62, rz, 0, 0, ry]); } } } } }
   for (const [c, tk] of [[20, 'S'], [39, 'C'], [40, 'Y'], [42, 'Z']]) for (const q of PTS[c] || []) if (trees.length < 1500) trees.push([q[0], q[1], 0.8 + hash(q[0] | 0, q[1] | 0) * 0.5, tk]);
   for (const [k, ps] of LNS) if (k == 5) for (const q of densify(ps, 8)) if (trees.length < 1500) trees.push([q[0], q[1], 0.75 + hash(q[0] | 0, q[1] | 0) * 0.4, 'R']);
   { const [tx, ty] = key.split('_').map(Number), n = 2 ** 14, tb = [((tx / n) - 0.5) * TWOPI_RE - ax, ((ty / n) - 0.5) * TWOPI_RE - az, (((tx + 1) / n) - 0.5) * TWOPI_RE - ax, (((ty + 1) / n) - 0.5) * TWOPI_RE - az];
@@ -873,7 +888,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   const CLK = (T.m || []).filter(m => m[0] == 48).map(m => { const q = decode(m, 2, ox, oy)[0]; return q ? [q[0] - ax, q[1] - az, 0] : null; }).filter(Boolean);
   const LANDC = []; // Yeşil Türbe: firuze çini
   const SHOPP = []; for (let c = 1; c <= 11; c++) for (const q of PTS[c] || []) SHOPP.push([q[0], q[1], c]);
-  let roofN = 0, awnN = 0, depN = 0; const depOK = Math.hypot(ax + 1200 - MX(29.063), az + 1200 - MZ(40.185)) < 4500; const BL = [], domes = [], MQ = [], minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
+  let roofN = 0, awnN = 0, depN = 0; const depOK = Math.hypot(ax + 1200 - MX(29.063), az + 1200 - MZ(40.185)) < 4500; const BL = [], domes = [], MQ = MQ0, minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
   // 3D bina parçaları (OSM building:part): gerçek kubbe, minare, kule ölçüleri
   const QP = (T.q || []).map(q => { const pts = decode(q, 6, ox, oy).map(p => [p[0] - ax, p[1] - az]); let cx = 0, cz = 0; for (const p of pts) { cx += p[0]; cz += p[1]; } return {q, pts, cx: cx / pts.length, cz: cz / pts.length}; }).filter(o => o.pts.length >= 3);
   const cupolas = [], cones = [];
