@@ -21,5 +21,5 @@ for n, f in enumerate(J):
         except Exception as e:
             log('hata', type(e).__name__); time.sleep(30)
     if ok % 25 == 0: log('indi', ok, 'sıra', n, '/', len(J))
-    time.sleep(1.2)
+    time.sleep(2.2)
 log('BITTI', ok)

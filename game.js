@@ -1194,7 +1194,7 @@ function meReady() { if (ME.photo || !window.People) return; const c = People.RE
 ME.g.visible = false; S.add(ME.g);
 let onFoot = false; const PK = {x: 0, z: 0, h: 0, y: 0, pitch: 0}; // inilen (park edilmiş) araba
 const parked = []; // daha önce bırakılan arabalar {m, x, z, h, y}
-const peds = [], PED_MAX = MOBILE ? 10 : 18;
+const peds = [], PED_MAX = MOBILE ? 12 : 32;
 function toast(t) { const e = $('st'); e.style.display = 'block'; e.textContent = t; clearTimeout(toast.k); toast.k = setTimeout(() => { e.style.display = 'none'; }, 2200); }
 function walkY(x, z) { const g = GH(x, z, P.y - .2); if (LV) return g + .2; const [d, sg] = nearRoad(x, z, 1); if (sg && sg[10] && d > .02 && d < sg[10] + .3) return g + .37; if (sg && d <= .02) return g + .2; return g + .1; }
 function freeHuman(h) { S.remove(h.g); h.g.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); }
@@ -1203,7 +1203,7 @@ function mkPed(o = {}) { // yalnız fotoğraf kişileri; aynı kişi aynı sahne
   if (!window.People || !People.READY.length) return null;
   const used = new Set(peds.map(p => p.h.tp)); if (ME.tp) used.add(ME.tp);
   let nb = 0; for (const t of tiles.values()) nb += t.blds ? t.blds.length : 0;
-  for (let k = 0; k < 6; k++) { const tp = People.pick({kid: !!o.kid, rural: nb < 400}); if (tp && !used.has(tp)) return People.make(tp); }
+  for (let k = 0; k < 10; k++) { let tp = People.pick({kid: !!o.kid, rural: nb < 400}); if (tp) tp = People.variant(tp, k < 3 && !used.has(tp) ? 0 : 1 + (Math.random() * 4 | 0)); if (tp && !used.has(tp)) return People.make(tp); } // aynı kimlik sahnedeyse çeşitlemesi gelir
   return null;
 }
 Human.make = () => { throw new Error('çizim insan yolu kapatıldı'); };

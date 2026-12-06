@@ -4,6 +4,40 @@ const T = THREE, PI = Math.PI;
 const LIST = [], READY = [];
 const NS = 18, STEP = 4; // halka bölümü, satır adımı (px, 512 yükseklikte)
 
+const V0 = {hue: 0, tint: [1, 1, 1, 0], hair: [1, 1, 1, 0]};
+function pmat(X, hd, V) { V = V || V0;
+  const mat = new T.MeshLambertMaterial({map: X[0], emissive: '#ffffff', emissiveIntensity: .42});
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uNE = {value: new T.Vector4(Math.min(hd.neck - .05, hd.H * .815), hd.eye ? hd.eye.y + .035 : 9, hd.armX || 9, hd.handY || 0)}; const mo = hd.mo || {cx: 0, y: 0, hw: .05}; sh.uniforms.uMo = {value: new T.Vector4(mo.cx, mo.y, mo.hw, V.mo || 0)}; sh.uniforms.uFc = {value: new T.Vector4(V.fc ? V.fc[0] : 0, V.fc ? V.fc[1] : 0, V.fc ? V.fc[2] : 0, V.be || 0)}; sh.uniforms.uTint = {value: new T.Vector4(V.tint[0], V.tint[1], V.tint[2], V.tint[3])}; sh.uniforms.uHair = {value: new T.Vector4(V.hair[0], V.hair[1], V.hair[2], V.hair[3])}; sh.uniforms.uHue = {value: V.hue};
+    sh.uniforms.tS = {value: X[1]}; sh.uniforms.tB = {value: X[2]};
+    sh.vertexShader = 'attribute vec2 uvS; attribute vec2 uvB; attribute vec3 wt; varying vec2 vUvS; varying vec2 vUvB; varying vec3 vWt; varying vec3 vViewL; varying vec3 vNrmL; varying float vPy; varying float vPx;\n' + sh.vertexShader
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvUvS = uvS; vUvB = uvB; vWt = wt; vNrmL = normal; vPy = position.y; vPx = position.x;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 wpp = modelMatrix * vec4(transformed, 1.0); vec3 camW = -transpose(mat3(viewMatrix)) * viewMatrix[3].xyz; vViewL = transpose(mat3(modelMatrix)) * (camW - wpp.xyz); }');
+    // bakışa bağlı doku: kameranın yönüne en yakın çekim yönündeki fotoğraf ağır basar; yüzey o yönden görünmüyorsa ağırlık düşer
+    sh.fragmentShader = 'uniform sampler2D tS; uniform sampler2D tB; varying vec2 vUvS; varying vec2 vUvB; varying vec3 vWt; varying vec3 vViewL; varying vec3 vNrmL; varying float vPy; varying float vPx; uniform vec4 uNE; uniform vec4 uMo; uniform vec4 uFc; uniform vec4 uTint; uniform vec4 uHair; uniform float uHue;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', `
+        vec2 Vh = normalize(vViewL.xz + vec2(1e-5)); vec3 Nn = normalize(vNrmL);
+        vec3 wv = pow(vec3(max(Vh.y, 0.0), abs(Vh.x), max(-Vh.y, 0.0)), vec3(12.0));
+        vec3 vis = vec3(smoothstep(0.0, 0.55, Nn.z), smoothstep(0.2, 0.7, abs(Nn.x)), smoothstep(0.0, 0.55, -Nn.z));
+        // yüzey yönü ağır basar: her nokta kendisine bakan fotoğraftan boyanır (çapraz açıda çift yüz olmasın); bakış yönü yalnız eşitliği bozar
+        vec3 wn = pow(vec3(max(Nn.z, 0.0), abs(Nn.x), max(-Nn.z, 0.0)), vec3(6.0));
+        vec3 w = wn * (0.25 + wv) * vis + vWt * 0.02; w /= (w.x + w.y + w.z);
+        vec4 texelColor = texture2D(map, vUv) * w.x + texture2D(tS, vUvS) * w.y + texture2D(tB, vUvB) * w.z;
+        { vec3 c = texelColor.rgb; float lum = dot(c, vec3(.299, .587, .114)); // çeşitleme: ten dışındaki giysi pikselleri renk döner, saç tonu değişir
+          bool warm = c.r > .2 && c.r > c.g * 1.04 && c.g > c.b && c.r - c.b > .04;
+          bool zone = vPy > uNE.x || (abs(vPx - uMo.x) > uNE.z && vPy < uNE.w && vPy > uNE.w * .8); bool skin = warm && zone; // ten yalnız baş-boyun ve ellerde aranır (kahverengi pantolon ten sayılmasın)
+          if (!skin && vPy < uNE.x) { const vec3 k = vec3(.57735); float ca = cos(uHue); vec3 c2 = c * ca + cross(k, c) * sin(uHue) + k * dot(k, c) * (1. - ca); c = clamp(mix(c2, lum * uTint.rgb * 1.7, uTint.a), 0., 1.); }
+          else if (!skin && vPy > uNE.y && lum < .4) c = mix(c, (lum + .04) * uHair.rgb * 1.5, uHair.a);
+          if (skin && Nn.z > .15 && vPy > uNE.x) { float dx = abs(vPx - uMo.x) / uMo.z; // bıyık ve sakal: yüz dokusuna işlenir
+            float m = uMo.w * (1. - smoothstep(.3, .52, dx)) * (1. - smoothstep(.004, .011, abs(vPy - uMo.y + dx * .014)));
+            m = max(m, uFc.w * (1. - smoothstep(.6, .95, dx)) * smoothstep(uNE.x + .05, uNE.x + .075, vPy) * (1. - smoothstep(uMo.y - .05, uMo.y - .028, vPy) * (1. - smoothstep(.5, .8, dx))) * step(vPy, uMo.y + .01));
+            c = mix(c, uFc.rgb * (.55 + lum), m * .8); }
+          texelColor.rgb = c; }
+        texelColor = mapTexelToLinear(texelColor); diffuseColor *= texelColor;`)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= texelColor.rgb;');
+  };
+  mat.customProgramCacheKey = () => 'photoPerson4';
+  return mat; }
 function pixels(img) {
   const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
   const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height);
@@ -109,6 +143,9 @@ function build(m, imgs) {
   const uvS = p => [(zc + sd * p[2] / sc) / S.w, 1 - (groundY - p[1] / sc) / HP];
   const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const wOf = (c, hd) => { const a = hd ? .05 : .3, b = hd ? .5 : .78, wf = ss(a, b, c), wb = ss(a, b, -c); return [wf, Math.max(0, 1 - wf - wb), wb]; };
+  const headRow = fr => { const y = Math.round(top + (neckY - top) * fr), q = wide(F, f.al, y), sx = ext(S, s.al, Math.min(S.h - 1, Math.round(y * S.h / HP))); if (!q) return null;
+    const hw = (q[1] - q[0]) / 2 * sc; let zf = hw * .92, zb = hw * .92; if (sx) { const a = (sx[0] - zc) * sd * sc, c = (sx[1] - zc) * sd * sc; zf = Math.max(hw * .3, Math.min(hw * 1.7, Math.max(a, c))); zb = Math.max(hw * .3, Math.min(hw * 1.7, -Math.min(a, c))); }
+    return {y: Y(y), cx: ((q[0] + q[1]) / 2 - cf) * sc, hw, zf, zb}; };
   const parts = {};
   const P = k => parts[k] || (parts[k] = {pos: [], nor: [], uv: [], us: [], ub: [], wt: [], idx: []});
   const kneeY = H * .29, hipY = H * .52, shY = H * .815;
@@ -149,26 +186,8 @@ function build(m, imgs) {
       if (si == segs.length - 1) cap(sg.ii[sg.ii.length - 1], base[base.length - 1], -1);
     });
   }
-  const mat = new T.MeshLambertMaterial({map: f.tex, emissive: '#ffffff', emissiveIntensity: .42});
-  mat.onBeforeCompile = sh => {
-    sh.uniforms.tS = {value: s.tex}; sh.uniforms.tB = {value: b.tex};
-    sh.vertexShader = 'attribute vec2 uvS; attribute vec2 uvB; attribute vec3 wt; varying vec2 vUvS; varying vec2 vUvB; varying vec3 vWt; varying vec3 vViewL; varying vec3 vNrmL;\n' + sh.vertexShader
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvUvS = uvS; vUvB = uvB; vWt = wt; vNrmL = normal;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 wpp = modelMatrix * vec4(transformed, 1.0); vec3 camW = -transpose(mat3(viewMatrix)) * viewMatrix[3].xyz; vViewL = transpose(mat3(modelMatrix)) * (camW - wpp.xyz); }');
-    // bakışa bağlı doku: kameranın yönüne en yakın çekim yönündeki fotoğraf ağır basar; yüzey o yönden görünmüyorsa ağırlık düşer
-    sh.fragmentShader = 'uniform sampler2D tS; uniform sampler2D tB; varying vec2 vUvS; varying vec2 vUvB; varying vec3 vWt; varying vec3 vViewL; varying vec3 vNrmL;\n' + sh.fragmentShader
-      .replace('#include <map_fragment>', `
-        vec2 Vh = normalize(vViewL.xz + vec2(1e-5)); vec3 Nn = normalize(vNrmL);
-        vec3 wv = pow(vec3(max(Vh.y, 0.0), abs(Vh.x), max(-Vh.y, 0.0)), vec3(12.0));
-        vec3 vis = vec3(smoothstep(0.0, 0.55, Nn.z), smoothstep(0.2, 0.7, abs(Nn.x)), smoothstep(0.0, 0.55, -Nn.z));
-        // yüzey yönü ağır basar: her nokta kendisine bakan fotoğraftan boyanır (çapraz açıda çift yüz olmasın); bakış yönü yalnız eşitliği bozar
-        vec3 wn = pow(vec3(max(Nn.z, 0.0), abs(Nn.x), max(-Nn.z, 0.0)), vec3(6.0));
-        vec3 w = wn * (0.25 + wv) * vis + vWt * 0.02; w /= (w.x + w.y + w.z);
-        vec4 texelColor = texture2D(map, vUv) * w.x + texture2D(tS, vUvS) * w.y + texture2D(tB, vUvB) * w.z;
-        texelColor = mapTexelToLinear(texelColor); diffuseColor *= texelColor;`)
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= texelColor.rgb;');
-  };
-  mat.customProgramCacheKey = () => 'photoPerson3';
+  const head = {neck: Y(neckY), eye: headRow(.47), mo: headRow(.7), cap: headRow(.2), H};
+  const mat = pmat([f.tex, s.tex, b.tex], head);
   const mats = mat;
   const geos = {};
   for (const k in parts) { const A = parts[k], g = new T.BufferGeometry();
@@ -177,7 +196,9 @@ function build(m, imgs) {
     g.setIndex(A.idx); g.computeBoundingSphere(); geos[k] = g; }
   // pivotlar: kalça (bacak izinin üst merkezi x'inde), diz, omuz
   const pivX = k => { const g = geos[k]; if (!g) return 0; const p = g.attributes.position.array; let s = 0, n = 0; for (let i = 0; i < p.length; i += 3) if (p[i + 1] > (k.startsWith('arm') ? shY - .25 : 0)) { s += p[i]; n++; } return n ? s / n : 0; };
-  return {m, geos, mats, H, hr, kneeY, hipY, shY, lx: {L: pivX(geos.thighL ? 'thighL' : 'shinL'), R: pivX(geos.thighR ? 'thighR' : 'shinR')}, ax: {L: pivX('armL'), R: pivX('armR')}};
+  { let mx = 9, my = 9; for (const k of ['armL', 'armR']) if (geos[k]) { const p = geos[k].attributes.position.array; for (let q = 0; q < p.length; q += 3) { mx = Math.min(mx, Math.abs(p[q])); my = Math.min(my, p[q + 1]); } }
+    if (mx < 9) { head.armX = mx * .97; head.handY = my + .14; } else { head.armX = .19 * H / 1.7; head.handY = H * .53; } } // el bölgesi: kolun alt ucu
+  return {m, geos, mats, head, tex: [f.tex, s.tex, b.tex], H, hr, kneeY, hipY, shY, lx: {L: pivX(geos.thighL ? 'thighL' : 'shinL'), R: pivX(geos.thighR ? 'thighR' : 'shinR')}, ax: {L: pivX('armL'), R: pivX('armR')}};
 }
 
 // gövde kurulumu sıraya alınır: her 120 ms'de bir kişi (oyun takılmasın)
@@ -200,6 +221,23 @@ function pick(o = {}) {
   const wt = t => { const m = t.m || {}, k = m.bolge == 'kirsal'; return o.rural ? (k ? 4 : m.meslek_kiyafeti && m.profil != 'insaat' ? .3 : 1) : (k ? .2 : 1); };
   let s = 0; for (const t of c) s += wt(t); let r = Math.random() * s; for (const t of c) { r -= wt(t); if (r <= 0) return t; } return c[c.length - 1];
 }
+// çeşitleme katmanları: aynı kimlikten farklı görünüşler (giysi rengi, saç tonu, gözlük, şapka, bıyık)
+const ERKEK = new Set([1, 3, 6, 8, 10, 14, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]), ORTULU = new Set([0, 4, 5, 7, 11, 13, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]), BIYIK = new Set([3, 8, 10, 14]);
+const rnd = n => { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const TINTS = [[.25, .32, .5], [.5, .2, .2], [.3, .42, .3], [.55, .5, .42], [.2, .2, .22], [.6, .6, .62], [.45, .3, .5], [.6, .45, .25]];
+const HAIRS = [[.75, .75, .76], [.5, .36, .22], [.18, .15, .13], [.62, .5, .3], [.42, .2, .12]], CAPS = ['#2b3a55', '#5a2626', '#3c3c3c', '#6a5a3a', '#284a34', '#d8d4c8'];
+function variant(tp, k) { if (!k) return tp; tp.vars = tp.vars || []; if (tp.vars[k]) return tp.vars[k];
+  const id = tp.m ? tp.m.id : 0, r = j => rnd(id * 17 + k * 5 + j), is = tp.m && tp.m.meslek_kiyafeti, bare = !ORTULU.has(id), kid = tp.H < 1.45, t = TINTS[r(1) * TINTS.length | 0], hc = HAIRS[r(2) * HAIRS.length | 0];
+  const V = {hue: is ? 0 : (r(3) < .5 ? 1 : -1) * (.9 + r(4) * 2.2), tint: [t[0], t[1], t[2], is ? 0 : .25 + r(5) * .45], hair: [hc[0], hc[1], hc[2], bare && !kid ? .35 + r(6) * .3 : 0]};
+  if (BIYIK.has(id) && tp.head.mo) { const q = r(10), d = HAIRS[2 + (r(11) * 3 | 0)]; V.fc = tp.m.yas == 'yasli' ? [.5, .5, .5] : [.1 + d[0] * .12, .08 + d[1] * .1, .07 + d[2] * .08]; V.mo = 0; V.be = 0; } // bıyık / sakal: yüz hattı verisi gelene kadar kapalı (konumu tutmuyor)
+  const v = Object.create(tp); v.base = tp; v.vk = k; v.mats = pmat(tp.tex, tp.head, V);
+  v.acc = {gl: tp.head.eye && r(7) < .45, cap: bare && !kid && ERKEK.has(id) && tp.head.cap && r(8) < .35 ? CAPS[r(9) * CAPS.length | 0] : null};
+  
+  return tp.vars[k] = v; }
+const ACM = {}, acm = c => ACM[c] || (ACM[c] = new T.MeshLambertMaterial({color: c})), GLG = new T.TorusGeometry(1, .075, 4, 16), BXG = new T.BoxGeometry(1, 1, 1), CPG = new T.SphereGeometry(1, 12, 6, 0, PI * 2, 0, PI / 2);
+function addAcc(root, tp) { const a = tp.acc, hd = tp.head, put = (g, m, x, y, z, sx, sy, sz, rz) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); if (rz) o.rotation.z = rz; o.userData.shared = true; root.add(o); return o; };
+  if (a.gl) { const e = hd.eye, R = e.hw * .3, z = e.zf * .93 + .006, m = acm('#15161a'); for (const s of [-1, 1]) { put(GLG, m, e.cx + s * e.hw * .43, e.y, z, R, R * .8, R); put(BXG, m, e.cx + s * e.hw * .98, e.y, z * .45, .004, .005, z * .9); } put(BXG, m, e.cx, e.y + R * .2, z, e.hw * .2, .006, .006); }
+  if (a.cap) { const c = hd.cap, m = acm(a.cap), zc = (c.zf - c.zb) / 2, rz = (c.zf + c.zb) / 2 * 1.1, hh = tp.H - c.y + .012; put(CPG, m, c.cx, c.y, zc, c.hw * 1.1, hh, rz); put(BXG, m, c.cx, c.y + .006, zc + rz + .035, c.hw * 1.5, .012, .1); } }
 // yumuşak temas gölgesi (paylaşımlı)
 const SHG = new T.PlaneGeometry(.95, .75), SHM = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32);
   g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.5, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
@@ -207,7 +245,7 @@ const SHG = new T.PlaneGeometry(.95, .75), SHM = (() => { const c = document.cre
 function make(tp) {
   const G = new T.Group(), root = new T.Group(); root.rotation.y = PI; G.add(root); // -Z'ye baksın
   const mesh = k => { const x = new T.Mesh(tp.geos[k], tp.mats); x.userData.shared = true; return x; };
-  if (tp.geos.body) root.add(mesh('body'));
+  if (tp.geos.body) root.add(mesh('body')); if (tp.acc) addAcc(root, tp);
   const sh = new T.Mesh(SHG, SHM); sh.rotation.x = -PI / 2; sh.position.y = .012; sh.scale.setScalar(tp.H / 1.7); sh.userData.shared = true; sh.renderOrder = -1; G.add(sh);
   const J = {};
   for (const sd of ['L', 'R']) {
@@ -232,5 +270,5 @@ function pose(h, dt, v) {
   if (J.shL) J.shL.rotation.x = sn * A * .7; if (J.shR) J.shR.rotation.x = -sn * A * .7;
   h.root.position.y = -Math.abs(sn) * .018 * walk; h.root.rotation.z = sn * .02 * walk;
 }
-window.People = {load, make, pose, pick, READY, LIST};
+window.People = {load, make, pose, pick, variant, READY, LIST};
 })();

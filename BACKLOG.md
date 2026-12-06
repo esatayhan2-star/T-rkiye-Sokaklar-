@@ -14,6 +14,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 
 - v42: QA `snap` seçeneği (`&snap=1` / `-snap`); bağlama göre zemin (bina ve yol çevresi parke, boş parsel çim + ağaç); kaldırımlar gri parke ve doğru aydınlanıyor (kararan "etek" şeritleri giderildi), kaldırım kenarları kendi zemin yüksekliğinde.
 
+- v43: kişi çeşitleme katmanları (giysi rengi, saç tonu, gözlük, kasket); aynı kimlik sahnedeyse çeşitlemesi gelir; yaya üst sınırı 18 → 32 (mobil 12). Bıyık / sakal kapalı: yüz hattı verisi olmadan konumu tutmuyor.
+
 ## Sürüyor
 1. Serbest lisanslı fotoğraf indirme (Bursa, 1.995 fotoğraf; arka planda, bekçi süreçli; Wikimedia 429 ile yavaşlatıyor)
 
