@@ -185,3 +185,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Açık: parkın güneyinde ve Atatürk Cd güneyinde kalan çim; ağaç türü (çınar/ıhlamur ayrımı yok).
 - Sıra (yönetici, B serisinden sonra): 2–3 CC0/CC-BY iskeletli, yürüme döngülü insan modeli indir (Sketchfab ya da Mixamo uyumlu CC0), yeniden hedefle, yüzlerimizi işle; kullanıcının öbür oturumuyla paylaşılabilir tut.
 - R2 bulgu: viyadük Haşim İşcan'ın batı ucunda, Veled-i Saray Camii yanında (pano 59bca50d, 40.18815,29.05829: tramvaylı cadde tabliyenin altından geçiyor). Oyunda burada profilli yollar var (yol 161 köprü bayraklı, tepe ~18,7 m; 855 ~10,9 m; 19 ~7,3 m) ama tabliye ve alt cadde tek asfalt kütlesi gibi görünüyor. `?dbg=1&nokta=enlem,boylam` yakın yolları döker.
+
+## v82 (Pages'te; onay bekliyor)
+- v81 yapıtta yayınlandı (yönetici onayı).
+- R2 Çatalfırın viyadüğü: yol (40.18858,29.05999 → 40.18738,29.05889, Veled-i Saray Camii çevresindeki kıvrım) elle profil alır: doğu ucunda 75 m rampa, ortada zeminden 6,5 m tabliye, güney ucunda 70 m rampa; uç duvarları yok; tramvaylı Cemal Nadir Caddesi altından geçer. Ayaklar 24 m'de bir (alttaki yola denk gelenler atılır).
+- QA kamerası 4 m'nin altındaysa tabliyeye değil alttaki sokağa oturur.
+- Açık: U5 (kol/direk; sokak mobilyası olabilir, ışın atımıyla bulunacak), tabliye korkuluğu ince beton şerit değil düz duvar, Tophane yamacı/sur yok.
