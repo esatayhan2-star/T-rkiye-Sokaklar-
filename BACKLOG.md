@@ -317,6 +317,12 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v107
+- V-4c: viyadük kıvrımının dış kenarına sarı-siyah viraj (şevron) levhaları (en çok 5).
+- G4b: pencere denizliği/lentosu daha çıkıntılı ve koyu (yakında okunur).
+- Ulu Cami batısındaki manav/kiralık binası ölçüldü: cami duvarına 10–12 m uzakta, değişiklik yapılmadı.
+- Sıradaki: dükkân vitrini girintisi, balkonlu cephe tipi; sonra kırmızı tramvay şeridi, taş babalar, delinatörler.
+
 ## v106 (V-4b: kullanıcı düzeltmesi — viyadük tek şerit, yanında 2 şeritli cadde, park cebi)
 - Viyadük (OSM 26491451) ve yaklaşımı (724025357): tek şerit, 4,6 m (şerit çizgisiz düz asfalt), iki yanda yeşil/beyaz bordür ve yeşil korkuluk.
 - Hemzemin cadde 26430484: 2 şerit 7 m; kuzey kaldırımında 32 m park cebi (bordür 2,3 m içeride, cepte paralel park etmiş arabalar, arkada 1,5 m kaldırım).

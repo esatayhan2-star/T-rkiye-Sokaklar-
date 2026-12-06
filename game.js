@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 106;
+window.__qaVersion = 107;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -291,6 +291,7 @@ function groundMat(mask, cut, sx, sz) { const k = terrMatU.clone();
 const SAND = new THREE.Color('#d9c89a');
 const seaTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#2f78b5'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.25})`; g.fillRect(Math.random() * w, Math.random() * h, 6 + Math.random() * 14, 2); } }); seaTex.repeat.set(30, 30);
 const seaMat = new THREE.MeshLambertMaterial({map: seaTex, polygonOffset: true, polygonOffsetFactor: 1});
+let chevMat = null;
 const railMat = new THREE.MeshLambertMaterial({map: ctex(64, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#2f4a3a'; g.fillRect(0, 0, w, 9); g.fillRect(0, h - 8, w, 8); for (let x = 4; x < w; x += 16) g.fillRect(x, 0, 5, h); }), alphaTest: .5, side: THREE.DoubleSide}); railMat.map.repeat.set(1, 1); // VD1: koyu yeşil dikey çubuklu demir korkuluk
 const kerbPMat = new THREE.MeshLambertMaterial({map: ctex(64, 8, (g, w, h) => { g.fillStyle = '#f2f2ee'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f7d46'; g.fillRect(0, 0, w / 2, h); }), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2}); // VD2: yeşil/beyaz boyalı bordür şeridi
 const bridgeMat = new THREE.MeshLambertMaterial({color: '#9aa0a6', side: THREE.DoubleSide}), fasMat = new THREE.MeshLambertMaterial({color: '#b9b6ae', side: THREE.DoubleSide}), dripMat = new THREE.MeshLambertMaterial({color: '#55585c', side: THREE.DoubleSide});
@@ -686,6 +687,12 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     const y = 0.16 + (16 - cls) * 0.004, sideW = urban && cls >= 3 && cls <= 8 ? 2.6 : 0;
     let bh = roadsH[ri], flag = null; const zp = RZ && RZ[ri];
     if (bh) flag = structure(r, pts, w, bh, zp, ri);
+    if (r.vy && bh) { let last = -99, nc = 0; /* V-4c: tabliye kıvrımının dış kenarında sarı-siyah viraj levhaları */
+      for (let i = 4; i < pts.length - 4 && nc < 5; i++) { const a = pts[i - 4], p = pts[i], b = pts[i + 4], l1 = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1, l2 = Math.hypot(b[0] - p[0], b[1] - p[1]) || 1, d1x = (p[0] - a[0]) / l1, d1z = (p[1] - a[1]) / l1, d2x = (b[0] - p[0]) / l2, d2z = (b[1] - p[1]) / l2, cr = d1x * d2z - d1z * d2x;
+        if (Math.abs(cr) < .28 || i - last < 3) continue; last = i; nc++; const sg = cr > 0 ? -1 : 1, x = p[0] - d1z * sg * (w / 2 + .32), z = p[1] + d1x * sg * (w / 2 + .32);
+        if (!chevMat) chevMat = new THREE.MeshLambertMaterial({map: ctex(128, 128, (g, W, H) => { g.fillStyle = '#f2c81e'; g.fillRect(0, 0, W, H); g.strokeStyle = '#151515'; g.lineWidth = 22; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(W * .68, H * .1); g.lineTo(W * .3, H * .5); g.lineTo(W * .68, H * .9); g.stroke(); g.lineWidth = 5; g.strokeRect(2, 2, W - 4, H - 4); }), side: THREE.DoubleSide});
+        const m = new THREE.Mesh(signGeo, chevMat); m.scale.set(cr > 0 ? -.75 : .75, .75, 1); m.position.set(x, bh[i] + 1.75, z); m.rotation.y = Math.atan2(-d1x, -d1z); grp.add(m);
+        const ps = new THREE.Mesh(new THREE.BoxGeometry(.07, 1.4, .07), dripMat); ps.position.set(x, bh[i] + .7, z); grp.add(ps); } }
     else if (r[4] & 1) { // (yükseklik eki yoksa) köprü: uçlar arasında doğrusal yükseklik, denizin üstünde
       const e0 = hl(pts[0][0], pts[0][1]), e1 = hl(pts[pts.length - 1][0], pts[pts.length - 1][1]), y0 = e0 < 1 ? Math.max(e0, 12) : e0, y1 = e1 < 1 ? Math.max(e1, 12) : e1;
       let L = 0; const cum = pts.map((q, i) => i ? (L += Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1])) : 0);
@@ -1567,7 +1574,7 @@ function kerbCars() { if (!place || typeof P == 'undefined') return; const near 
     const m = makeCar(s[4] ? null : Cars.COLORS[Math.floor(s[3] * 977 % Cars.COLORS.length)], type); S.add(m); KP.set(k, {m, x: s[0], z: s[1], h: s[2], y: H(s[0], s[1]) + .2, bus: !!s[4]}); } }
 setInterval(kerbCars, 600);
 // G4b: yakın pencere geometrisi havuzu (LOD0, 60 m). Doku düz kalır; üstüne dışa taşan denizlik, söveler, lento ve girinti gölgesi örneklenir.
-const WING = [[1.64, 1.69], [1.64, 1.69], [2.52, 1.45]].map(([w, h]) => proto([[BX(w + .34, .07, .22), '#e9e7df', 0, -h / 2 - .1, .11], [BX(w + .34, .03, .24), '#c9c6bc', 0, -h / 2 - .15, .12], [BX(w + .22, .1, .1), '#f1efe8', 0, h / 2 + .09, .05], [BX(.1, h + .1, .1), '#f1efe8', -(w / 2 + .05), 0, .05], [BX(.1, h + .1, .1), '#f1efe8', w / 2 + .05, 0, .05], [BX(w, .13, .02), '#1a2229', 0, h / 2 - .065, .012], [BX(.09, h - .13, .02), '#222c35', -(w / 2 - .045), -.065, .012], [BX(.05, h, .05), '#f1efe8', 0, 0, .03]]));
+const WING = [[1.64, 1.69], [1.64, 1.69], [2.52, 1.45]].map(([w, h]) => proto([[BX(w + .4, .08, .34), '#bdb8a9', 0, -h / 2 - .1, .17], [BX(w + .4, .04, .36), '#807c72', 0, -h / 2 - .16, .18], [BX(w + .3, .15, .2), '#c9c4b6', 0, h / 2 + .11, .1], [BX(w + .3, .03, .22), '#8a867b', 0, h / 2 + .02, .11], [BX(.12, h + .1, .16), '#d6d2c5', -(w / 2 + .06), 0, .08], [BX(.12, h + .1, .16), '#d6d2c5', w / 2 + .06, 0, .08], [BX(w, .16, .02), '#141b21', 0, h / 2 - .08, .012], [BX(.11, h - .16, .02), '#1c252d', -(w / 2 - .055), -.08, .012], [BX(.05, h, .05), '#f1efe8', 0, 0, .03]])); /* G4b: denizlik ve lento daha çıkıntılı ve koyu */
 const WINMAX = MOBILE ? 350 : 900, WINM = [0, 2].map(s => { const im = new THREE.InstancedMesh(WING[s], new THREE.MeshLambertMaterial({vertexColors: true}), WINMAX); im.count = 0; im.frustumCulled = false; im.castShadow = false; S.add(im); return im; });
 function winLOD() { if (typeof P == 'undefined' || !tiles.size) return; const cx = cam.position.x + OX, cz = cam.position.z + OZ, R = 60, near = [[], []], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
   for (const t of tiles.values()) { if (!t.win) continue; for (let i = Math.floor((cx - R) / 32); i <= Math.floor((cx + R) / 32); i++) for (let j = Math.floor((cz - R) / 32); j <= Math.floor((cz + R) / 32); j++) { const a = t.win.get(i + ',' + j); if (!a) continue;
