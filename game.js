@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 50; // QA: denenen yapının sürümü
+window.__qaVersion = 51; // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
   setInterval(() => { const c = typeof cam != 'undefined' && cam ? cam.position : null; if (!c) return; const x = Math.round(c.x / 10) * 10, z = Math.round(c.z / 10) * 10; sun.target.position.set(x, 0, z); sun.target.position.y = Math.max(0, c.y - 30); sun.position.set(x + 210, sun.target.position.y + 420, z + 105);
@@ -293,7 +293,8 @@ const TREE = {
 for (const g of Object.values(TREE)) g.userData.keep = true;
 // yaprak kümeleri: saydam yaprak dokulu kartlar (top ağaç yerine); normal dışa-yukarı bakar, ışık yumuşak düşer
 const leafTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 520; i++) { const a = rn() * 6.283, r = Math.sqrt(rn()) * 112, x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r, l = 150 + rn() * 105 | 0; g.save(); g.translate(x, y); g.rotate(rn() * 6.283); g.fillStyle = `rgb(${l * .78 | 0},${l},${l * .62 | 0})`; g.beginPath(); g.ellipse(0, 0, 9 + rn() * 7, 4 + rn() * 3, 0, 0, 6.283); g.fill(); g.restore(); }
+  g.fillStyle = 'rgb(150,190,120)'; for (let i = 0; i < 26; i++) { const a = rn() * 6.283, r = Math.sqrt(rn()) * 78; g.beginPath(); g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 22 + rn() * 14, 0, 6.283); g.fill(); }
+  for (let i = 0; i < 300; i++) { const a = rn() * 6.283, r = Math.sqrt(rn()) * 108, x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r, l = 178 + rn() * 50 | 0; g.save(); g.translate(x, y); g.rotate(rn() * 6.283); g.fillStyle = `rgb(${l * .78 | 0},${l},${l * .62 | 0})`; g.beginPath(); g.ellipse(0, 0, 12 + rn() * 8, 6 + rn() * 4, 0, 0, 6.283); g.fill(); g.restore(); }
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; })();
 const leafMat = new THREE.MeshLambertMaterial({map: leafTex, alphaTest: .5, side: THREE.DoubleSide, vertexColors: true}), leafDepth = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, map: leafTex, alphaTest: .5});
 function foliage(cy, rx, ry, n, size, cols, seed) { const P = [], N = [], C = [], U = []; let sd = seed; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647, e = new THREE.Euler(), q = new THREE.Quaternion(), v = new THREE.Vector3();
@@ -1477,10 +1478,14 @@ $('cities').onclick = e => { const b = e.target.closest('button'); if (b) telepo
 // yön: 0 kuzey, 90 doğu (derece); yükseklik: zeminden metre. Hazır olunca window.__qaReady = true olur.
 const QA = (() => { const q = {}; for (const kv of location.search.slice(1).split('&')) { const i = kv.indexOf('='); if (kv) q[i < 0 ? kv : kv.slice(0, i)] = i < 0 ? '1' : decodeURIComponent(kv.slice(i + 1)); }
   const h = location.hash.slice(1), m = h.match(/cam-(\d+(?:p\d+)?)-(\d+(?:p\d+)?)-(\d+)-(\d+(?:p\d+)?)/); if (m) q.cam = m.slice(1).map(x => x.replace('p', '.')).join(',');
-  if (/(^|-)auto(-|$)/.test(h)) q.auto = '1'; if (/(^|-)snap(-|$)/.test(h)) q.snap = '1'; if (/(^|-)nonpc(-|$)/.test(h)) q.nonpc = '1'; const t = h.match(/(^|-)t(\d\d)(\d\d)(-|$)/); if (t) q.time = t[2] + ':' + t[3]; return q; })();
+  if (/(^|-)auto(-|$)/.test(h)) q.auto = '1'; if (/(^|-)snap(-|$)/.test(h)) q.snap = '1'; { const la = h.match(/lookat-(\d+(?:p\d+)?)-(\d+(?:p\d+)?)/); if (la) q.lookat = la[1].replace('p', '.') + ',' + la[2].replace('p', '.'); } if (/(^|-)nonpc(-|$)/.test(h)) q.nonpc = '1'; const t = h.match(/(^|-)t(\d\d)(\d\d)(-|$)/); if (t) q.time = t[2] + ':' + t[3]; return q; })();
 if (QA.cam) { const c = QA.cam.split(',').map(Number); if (c.length >= 2 && c.every(isFinite)) { window.__cam = [c[0], c[1], c[2] || 0, c[3] == null ? 1.7 : c[3]]; if (QA.auto == null) QA.auto = '1'; } }
 if (QA.auto == '1') { const iv = setInterval(() => { if (!INDEX || !document.querySelector('#cities button')) return; clearInterval(iv); const c = window.__cam; if (c) teleport(c[0], c[1]); else document.querySelector('#cities button').click();
-  let ok = 0; const rv = setInterval(() => { ok = !spawnPending && !BGEN && !pending.size ? ok + 1 : 0; if (ok >= 6) { if (QA.snap == '1' && window.__cam) { snapToRoad(); window.__cam[0] = iMZ(P.z); window.__cam[1] = iMX(P.x); } window.__qaReady = true; clearInterval(rv); } }, 500); }, 200); } // snap: kamera en yakın yolun eksenine oturur
+  let ok = 0; const rv = setInterval(() => { ok = !spawnPending && !BGEN && !pending.size ? ok + 1 : 0; if (ok >= 6) { if (QA.snap == '1' && window.__cam) { // snap: en yakın yol eksenine, en çok 25 m; yön korunur
+        let bd = 25, bx = null, bz = 0; for (const t of tiles.values()) for (const q of t.segs) { const dx = q[2] - q[0], dz = q[3] - q[1], l2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((P.x - q[0]) * dx + (P.z - q[1]) * dz) / l2)), fx = q[0] + dx * u, fz = q[1] + dz * u, d = Math.hypot(fx - P.x, fz - P.z); if (d < bd) { bd = d; bx = fx; bz = fz; } }
+        if (bx != null) { P.x = bx; P.z = bz; window.__cam[0] = iMZ(P.z); window.__cam[1] = iMX(P.x); } }
+      if (QA.lookat && window.__cam) { const t = QA.lookat.split(',').map(Number), c = window.__cam; if (t.length == 2 && t.every(isFinite)) c[2] = Math.atan2(MX(t[1]) - MX(c[1]), -(MZ(t[0]) - MZ(c[0]))) * 180 / Math.PI; }
+      window.__qaReady = true; clearInterval(rv); } }, 500); }, 200); } // snap: kamera en yakın yolun eksenine oturur
 function teleport(lat, lon, name) {
   btAbort(); for (const k of [...tiles.keys()]) dropTile(k); for (const c of traffic) S.remove(c.m); traffic.length = 0; for (const p of peds) freeHuman(p.h); peds.length = 0; for (const c of parked) S.remove(c.m); parked.length = 0; if (onFoot) { onFoot = false; ME.g.visible = false; $('bg').textContent = '🚶 Arabadan in (G)'; } if (wanted) { wanted = null; $('wanted').style.display = 'none'; }
   OX = MX(lon); OZ = MZ(lat); P.x = OX; P.z = OZ; P.v = 0; P.h = 0; place = name || (lat.toFixed(3) + '°K ' + lon.toFixed(3) + '°D');

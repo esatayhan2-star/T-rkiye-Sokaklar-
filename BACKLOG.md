@@ -28,6 +28,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 
 - v50: QA kamerasında yaya ve trafik hızlı doğar ve kameranın baktığı yarıda doğar (yazılım WebGL'de kare hızı düşük olduğu için boş görünüyordu); `window.__pedpos()`.
 
+- v51: QA snap en çok 25 m ve yönü korur; `lookat` (`&lookat=lat,lon` / `-lookat-<lat>-<lon>`); yaprak dokusu yumuşatıldı; "Gerçek fotoğraf" kartı yalnız yapı / sokak fotoğrafları (1.995 → 539; kişi, yemek, iç mekân, marka adı geçenler çıkarıldı).
+
 ## Sürüyor
 1. Serbest lisanslı fotoğraf indirme (Bursa, 1.995 fotoğraf; arka planda, bekçi süreçli; Wikimedia 429 ile yavaşlatıyor)
 
