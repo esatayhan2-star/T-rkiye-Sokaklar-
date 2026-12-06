@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 93;
+window.__qaVersion = 94;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -870,7 +870,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   const CLK = (T.m || []).filter(m => m[0] == 48).map(m => { const q = decode(m, 2, ox, oy)[0]; return q ? [q[0] - ax, q[1] - az, 0] : null; }).filter(Boolean);
   const LANDC = []; // Yeşil Türbe: firuze çini
   const SHOPP = []; for (let c = 1; c <= 11; c++) for (const q of PTS[c] || []) SHOPP.push([q[0], q[1], c]);
-  let roofN = 0, awnN = 0; const BL = [], domes = [], MQ = [], minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
+  let roofN = 0, awnN = 0, depN = 0; const depOK = Math.hypot(ax + 1200 - MX(29.063), az + 1200 - MZ(40.185)) < 4500; const BL = [], domes = [], MQ = [], minarets = (PTS[13] || []).map(q => [q[0], q[1]]);
   // 3D bina parçaları (OSM building:part): gerçek kubbe, minare, kule ölçüleri
   const QP = (T.q || []).map(q => { const pts = decode(q, 6, ox, oy).map(p => [p[0] - ax, p[1] - az]); let cx = 0, cz = 0; for (const p of pts) { cx += p[0]; cz += p[1]; } return {q, pts, cx: cx / pts.length, cz: cz / pts.length}; }).filter(o => o.pts.length >= 3);
   const cupolas = [], cones = [];
@@ -1002,6 +1002,11 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       let a = pts[i], c = pts[(i + 1) % pts.length]; if (ar > 0) [a, c] = [c, a];
       const l = Math.hypot(c[0] - a[0], c[1] - a[1]), u0 = Math.round(per / 7 * 2) / 2, u1 = u0 + Math.max(0.5, Math.round(l / 7 * 2) / 2);
       if (b1 - b0 > 2) wall(W[6], a, c, b0, b1 - 0.1, u0, u1, 0, 0.001, plc);
+      if (depOK && plainK && !flat && floors >= 2 && l > 2.5 && depN < 5200) { depN++; // G4: cephe derinliği — saçak kornişi, kat silmeleri, zemin kat üstü silme (gerçek geometri: gölge ve siluet verir)
+        let ux = -(c[1] - a[1]) / l, uz = (c[0] - a[0]) / l; if (pip(pts, (a[0] + c[0]) / 2 + ux * .5, (a[1] + c[1]) / 2 + uz * .5)) { ux = -ux; uz = -uz; }
+        const band = (y, d, t, cc) => { const q = [[a[0], y + t, a[1]], [c[0], y + t, c[1]], [c[0] + ux * d, y + t, c[1] + uz * d], [a[0] + ux * d, y + t, a[1] + uz * d], [c[0] + ux * d, y, c[1] + uz * d], [a[0] + ux * d, y, a[1] + uz * d], [a[0], y, a[1]], [c[0], y, c[1]]];
+          for (const [i0, i1, i2, k] of [[0, 1, 2, 1], [0, 2, 3, 1], [0, 2, 1, 1], [0, 3, 2, 1], [3, 2, 4, .86], [3, 4, 5, .86], [3, 4, 2, .86], [3, 5, 4, .86], [5, 4, 7, .6], [5, 7, 6, .6], [5, 7, 4, .6], [5, 6, 7, .6]]) for (const v of [q[i0], q[i1], q[i2]]) { rp.push(v[0], v[1], v[2]); rc.push(cc.r * k, cc.g * k, cc.b * k); } };
+        const lt = col.clone().offsetHSL(0, -.05, .07); band(b1 + h - .3, .38, .3, lt); if (gh) band(b1 + gh - .1, .2, .2, lt); for (let f = 1; f < floors - (gh ? 1 : 0); f++) band(b1 + gh + f * fh - .07, .1, .14, lt); }
       { const cw = !b.gen && CWm.size && CWm.get(bi * 1000 + i); if (cw && cw.yaw != null) { // panorama cephesi: gerçek uzaklığa göre ölçeklenir, ışının değdiği yere oturur; duvarın kalanı ve zemin kat işlemsel kalır
           const ex = c[0] - a[0], ez = c[1] - a[1], den = cw.dx * ez - cw.dz * ex, qx = a[0] - (cw.px - ax), qz = a[1] - (cw.pz - az), sr = (qx * ez - qz * ex) / den, tr = (qx * cw.dz - qz * cw.dx) / den;
           if (Math.abs(den) > 1e-6 && sr > 1 && tr >= 0 && tr <= 1) { const dm = sr * cw.kk, f = dm / 9, hw = cw.gm / 2 * f / cw.kk, ct = tr * l, s0 = Math.max(0, ct - hw), s1 = Math.min(l, ct + hw), hb = 2.1 + 2.5 * f, ht = hb + cw.ym * f, y0 = Math.max(b1 + gh, b1 + hb), y1 = Math.min(b1 + h, b1 + ht);
