@@ -81,3 +81,11 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v60
 - Çatı yüzeyleri: işlemsel doku (karo-yerel koordinat) — kırmızı tonlu çatılarda kiremit sıraları, gri çatılarda membran/çakıl + ek yerleri; 45–150 m arasında söner, geniş ölçekli ton farkı.
 - Bilinen sınır: çatılar hâlâ düz (eğimli kırma çatı geometrisi yok); kiremit sıraları her binada aynı yöne bakıyor.
+
+## v61
+- Q20 Koza Han: kiremit yerine kurşun grisi; her kanatta alçak kırma çatı; bacalar alçaltıldı.
+- Q21 Ulu Cami şadırvanı: çeşmeli küçük sundurma → sekizgen mermer havuz, musluklar, oturma taşları, 8 ince sütun, kurşun külah, alem.
+- Q22 Ulu Cami taç kapı: kademeli sivri kemerli niş, ahşap çift kanat kapı, kitabe levhası.
+- Q14 yol çizgileri: aşınma gürültüsü %80 → ~%15. Q16 yayalar bordürden ≥1 m içeride. Q17 toprak şeridi yalnız yakında gerçek çim varsa. Q18 eğim tabanı nötr taş tonu, bina yamaca kısmen gömülü (taban daha kısa).
+- Düz yüzeyler artık dokusuz malzemede (eskiden dükkân dokusunun alt satırı sızıyordu).
+- Dolgu binaların çevresi zemin maskesine işleniyor.
