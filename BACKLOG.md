@@ -253,3 +253,4 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kaldırım donatısı sınırları yükseltildi (6500 yuva, 1100 ağaç); ara sokaklarda da çöp kutusu/lamba.
 - B1: park etmiş arabaların yüksekliği her karede zeminden alınır, yan yatma .02; oyuncu arabası eğimi ±24° ile sınırlı.
 - P2 "levha": yakın planlarda bağımsız parça bulunamadı; yönetici kamerasından tekrar doğrulanacak.
+- P2 kapandı: "levha" hata değil. QA kamerası (40.18470,29.06185) bir binanın içindeydi; görülen, o binanın güney cephesindeki girintinin doğuya bakan yüzü (40.184385,29.061757). `__ray(ndcx,ndcy)` QA kancası eklendi.
