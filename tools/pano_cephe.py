@@ -48,7 +48,7 @@ def aday():
             if sky > .22 or grn > .3: continue
             c = np.ascontiguousarray(c[:int(OH * (YM - ZK) / YM)])  # zemin kat (tabela, marka, insan, araç) atılır: yalnız üst katlar kullanılır
             nb = blur(c); r = math.radians(yaw); la2 = la + 4.5 * math.cos(r) / 111320; lo2 = lo + 4.5 * math.sin(r) / (111320 * math.cos(math.radians(la)))
-            i = len(C); cv2.imwrite(f'{PX}/cand/{i:03d}.jpg', c, [cv2.IMWRITE_JPEG_QUALITY, 88]); C.append({'i': i, 'lat': round(la2, 6), 'lon': round(lo2, 6), 'id': x['id'], 'kim': x['properties'].get('geovisio:producer'), 'tarih': (x['properties'].get('datetime') or '')[:10], 'sky': round(sky, 2), 'grn': round(grn, 2), 'bl': nb})
+            i = len(C); cv2.imwrite(f'{PX}/cand/{i:03d}.jpg', c, [cv2.IMWRITE_JPEG_QUALITY, 88]); C.append({'i': i, 'lat': round(la2, 6), 'lon': round(lo2, 6), 'pla': round(la, 6), 'plo': round(lo, 6), 'yaw': round(yaw % 360, 1), 'id': x['id'], 'kim': x['properties'].get('geovisio:producer'), 'tarih': (x['properties'].get('datetime') or '')[:10], 'sky': round(sky, 2), 'grn': round(grn, 2), 'bl': nb})
     json.dump(C, open(f'{PX}/cand.json', 'w')); print('aday', len(C))
     for k in range(0, len(C), 40):
         sh = np.zeros((5 * (OH // 2 + 4), 8 * 260, 3), np.uint8)
@@ -61,7 +61,7 @@ def yaz(ids):
     A.append('Panoramax sokak panoramalarından kırpılan cepheler (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/); yüz, insan ve plakalar bulanıklaştırıldı, perspektif düzeltildi:')
     for n, i in enumerate(ids):
         c = C[i]; im = Image.open(f"{PX}/cand/{i:03d}.jpg").convert('RGB'); fn = f'p{n:03d}.webp'; im.save(f'{REPO}/tex/cephe/{fn}', quality=72, method=6); a = np.asarray(im.resize((8, 8))).reshape(-1, 3).mean(0)
-        J.append([c['lat'], c['lon'], fn, round(GM, 1), round(YM - ZK, 1), 'Panoramax ' + c['id'][:8], c['kim'], 'CC BY-SA 4.0', '#%02x%02x%02x' % tuple(int(v) for v in a)]); A.append(f"{fn}: Panoramax görüntüsü {c['id']} — {c['kim']} — {c['tarih']} — https://api.panoramax.xyz/#focus=pic&pic={c['id']}")
+        J.append([c['lat'], c['lon'], fn, round(GM, 1), round(YM - ZK, 1), 'Panoramax ' + c['id'][:8], c['kim'], 'CC BY-SA 4.0', '#%02x%02x%02x' % tuple(int(v) for v in a), c['pla'], c['plo'], c['yaw']]); A.append(f"{fn}: Panoramax görüntüsü {c['id']} — {c['kim']} — {c['tarih']} — https://api.panoramax.xyz/#focus=pic&pic={c['id']}")
     json.dump(J, open(f'{REPO}/data/cephe_bursa.json', 'w'), ensure_ascii=False, separators=(',', ':')); open(f'{REPO}/tex/cephe/ATIF.txt', 'w', encoding='utf-8').write('\n'.join(A) + '\n'); print('yazıldı', len(ids), 'toplam', len(J))
 if sys.argv[1] == 'aday': aday()
 else: yaz([int(v) for v in sys.argv[2].split(',')])
