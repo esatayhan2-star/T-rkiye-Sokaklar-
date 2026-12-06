@@ -3,12 +3,12 @@
 - Bursa çevresi bölge dosyaları tek tek, kalan bölgeler yakınlığa göre ~3 MB'lık paketlerde (data/pk/K.txt), index.json'da "pk"
 - bir sürüm en çok 256 MiB tutar: sığmayan en uzak bölgeler dışarıda kalır (liste yazdırılır)"""
 import os, json, math, shutil, re, sys
-SRC = '/home/user/t-rkiye-sokaklar-'; DST = '/home/user/art'; LIM = 250 * 2**20 + 96719; PK = 3 * 2**20
+SRC = '/home/user/t-rkiye-sokaklar-'; DST = '/home/user/art'; LIM = 250 * 2**20 + 782758; PK = 3 * 2**20
 shutil.rmtree(DST, ignore_errors=True); os.makedirs(DST + '/data/pk'); os.makedirs(DST + '/data/p'); os.makedirs(DST + '/data/g')
 for f in os.listdir(SRC):
     if f.endswith('.js') and f not in ('config.js', 'sw.js') or f == 'index.html':
         t = open(f'{SRC}/{f}', encoding='utf-8').read(); t = re.sub(r"\?v=\d+", '', t); open(f'{DST}/{f}', 'w', encoding='utf-8').write(t)
-for d in ('people', 'faces', 'tex', 'sound'): shutil.copytree(f'{SRC}/{d}', f'{DST}/{d}')
+for d in ('people', 'faces', 'tex', 'sound', 'models'): shutil.copytree(f'{SRC}/{d}', f'{DST}/{d}')
 for f in os.listdir(SRC + '/data'):
     if os.path.isfile(f'{SRC}/data/{f}') and f != 'index.json': shutil.copy(f'{SRC}/data/{f}', f'{DST}/data/{f}')
 IX = json.load(open(SRC + '/data/index.json')); T = IX['t']

@@ -5,20 +5,20 @@ const T = THREE, PI = Math.PI, merge = Human.merge;
 const MAT = new T.MeshLambertMaterial({vertexColors: true});
 // tip: L uzunluk, W genişlik, belt bel çizgisi, hf kaput ön yüksekliği, ht bagaj arka yüksekliği, Xa..Xd cam ev (öne +), R tavan, wf/wr aks konumu, r tekerlek
 const TYPES = {
-  kirlangic: {ad: 'Kırlangıç', yil: 1977, L: 3.05, W: 1.4, belt: .8, hf: .66, ht: .82, Xa: .62, Xb: .25, Xc: -.52, Xd: -.95, R: 1.32, wf: 1.0, wr: -.88, r: .27, kapi: 2, far: 'yuvarlak', tampon: 'krom', izgara: 0, fiyat: 0, hiz: 32, ivme: 7},
-  atmaca: {ad: 'Atmaca', yil: 1972, L: 4.25, W: 1.64, belt: .93, hf: .86, ht: .93, Xa: .58, Xb: .08, Xc: -.98, Xd: -1.35, R: 1.38, wf: 1.36, wr: -1.18, r: .3, kapi: 4, far: 'cift', tampon: 'krom', izgara: 1, fiyat: 15000, hiz: 40, ivme: 9},
-  ceylan: {ad: 'Ceylan', yil: 1976, L: 4.35, W: 1.63, belt: .9, hf: .8, ht: .86, Xa: .62, Xb: .1, Xc: -.78, Xd: -1.58, R: 1.38, wf: 1.4, wr: -1.12, r: .3, kapi: 4, far: 'kare', tampon: 'krom', izgara: 2, fiyat: 22000, hiz: 42, ivme: 9.5},
-  marti: {ad: 'Martı', yil: 1990, L: 3.68, W: 1.56, belt: .92, hf: .78, ht: .95, Xa: .62, Xb: .05, Xc: -1.55, Xd: -1.75, R: 1.44, wf: 1.18, wr: -1.18, r: .29, kapi: 4, far: 'serit', tampon: 'plastik', izgara: 3, fiyat: 30000, hiz: 46, ivme: 10.5},
-  yaban: {ad: 'Yaban', yil: 1987, L: 4.3, W: 1.7, belt: .92, hf: .8, ht: .92, Xa: .65, Xb: .02, Xc: -.95, Xd: -1.42, R: 1.4, wf: 1.38, wr: -1.15, r: .3, kapi: 4, far: 'serit', tampon: 'plastik', izgara: 4, fiyat: 45000, hiz: 50, ivme: 11.5},
-  turna: {ad: 'Turna', yil: 1985, L: 4.4, W: 1.68, belt: .93, hf: .82, ht: 1.0, Xa: .66, Xb: .05, Xc: -2.0, Xd: -2.12, R: 1.43, wf: 1.4, wr: -1.18, r: .3, kapi: 4, far: 'serit', tampon: 'plastik', izgara: 4, fiyat: 52000, hiz: 50, ivme: 11},
-  dogu: {ad: 'Doğu', yil: 1995, L: 4.45, W: 1.72, belt: .95, hf: .8, ht: .98, Xa: .75, Xb: .05, Xc: -1.0, Xd: -1.55, R: 1.42, wf: 1.42, wr: -1.2, r: .31, kapi: 4, far: 'serit', tampon: 'renkli', izgara: 5, fiyat: 85000, hiz: 58, ivme: 13},
+  kirlangic: {mdl: 'hb80', ad: 'Kırlangıç', yil: 1977, L: 3.05, W: 1.4, belt: .8, hf: .66, ht: .82, Xa: .62, Xb: .25, Xc: -.52, Xd: -.95, R: 1.32, wf: 1.0, wr: -.88, r: .27, kapi: 2, far: 'yuvarlak', tampon: 'krom', izgara: 0, fiyat: 0, hiz: 32, ivme: 7},
+  atmaca: {mdl: 's124', ad: 'Atmaca', yil: 1972, L: 4.25, W: 1.64, belt: .93, hf: .86, ht: .93, Xa: .58, Xb: .08, Xc: -.98, Xd: -1.35, R: 1.38, wf: 1.36, wr: -1.18, r: .3, kapi: 4, far: 'cift', tampon: 'krom', izgara: 1, fiyat: 15000, hiz: 40, ivme: 9},
+  ceylan: {mdl: 's124', ad: 'Ceylan', yil: 1976, L: 4.35, W: 1.63, belt: .9, hf: .8, ht: .86, Xa: .62, Xb: .1, Xc: -.78, Xd: -1.58, R: 1.38, wf: 1.4, wr: -1.12, r: .3, kapi: 4, far: 'kare', tampon: 'krom', izgara: 2, fiyat: 22000, hiz: 42, ivme: 9.5},
+  marti: {mdl: 'hb80', ad: 'Martı', yil: 1990, L: 3.68, W: 1.56, belt: .92, hf: .78, ht: .95, Xa: .62, Xb: .05, Xc: -1.55, Xd: -1.75, R: 1.44, wf: 1.18, wr: -1.18, r: .29, kapi: 4, far: 'serit', tampon: 'plastik', izgara: 3, fiyat: 30000, hiz: 46, ivme: 10.5},
+  yaban: {mdl: 'seda', ad: 'Yaban', yil: 1987, L: 4.3, W: 1.7, belt: .92, hf: .8, ht: .92, Xa: .65, Xb: .02, Xc: -.95, Xd: -1.42, R: 1.4, wf: 1.38, wr: -1.15, r: .3, kapi: 4, far: 'serit', tampon: 'plastik', izgara: 4, fiyat: 45000, hiz: 50, ivme: 11.5},
+  turna: {mdl: 'sed9', ad: 'Turna', yil: 1985, L: 4.4, W: 1.68, belt: .93, hf: .82, ht: 1.0, Xa: .66, Xb: .05, Xc: -2.0, Xd: -2.12, R: 1.43, wf: 1.4, wr: -1.18, r: .3, kapi: 4, far: 'serit', tampon: 'plastik', izgara: 4, fiyat: 52000, hiz: 50, ivme: 11},
+  dogu: {mdl: 'sed9', ad: 'Doğu', yil: 1995, L: 4.45, W: 1.72, belt: .95, hf: .8, ht: .98, Xa: .75, Xb: .05, Xc: -1.0, Xd: -1.55, R: 1.42, wf: 1.42, wr: -1.2, r: .31, kapi: 4, far: 'serit', tampon: 'renkli', izgara: 5, fiyat: 85000, hiz: 58, ivme: 13},
 };
 // kutu gövdeli toplu taşıma: minibüs, dolmuş, servis, belediye otobüsü (kamu: galeride satılmaz, yalnız trafikte). H tavan, bn burun eğimi, cam: yan cam bandı [alt, üst], kp: sağ yandaki kapıların konumu
 Object.assign(TYPES, {
-  serce: {ad: 'Serçe minibüs', yil: 1984, kasa: 1, kamu: 1, L: 4.95, W: 1.92, H: 2.12, bn: .75, hb: 1.0, cam: [1.12, 1.82], pit: .98, wf: 1.62, wr: -1.38, r: .34, kp: [.75], renk: ['#f4f1e8', '#e9e2cf', '#dfe6ea'], serit: ['#b3261e', '#1d5fa8', '#2f7d46'], hiz: 34, ivme: 6},
-  dolmus: {ad: 'Dolmuş', yil: 1986, kasa: 1, kamu: 1, L: 4.95, W: 1.92, H: 2.12, bn: .75, hb: 1.0, cam: [1.12, 1.82], pit: .98, wf: 1.62, wr: -1.38, r: .34, kp: [.75], renk: ['#f2c80f', '#eac21a'], serit: ['#1d3fa0'], levha: 'DOLMUŞ', hiz: 34, ivme: 6},
+  serce: {mdl: 'stwg', ad: 'Serçe minibüs', yil: 1984, kasa: 1, kamu: 1, L: 4.95, W: 1.92, H: 2.12, bn: .75, hb: 1.0, cam: [1.12, 1.82], pit: .98, wf: 1.62, wr: -1.38, r: .34, kp: [.75], renk: ['#f4f1e8', '#e9e2cf', '#dfe6ea'], serit: ['#b3261e', '#1d5fa8', '#2f7d46'], hiz: 34, ivme: 6},
+  dolmus: {mdl: 'stwg', ad: 'Dolmuş', yil: 1986, kasa: 1, kamu: 1, L: 4.95, W: 1.92, H: 2.12, bn: .75, hb: 1.0, cam: [1.12, 1.82], pit: .98, wf: 1.62, wr: -1.38, r: .34, kp: [.75], renk: ['#f2c80f', '#eac21a'], serit: ['#1d3fa0'], levha: 'DOLMUŞ', hiz: 34, ivme: 6},
   servis: {ad: 'Leylek servis', yil: 1992, kasa: 1, kamu: 1, L: 7.1, W: 2.25, H: 2.72, bn: .32, hb: 1.15, cam: [1.3, 2.3], pit: 1.22, wf: 2.3, wr: -1.9, r: .4, kp: [1.7], renk: ['#f6f6f2'], serit: ['#e07a1f', '#1d5fa8'], levha: 'OKUL TAŞITI', hiz: 32, ivme: 5},
-  otobus: {ad: 'Belediye otobüsü', yil: 1990, kasa: 1, kamu: 1, L: 11.4, W: 2.5, H: 3.02, bn: .14, hb: 1.2, cam: [1.32, 2.5], pit: 1.5, wf: 3.55, wr: -2.75, r: .5, kp: [4.1, -.3, -3.9], renk: ['#f0e9d2', '#e8e4d8'], serit: ['#2f7d46', '#c0392b', '#1d5fa8'], hat: 1, hiz: 28, ivme: 3.6},
+  otobus: {mdl: 'obus', ad: 'Belediye otobüsü', yil: 1990, kasa: 1, kamu: 1, L: 11.4, W: 2.5, H: 3.02, bn: .14, hb: 1.2, cam: [1.32, 2.5], pit: 1.5, wf: 3.55, wr: -2.75, r: .5, kp: [4.1, -.3, -3.9], renk: ['#f0e9d2', '#e8e4d8'], serit: ['#2f7d46', '#c0392b', '#1d5fa8'], hat: 1, hiz: 28, ivme: 3.6},
 });
 const lblC = {};
 function label(txt, w, h, bg, fg) { const k = txt + bg + fg; let m = lblC[k]; if (!m) { const c = document.createElement('canvas'); c.width = 256; c.height = Math.round(256 * h / w); const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.fillStyle = fg; g.font = `800 ${Math.round(c.height * .72)}px "Saira Condensed",system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 128, c.height / 2 + 2, 244); m = lblC[k] = new T.MeshBasicMaterial({map: new T.CanvasTexture(c)}); } return new T.Mesh(new T.PlaneGeometry(w, h), m); }
@@ -55,6 +55,7 @@ function ext(shape, depth, bevel = .04) { const g = new T.ExtrudeGeometry(shape,
 // X ekseni: araba +X'e değil -Z'ye bakar; ext sonrası şekil x → -z
 function quad(a, b, c, d) { const g = new T.BufferGeometry(), p = [...a, ...b, ...c, ...a, ...c, ...d, ...a, ...c, ...b, ...a, ...d, ...c]; g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; }
 function make(type, color, o = {}) {
+  if (modelsReady && TYPES[type] && MODELS[TYPES[type].mdl] && !o.polis) return makeModel(type, color, o);
   if (TYPES[type] && TYPES[type].kasa) return makeVan(type, o.taksi || o.polis ? null : color, o);
   const t = TYPES[type] || TYPES.atmaca, {L, W, belt, hf, ht, Xa, Xb, Xc, Xd, R, wf, wr, r} = t, P = [];
   const col = o.polis ? '#f4f4f2' : o.taksi ? '#f2c80f' : color || COLORS[Math.floor(Math.random() * COLORS.length)], dk = new T.Color(col).multiplyScalar(.55).getStyle();
@@ -120,5 +121,26 @@ function make(type, color, o = {}) {
   return g;
 }
 function sy0(t, yb) { return (yb + t.ht) / 2 + .05; }
-window.Cars = {make, TYPES, COLORS};
+// --- gerçekçi gövdeler: models/arac.bin (Sketchfab CC-BY modellerinden sadeleştirilmiş; bkz. models/ATIF.txt). Boya parçası ayrı ağ, renk malzemeden gelir.
+const MODELS = {}; let modelsReady = false;
+const glassM = new T.MeshPhongMaterial({color: '#1c262e', shininess: 90, specular: '#8fa3b3'}), partM = new T.MeshLambertMaterial({vertexColors: true}), paintMs = new Map();
+const paintM = c => { let m = paintMs.get(c); if (!m) { m = new T.MeshPhongMaterial({color: c, shininess: 55, specular: '#555'}); paintMs.set(c, m); } return m; };
+function loadModels(base) { return Promise.all([fetch(base + 'arac.json?v=1').then(r => r.json()), fetch(base + 'arac.bin?v=1').then(r => r.arrayBuffer())]).then(([J, B]) => {
+  for (const k in J) { const m = J[k], parts = m.parts.map(p => { const g = new T.BufferGeometry(), P = new Int16Array(B, p.o, p.n * 3), N = new Int8Array(B, p.o + p.n * 6, p.n * 3), C = new Uint8Array(B, p.o + p.n * 9, p.n * 3), F = new Float32Array(p.n * 3);
+      for (let i = 0; i < F.length; i++) F[i] = P[i] / 1000;
+      g.setAttribute('position', new T.BufferAttribute(F, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(N), 3, true)); if (p.k != 'p' && p.k != 'g') g.setAttribute('color', new T.BufferAttribute(new Uint8Array(C), 3, true));
+      g.setIndex(new T.BufferAttribute(new Uint16Array(B.slice(p.oi, p.oi + p.ni * 2)), 1)); g.computeBoundingBox(); g.userData.keep = true; return {k: p.k, g, p: p.p}; });
+    MODELS[k] = {W: m.W, H: m.H, L: m.L, parts}; }
+  modelsReady = true; return MODELS; }); }
+function model(key, color) { const M = MODELS[key]; if (!M) return null; const g = new T.Group(), wheels = []; let r = .3;
+  for (const p of M.parts) { const me = new T.Mesh(p.g, p.k == 'p' ? paintM(color) : p.k == 'g' ? glassM : partM); me.castShadow = true;
+    if (p.k == 'w') { me.position.set(p.p[0], p.p[1], p.p[2]); wheels.push(me); r = (p.g.boundingBox.max.y - p.g.boundingBox.min.y) / 2; } g.add(me); }
+  g.userData = {wheels, r, model: key}; return g; }
+function makeModel(type, color, o) { const t = TYPES[type], M = MODELS[t.mdl], k = t.kasa && t.H && !t.hat ? t.H / M.H : t.L / M.L, rk = Array.isArray(t.renk) ? t.renk[Math.floor(Math.random() * t.renk.length)] : t.renk; if (t.kamu) o = {}; const col = o.taksi ? '#f2c80f' : color || rk || COLORS[Math.floor(Math.random() * COLORS.length)];
+  const g = new T.Group(), b = model(t.mdl, col), H = M.H * k; b.scale.setScalar(k); g.add(b);
+  if (o.taksi) { const m = label('TAKSİ', .62, .17, '#f6d21a', '#111111'); m.position.set(0, H + .1, -.1); m.rotation.y = PI; g.add(m); const m2 = m.clone(); m2.rotation.y = 0; m2.position.z = -.08; g.add(m2); }
+  if (t.levha && !t.hat) for (const ry of [PI, 0]) { const big = t.levha.length > 8, m = label(t.levha, big ? 1.5 : .95, .2, big ? '#f2c80f' : '#1d3fa0', big ? '#111111' : '#ffffff'); m.position.set(0, H + .12, ry ? -t.L * .28 : t.L * .3); m.rotation.y = ry; g.add(m); }
+  if (t.hat) { const m = label(String(1 + Math.floor(Math.random() * 97)) + '  MERKEZ', 1.7, .26, '#141414', '#ffb21a'); m.position.set(0, H - .2, -t.L / 2 - .02); m.rotation.y = PI; g.add(m); }
+  g.userData = {type, ad: t.ad, wheels: b.userData.wheels, r: b.userData.r, color: col, siren: null, model: t.mdl}; return g; }
+window.Cars = {make, TYPES, COLORS, loadModels, model, MODELS, get ready() { return modelsReady; }};
 })();

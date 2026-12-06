@@ -1,0 +1,9 @@
+Araç modelleri — Sketchfab, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Değişiklik: plaka/rozet/iç mekân çıkarıldı, sadeleştirildi, yeniden renklendirildi, adlar kurgusaldır.
+
+seda: "Generic American sedan from the mid 80s" — MaG80 — https://sketchfab.com/3d-models/generic-american-sedan-from-the-mid-80s-39894be8516b4cf7a8cbca7033c2d636
+sed9: "Full-size american sedan from the early 90s" — MaG80 — https://sketchfab.com/3d-models/full-size-american-sedan-from-the-early-90s-1968c06ab88f4b74bbddcdf037acfbb9
+hb80: "1980s hatchback" — MaG80 — https://sketchfab.com/3d-models/1980s-hatchback-fbe2f56fd06f40eaa88388a9c76b6a7c
+s124: "LADA 2107" — Dr.Livsi — https://sketchfab.com/3d-models/lada-2107-fb0a08cf22b34feaa5df2b7bfe8e5bb2
+stwg: "Shito WgnS" — MaG80 — https://sketchfab.com/3d-models/shito-wgns-83192a4d7ccb4aa8ba0928bebcfe83ae
+vank: "Simple european Compact van" — MaG80 — https://sketchfab.com/3d-models/simple-european-compact-van-794dd0d59d7d4eae9a15a87802546619
+obus: "City bus" — MaG80 — https://sketchfab.com/3d-models/city-bus-d1b260bf1af646d5a1f81921c7eae6f3
