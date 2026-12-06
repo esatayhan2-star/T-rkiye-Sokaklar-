@@ -317,6 +317,13 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v105 (V-4: viyadük koridoru — yönetici NO-GO düzeltmesi)
+- Kök neden: hemzemin Ahmet Hamdi Tanpınar Cd. (OSM 26430484) "viyadük rampası" kuralına (vyn) takılıp korkuluklu ayaklı döşeme çiziliyordu; ayrıca üç tek yönlü taşıt yolu (26430484, köprü 26491451, 343184088) 11 m varsayılan genişlikle, eksenleri 5–8 m arayla iç içe giriyordu.
+- Düzeltme: 26430484 ve 343184088 zeminde (profil yok, kaldırımlı, 2 şerit 7–7,5 m); viyadük ve yaklaşımı 7,5 m (2 şerit); çatal (J2) zeminde, yaklaşım 33 m'de 2,2 m, tabliye 62 m'de tam yüksekliğe çıkar.
+- Koridorda (40.1879–40.18955 / 29.0569–29.0601) taş döşeme yalnız kaldırım şeridinde; bina çevresi payı 1,5 m; kalan boşluk çim/toprak.
+- Refüj, kaldırım ve boş parsel ağaçları viyadük/rampa eksenine 8–11 m'den yakın dikilmez.
+- Dürüst sınırlar: OSM'de 26430484 için şerit sayısı yok (2 varsayıldı); köprü OSM'de lanes=1, oyunda 2 şerit; viyadük altındaki boşluk çim/toprak (gerçekte ne olduğu doğrulanmadı); rampanın ilk 60 m'si alçak ayaklı döşeme (dolgu duvarı değil).
+
 ## v104
 - G4b (ilk adım): Bursa merkezinde kamera çevresi 60 m içindeki düz cepheli binaların üst kat pencerelerine örneklenmiş (instanced) geometri — dışa taşan denizlik, iki söve, lento, orta kayıt ve girinti gölgesi; doku ızgarasıyla hizalı (3,5 m aks × 3 m kat). Havuz 2×900 (mobil 2×350), 350 ms'de bir güncellenir.
 - Kapsam dışı: balkonlu cephe tipi (1), zemin kat vitrinleri, cami/AVM/elle yapılmış binalar; cam gerçekten içeri girmiyor (duvar kesilmedi), girinti gölgeyle taklit ediliyor. fps gerçek cihazda ölçülmedi.
