@@ -317,6 +317,10 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v120 — cumbalı sıra cilası
+
+- Zemin kat: ışıklı vitrin (kayıtlı), renkli alınlık, tente çeşidi (tam boy / vitrin boyu / yok). Çıkma altı koyu + 5 ahşap payanda. Her üç evden birinde ince koyu kepenk.
+
 ## v119 — V-8: kavşak adaları (çekirdek geneli)
 
 - Yolların (kaldırım dahil) çevrelediği, bina/ray içermeyen 10–600 m² boşluklar ada olur: taş bordür, çim, şimşir halkası, ortada çiçek tarhı (4 renk), 70 m² üstünde küçük kozalaklı, kenarda siyah alçak dikmeler. Karo başına 1,5 m ızgarada taşkın doldurma; tek hafif ağ (kutu yok).
