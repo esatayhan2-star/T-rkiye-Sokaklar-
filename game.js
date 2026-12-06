@@ -34,7 +34,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 82;
+window.__qaVersion = 83;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -561,7 +561,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   const nB = (T.b || []).length, urban = nB > 40; curAx = ax; curAz = az;
   // yollar
   const geo = [[], [], [], []].map(() => ({p: [], u: [], i: []})), walk = {p: [], u: [], i: []}, kerb = {p: [], u: [], i: []}, med = {p: [], u: [], i: []}, medG = {p: [], u: [], i: []}, trees = [], walkJobs = [];
-  const nodeCount = new Map(), roadsPts = [], bridgeP = [], RZ = T.rz || null, roadsH = [], cuts = [], geoP = [[], [], [], []].map(() => ({p: [], u: [], i: []}));
+  const nodeCount = new Map(), roadsPts = [], bridgeP = [], deckL = [], RZ = T.rz || null, roadsH = [], cuts = [], geoP = [[], [], [], []].map(() => ({p: [], u: [], i: []}));
   const ST = {wall: {p: [], u: [], i: []}, deck: {p: [], u: [], i: []}, tun: {p: [], u: [], i: []}, lit: {p: [], u: [], i: []}, fill: {p: [], u: [], i: []}}; // yükseltilmiş / alçaltılmış yolların yapıları
   const roadW = r => { let w = WID[r[0]] || 6; if (r[2] >= 3) w = Math.max(w, r[2] * 3.4); if (r[2] >= 2 && r[3]) w = Math.max(w, r[2] * 3.5 + 1); return w; };
   // profilli yol parçaları ızgarası: yan yana giden (aynı yükseklikteki) yolların arasına duvar değil dolgu konur; kavşakta duvar yolu kesmez
@@ -575,12 +575,14 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       bg = g; best = [g, sg, fx, fz, t, d]; } }
     return best; };
   { const TR = T.r || []; for (let ri = 0; ri < TR.length; ri++) { const r = TR[ri];
-    const pts = densify(decode(r, 5, ox, oy).map(p => [p[0] - ax, p[1] - az]), 12);
+    let raw = decode(r, 5, ox, oy).map(p => [p[0] - ax, p[1] - az]); const nearW = (q, la, lo) => Math.hypot(q[0] + ax - MX(lo), q[1] + az - MZ(la)) < 14, vy = raw.length > 1 && nearW(raw[0], 40.18858, 29.05999) && nearW(raw[raw.length - 1], 40.18738, 29.05889);
+    if (vy) for (let it = 0; it < 2; it++) { const o = [raw[0]]; for (let i = 0; i < raw.length - 1; i++) { const a = raw[i], b = raw[i + 1]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(raw[raw.length - 1]); raw = o; } // R2: viyadük kıvrımı yumuşatılır
+    const pts = densify(raw, vy ? 4 : 12);
     roadsPts.push(pts);
     for (const p of pts) { const k = Math.round(p[0] * 2) + ',' + Math.round(p[1] * 2); nodeCount.set(k, (nodeCount.get(k) || 0) + 1); }
     const z = RZ && RZ[ri]; let bh = null;
     if (z) { let d = 0; bh = pts.map((q, i) => { if (i) d += Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]); return (z[0] & 1 ? 0 : hl(q[0], q[1])) + prof(z, d); }); { const P0 = pts[0], P1 = pts[pts.length - 1], near = (q, la, lo) => Math.hypot(q[0] + ax - MX(lo), q[1] + az - MZ(la)) < 14; // R2: Çatalfırın viyadüğü (Veled-i Saray Camii çevresindeki kıvrım): iki uçta rampa, ortada 6,5 m tabliye
-        if (near(P0, 40.18858, 29.05999) && near(P1, 40.18738, 29.05889)) { let tot = 0; const cd = pts.map((q, i) => i ? (tot += Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1])) : 0); bh = pts.map((q, i) => hl(q[0], q[1]) + 6.5 * Math.min(1, cd[i] / 75, (tot - cd[i]) / 70)); z[0] = 1; r.vy = 1; } }
+        if (vy) { bh = bh.map((y, i) => { const g = hl(pts[i][0], pts[i][1]); return g + Math.min(6.8, Math.max(5.7, y - g)); }); z[0] = 1; r.vy = 1; } }
       pgAdd(ri, pts, bh, roadW(r) / 2 + 0.3); }
     roadsH.push(bh); if (QA.nokta) { const [la, lo] = QA.nokta.split(',').map(Number), X = MX(lo) - ax, Z = MZ(la) - az; let dm = 1e9; for (const q of pts) dm = Math.min(dm, Math.hypot(q[0] - X, q[1] - Z)); if (dm < 70) console.log('ZEB YOL', ri, 'sınıf', r[0], 'bayrak', r[4], 'profil', z ? JSON.stringify(z).slice(0, 60) : '-', 'uzaklık', dm | 0, 'uçlar', iMZ(pts[0][1] + az).toFixed(5), iMX(pts[0][0] + ax).toFixed(5), iMZ(pts[pts.length - 1][1] + az).toFixed(5), iMX(pts[pts.length - 1][0] + ax).toFixed(5), bh ? 'h ' + (Math.max(...bh) - hl(pts[0][0], pts[0][1])).toFixed(1) : '', QA.nokta.split(',')[2] ? '\n   ' + pts.filter((q, i) => i % 2 == 0 || i == pts.length - 1).map((q, i) => iMZ(q[1] + az).toFixed(5).slice(3) + ',' + iMX(q[0] + ax).toFixed(5).slice(3) + (bh ? ':' + (bh[pts.indexOf(q)] - hl(q[0], q[1])).toFixed(1) : '')).join(' ') : ''); } } }
   const quad = (G, a, b, c, d, u0, u1) => { const o = G.p.length / 3; G.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2]); if (u0 == null) G.u.push(0, 0, 1, 0, 1, 1, 0, 1); else G.u.push(u0, a[1] / 4, u1, b[1] / 4, u1, c[1] / 4, u0, d[1] / 4); G.i.push(o, o + 1, o + 2, o, o + 2, o + 3); };
@@ -602,6 +604,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
             continue; } }
         if (kind == 1 || kind == 2 || kind == 5) { // tabliye alnı + korkuluk
           quad(ST.wall, [a[0], ya - (kind == 1 ? 0.9 : 0.1), a[1]], [b[0], yb - (kind == 1 ? 0.9 : 0.1), b[1]], [b[0], yb + 0.9, b[1]], [a[0], ya + 0.9, a[1]], cu[i - 1], cu[i]);
+          if (r.vy) quad(ST.wall, [a[0], ya + 1.12, a[1]], [b[0], yb + 1.12, b[1]], [b[0], yb + 1.24, b[1]], [a[0], ya + 1.24, a[1]], cu[i - 1], cu[i]); // korkuluk üstü küpeşte
           if (kind == 2) quad(ST.wall, [a[0], Math.min(ga, ya) - 0.4, a[1]], [b[0], Math.min(gb, yb) - 0.4, b[1]], [b[0], yb - 0.1, b[1]], [a[0], ya - 0.1, a[1]], cu[i - 1], cu[i]); } // dolgu duvarı zemine kadar
         else if (kind == 3) { // istinat duvarı: yoldan zemine + üstte korkuluk; dışında beton şerit (arazi kesiminin kenarını örter)
           quad(ST.wall, [a[0], ya - 0.1, a[1]], [b[0], yb - 0.1, b[1]], [b[0], Math.max(gb, yb) + 0.95, b[1]], [a[0], Math.max(ga, ya) + 0.95, a[1]], cu[i - 1], cu[i]);
@@ -616,7 +619,8 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
         quad(ST.tun, [A[0][0], ya + TUN_H + TUN_S, A[0][1]], [B[0][0], yb + TUN_H + TUN_S, B[0][1]], [B[1][0], yb + TUN_H + TUN_S, B[1][1]], [A[1][0], ya + TUN_H + TUN_S, A[1][1]]);
         const pa = pts[i - 1], pb = pts[i], k = 0.35 / hw; quad(ST.lit, [pa[0] + (A[0][0] - pa[0]) * k, ya + TUN_H - 0.04, pa[1] + (A[0][1] - pa[1]) * k], [pb[0] + (B[0][0] - pb[0]) * k, yb + TUN_H - 0.04, pb[1] + (B[0][1] - pb[1]) * k], [pb[0] + (B[1][0] - pb[0]) * k, yb + TUN_H - 0.04, pb[1] + (B[1][1] - pb[1]) * k], [pa[0] + (A[1][0] - pa[0]) * k, ya + TUN_H - 0.04, pa[1] + (A[1][1] - pa[1]) * k]); }
       if (kind == 3 || (kind == 4 && hi > -(TUN_H + TUN_S + 0.2))) cuts.push([pts[i - 1], pts[i], w + 1.5]);
-      if (kind == 1 && i % (r.vy ? 2 : 3) == 0) bridgeP.push([pts[i][0], pts[i][1], B[4], yb, r]); }
+      if (r.vy && kind == 1 && i % 7 == 3) deckL.push([A[0][0], A[0][1], Math.atan2(-(pts[i][0] - A[0][0]), pts[i][1] - A[0][1]) + Math.PI / 2, ya, pts[i][0], pts[i][1]]);
+      if (kind == 1 && i % (r.vy ? 6 : 3) == 0) bridgeP.push([pts[i][0], pts[i][1], B[4], yb, r]); }
     // enine kapamalar: köprü ayağı (dolgunun bittiği yer) ve tünel ağzı alnı
     const cross = (i, kind) => { const A = E[i], y = bh[i]; if (kind == 4) quad(ST.wall, [A[0][0], y + TUN_H, A[0][1]], [A[1][0], y + TUN_H, A[1][1]], [A[1][0], Math.max(A[3], y + TUN_H + TUN_S) + 0.95, A[1][1]], [A[0][0], Math.max(A[2], y + TUN_H + TUN_S) + 0.95, A[0][1]]);
       else if (y - A[4] > 0.5) quad(ST.wall, [A[0][0], Math.min(A[2], y) - 0.4, A[0][1]], [A[1][0], Math.min(A[3], y) - 0.4, A[1][1]], [A[1][0], y - 0.1, A[1][1]], [A[0][0], y - 0.1, A[0][1]]); };
@@ -777,6 +781,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     for (const m of HAND) if (m.park) { const b = m.q * Math.PI / 180, dx = Math.sin(b), dz = -Math.cos(b), cx = m.x - ax, cz = m.z - az; if (Math.abs(cx) > 3000 || Math.abs(cz) > 3000) continue; const [u0, u1, v0, v1] = m.park; // park ağaçları: çınar ve ıhlamur sırası
       for (const v of [v0 + 1.5, v1 - 1.5]) for (let k = 0; k < 6; k++) { const u = u0 + (k + .5) * (u1 - u0) / 6, x = cx + u * dx - v * dz, z = cz + u * dz + v * dx; if (x >= tb[0] && x < tb[2] && z >= tb[1] && z < tb[3]) trees.push([x, z, 1 + hash(k, v | 0) * .3, 'S']); } }
   }
+  { const gx = MX(29.05863) - ax, gz = MZ(40.18812) - az, [tx, ty] = key.split('_').map(Number), n = 2 ** 14; if (gx >= ((tx / n) - 0.5) * TWOPI_RE - ax && gx < (((tx + 1) / n) - 0.5) * TWOPI_RE - ax && gz >= ((ty / n) - 0.5) * TWOPI_RE - az && gz < (((ty + 1) / n) - 0.5) * TWOPI_RE - az) for (let k = 0; k < 5; k++) { const a = k * 1.3 + .4; trees.push([gx + Math.cos(a) * 10.5, gz + Math.sin(a) * 10.5, .85 + k * .05, 'P']); } }
   if (trees.length) { // tür: S sokak, R sıra, P park, F yaprak orman, C iğne yapraklı, M karışık, Y palmiye, Z servi
     const TL = {}; trees.forEach(t => { const h = hash(t[0] * 7 | 0, t[1] * 3 | 0); let k;
       if (t[3] == 'Y') k = 'palm'; else if (t[3] == 'Z') k = 'cypress';
@@ -1139,6 +1144,10 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .84;
   // ---- sokak donatıları
   const L = {}; const add = (k, x, z, r, sc, y) => { (L[k] = L[k] || []).push([x, (y || 0) + surf(x, z), z, r || 0, sc || 1]); };
+  for (const d of deckL) (L.lamp = L.lamp || []).push([d[0] + (d[4] - d[0]) * .12, d[3], d[1] + (d[5] - d[1]) * .12, Math.atan2(d[4] - d[0], d[5] - d[1]) - Math.PI / 2, 1]); // tabliye üstü aydınlatma
+  { const gx = MX(29.05863) - ax, gz = MZ(40.18812) - az; if (HTin(gx, gz)) { const gy = hl(gx, gz), R = 13; MQ.push([CY(R, R, .5, 28), '#6f8a45', gx, gy - .1, gz], [CY(R * .55, R * .55, .52, 20), '#8a7352', gx + 2, gy - .1, gz - 1]); // R2: Veled-i Saray Camii bahçesi: toprak ve çim, alçak avlu duvarı, kapı
+      for (let k = 0; k < 24; k++) { if (k == 5) continue; const a = k / 24 * Math.PI * 2, wl = 2 * Math.PI * R / 24 + .1; MQ.push([BX(wl, .9, .3), '#cfc8b8', gx + Math.cos(a) * R, gy + .45, gz + Math.sin(a) * R, 0, 0, Math.PI / 2 - a]); }
+      for (const k of [4.6, 5.4]) { const a = k / 24 * Math.PI * 2 + Math.PI / 24; MQ.push([BX(.4, 1.5, .4), '#b9b2a2', gx + Math.cos(a) * R, gy + .75, gz + Math.sin(a) * R]); } } }
   // yol parçaları ızgarası (yerel koordinat, 40 m): 'en yakın yol' sorguları her seferinde karodaki bütün yolları taramasın. Sonuç tam taramayla aynıdır (eşitlikte tarama sırası korunur).
   const RSG = new Map(), RC = 40, RSL = []; { let ord = 0; for (const rd of tile.roads) { const p = rd.pts; for (let i = 1; i < p.length; i++) { const a0 = p[i - 1][0] - ax, a1 = p[i - 1][1] - az, b0 = p[i][0] - ax, b1 = p[i][1] - az, sg = [rd, a0, a1, b0, b1, ord++, i]; RSL.push(sg);
     for (let gx = Math.floor(Math.min(a0, b0) / RC); gx <= Math.floor(Math.max(a0, b0) / RC); gx++) for (let gz = Math.floor(Math.min(a1, b1) / RC); gz <= Math.floor(Math.max(a1, b1) / RC); gz++) { const k = gx * 100003 + gz; let l = RSG.get(k); if (!l) RSG.set(k, l = []); l.push(sg); } } } }
@@ -1708,6 +1717,7 @@ $('cities').onclick = e => { const b = e.target.closest('button'); if (b) telepo
 const QA = (() => { const q = {}; for (const kv of location.search.slice(1).split('&')) { const i = kv.indexOf('='); if (kv) q[i < 0 ? kv : kv.slice(0, i)] = i < 0 ? '1' : decodeURIComponent(kv.slice(i + 1)); }
   const h = location.hash.slice(1), m = h.match(/cam-(\d+(?:p\d+)?)-(\d+(?:p\d+)?)-(\d+)-(\d+(?:p\d+)?)/); if (m) q.cam = m.slice(1).map(x => x.replace('p', '.')).join(',');
   if (/(^|-)auto(-|$)/.test(h)) q.auto = '1'; if (/(^|-)snap(-|$)/.test(h)) q.snap = '1'; { const la = h.match(/lookat-(\d+(?:p\d+)?)-(\d+(?:p\d+)?)/); if (la) q.lookat = la[1].replace('p', '.') + ',' + la[2].replace('p', '.'); } if (/(^|-)nonpc(-|$)/.test(h)) q.nonpc = '1'; const t = h.match(/(^|-)t(\d\d)(\d\d)(-|$)/); if (t) q.time = t[2] + ':' + t[3]; return q; })();
+window.__gh = (la, lo, yRel) => { const x = MX(lo), z = MZ(la), g = H(x, z); return +(GH(x, z, yRel == null ? null : g + yRel) - g).toFixed(2); }; // QA: (enlem, boylam, başvuru yüksekliği) → zeminden yükseklik
 if (QA.cam) { const c = QA.cam.split(',').map(Number); if (c.length >= 2 && c.every(isFinite)) { window.__cam = [c[0], c[1], c[2] || 0, c[3] == null ? 1.7 : c[3]]; if (QA.auto == null) QA.auto = '1'; } }
 if (QA.auto == '1') { const iv = setInterval(() => { if (!INDEX || !document.querySelector('#cities button')) return; clearInterval(iv); const c = window.__cam; if (c) teleport(c[0], c[1]); else document.querySelector('#cities button').click();
   let ok = 0; const rv = setInterval(() => { ok = !spawnPending && !BGEN && !pending.size ? ok + 1 : 0; if (ok >= 6) { if (QA.snap == '1' && window.__cam) { // snap: en yakın yol eksenine, en çok 25 m; yön korunur

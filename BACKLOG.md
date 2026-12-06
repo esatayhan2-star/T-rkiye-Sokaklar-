@@ -191,3 +191,10 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - R2 Çatalfırın viyadüğü: yol (40.18858,29.05999 → 40.18738,29.05889, Veled-i Saray Camii çevresindeki kıvrım) elle profil alır: doğu ucunda 75 m rampa, ortada zeminden 6,5 m tabliye, güney ucunda 70 m rampa; uç duvarları yok; tramvaylı Cemal Nadir Caddesi altından geçer. Ayaklar 24 m'de bir (alttaki yola denk gelenler atılır).
 - QA kamerası 4 m'nin altındaysa tabliyeye değil alttaki sokağa oturur.
 - Açık: U5 (kol/direk; sokak mobilyası olabilir, ışın atımıyla bulunacak), tabliye korkuluğu ince beton şerit değil düz duvar, Tophane yamacı/sur yok.
+
+## v83 (Pages'te; onay bekliyor) — R2 ikinci tur
+- v82'deki elle rampa geri alındı: komşu yol parçaları zaten rampa (doğuda 3,5→5,7 m, güneyde 5,7→0 m); 161 numaralı parça 5,7–6,8 m arasında tutulur, uç duvarları yok. Ölçüm (`__gh`): tabliye boyunca 3,5 → 4,8 → 5,8 → 6,5 → 7,1 → 7,2 → 6,1 → 5,7 → 4,7 → 2,9 → 2,2 m kesintisiz; altındaki zemin 0 m.
+- Kıvrım yumuşatıldı (Chaikin ×2, 4 m adım), korkuluk üstü küpeşte, tabliye üstünde lambalar, ayak aralığı 24 m.
+- Veled-i Saray Camii bahçesi: çim/toprak zemin, 5 ağaç, alçak avlu duvarı ve kapı.
+- Yayalar (NPC) profilli yollarda zaten doğmuyor (kaldırım genişliği 0); trafik kullanır.
+- Açık: araçla gerçek sürüş testi (yalnız yükseklik sürekliliği ölçüldü), ayak tabanları, tabliye alın profili, Tophane yamacı ve sur.
