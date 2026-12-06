@@ -317,6 +317,14 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v127 — Tophane Parkı içi (V-10)
+- OSM'den (park yolu 766840027 içi; ODbL, oyun içi atıf zaten var) 12 patika + 5 merdiven: taş kaplama şerit (2,6 m / 2,2 m). Veri game.js içinde küçük bir sayı dizisi (karo verisinde bu patikalar yok).
+- Kuzey kenarda (iki kenar, ~67 m) seyir terası: 6,8 m taş kaplama, koyu yeşil korkuluk + taş etek; 8 çay bahçesi masası (4'er sandalye).
+- 58 büyük ağaç (çınar ~%60, çam ~%40; patika, teras, saat kulesi, havuz, toplar, kafe çevresi boş), patika boyunca 29 bank.
+- Türbe avlusu: iki türbeyi çevreleyen 0,9 m taş duvar (güney ve kuzeyde geçit), içte serviler; OSM ağaç sıraları servi.
+- `nopark=1` kapatır; `dbg=1` → `ZEB PARK`.
+- Dürüst sınırlar: teras, masalar ve avlu duvarı elle yerleştirildi (fotoğraftan ölçülmedi); avlu duvarı dikdörtgen, gerçek avlu biçimi doğrulanmadı ve duvarın OSM binalarıyla kesişmediği tek üst görünümle kontrol edildi; banklar patikaya dönük olmayabilir; patikalar araziye 7 cm bindirilmiş düz şerit (basamak yok); yaya çarpışması yok.
+
 ## v126 — "30" hız levhası (V-3)
 - Otelin sol köşesinde, istinat duvarı dibinde direk + yuvarlak "30" levhası (kırmızı halka, beyaz zemin), caddeye bakar. `dbg=1` → `ZEB 30`.
 - Dürüst sınır: araç kamerası notundaki "otelin solundan tırmanan dar sokak" karo verisinde yok (45 m içinde sınıf 5–9 yol bulunamadı); levha sokağın başı yerine duvar dibine kondu, sokak çizilmedi. Kod, veri gelirse levhayı sokağın sağ kenarına taşır.
