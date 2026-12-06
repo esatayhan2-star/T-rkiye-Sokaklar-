@@ -317,6 +317,13 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v122 — kavşak adaları yeniden (düzgün kenar, varsayılan açık; `noada=1` kapatır)
+- Adalar ızgara kutuları yerine çokgenden kuruluyor: 4 m kaba ızgarada aday bulunur, her aday 0,7 m ızgarada yeniden çizilir, kenar izlenir, Douglas–Peucker (0,8 m) + Chaikin ile yumuşatılır; yol kenarından 0,3 m içeride. Bordür, çim, çiçek bandı, çit çekirdeği ve alçak korkuluk bu çokgenden.
+- Hariç: köprü/viyadük/rampa yanı ve altı (yükseltilmiş yol genişliği/2 + 1 m), binalar, dolgu binaları, OSM alan çokgenleri (park, meydan), raylar, elle yapılmış alanlar; 25 m² altı ve 2A/çevre < 2,5 m şeritler; 400 m² üstü.
+- Süre: yoğun karoda tipik 73–106 ms (yazılım işleyicili başsız tarayıcı), ara sıra 150–170 ms sıçrama; `dbg=1` ile `ZEB ADA` satırı ada/aday/ms verir. Merkez 6 karoda 0–43 ada.
+- Hata düzeltmesi: ara sıra görülen `isInterleavedBufferAttribute` çizim hatası — aynı malzemeyi (propMat) paylaşan örnekli ağların bir kısmında örnek rengi yoktu (three r128 bunu ayırt etmiyor); artık hepsinde var.
+- Dürüst sınırlar: 4 m'den dar boşluklar kaba ızgarada kaçabilir; adanın gerçekte yeşil mi kaplama mı olduğu doğrulanmıyor (hepsi yeşil); gerçek cihazda süre ölçülmedi.
+
 ## v121 — kavşak adaları varsayılan kapalı
 
 - Yönetici v119'u reddetti (kare kare görünüm, rampa altına taşma, +%30 yükleme). Adalar `ada=1` ile açılır, varsayılan kapalı.
