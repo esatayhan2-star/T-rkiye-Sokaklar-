@@ -307,3 +307,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v101 (düzeltme)
 - v98'deki yaprak gizleme kodu tüm yaprak kartlarını siliyordu (Lambert parça gölgelendiricisinde vViewPosition kullanılamıyor): v98–v100'de yapraklı ağaçlar çıplak görünüyordu. Uzaklık artık gl_FragCoord.w ile; eşik 5 m.
 - Sırada: sur dokusu/bozuk uç, otel (~40.1884,29.0583) ve etek evleri (40.1880–40.1886 / 29.0586–29.0595), G4b.
+
+## v102
+- V-3: yamaca yaslı beyaz otel (9 kat, koyu pencere bantları, çatıda "OTEL"), istinat duvarının yamaç tarafında ~40.1884,29.0583'e en yakın duvar parçasının arkasında. Etekte 2 katlı kiremitli ev sırası (en çok 7, 29.0586–29.0596 arası duvar boyunca) — görüntüde doğrulanmadı.
+- Kale suru: koyu taş etek bandı, ara silme, koyu başlık, düzensiz mazgal yükseklikleri, güney ucunda yıkık kademe.
