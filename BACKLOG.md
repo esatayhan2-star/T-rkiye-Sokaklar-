@@ -119,3 +119,6 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v68
 - Q24: cephe atlası bina başına yatay/dikey kaydırılır, duvar başına aynalanır (aks paritesi korunur).
 - Sırada: kırma çatı geometrisi (uzun eksene göre), sokak düzeyi fotoğraf kaynakları (Panoramax/KartaView/Mapillary, kırpmadan önce bulanıklaştırma), polis/servis/station/pikap modelleri, uzak LOD.
+
+## v69
+- Kiremitli yapılarda kırma çatı: 4–8 köşeli, avlusuz, yönlü kutusunu ≥%80 dolduran yapılarda uzun eksen boyunca mahya, 45 cm saçak; kiremit sıraları eğim yönünde (gölgelendirici normalden okur). Bu yapılarda çatı eşyası konmaz.

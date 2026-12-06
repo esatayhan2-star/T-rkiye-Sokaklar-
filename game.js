@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 68;
+window.__qaVersion = 69;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -143,14 +143,14 @@ const stoneTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#e9e2d2'; g.fillRe
 const wallMats = [0, 1, 2].map(s => new THREE.MeshLambertMaterial({map: facade(s), vertexColors: true})).concat([new THREE.MeshLambertMaterial({map: shopTex, vertexColors: true}), new THREE.MeshLambertMaterial({map: stoneTex, vertexColors: true}), new THREE.MeshLambertMaterial({map: gfTex, vertexColors: true}), new THREE.MeshLambertMaterial({vertexColors: true})]); // 6: düz (dokusuz) yüzey
 const roofMat = new THREE.MeshLambertMaterial({vertexColors: true});
 roofMat.onBeforeCompile = sh => { // çatı yüzeyi: dünya konumundan işlemsel doku — kırmızı tonlarda alaturka kiremit sıraları, grilerde membran / çakıl + ek yerleri
-  sh.vertexShader = 'varying vec3 vRw;varying float vRd;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRw = position; vRd = -(modelViewMatrix * vec4(position, 1.)).z;');
-  sh.fragmentShader = 'varying vec3 vRw;varying float vRd;\nfloat rh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat rn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(rh(i), rh(i + vec2(1., 0.)), f.x), mix(rh(i + vec2(0., 1.)), rh(i + vec2(1., 1.)), f.x), f.y); }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-    { float fd = 1. - smoothstep(45., 150., vRd); vec2 w = vRw.xz; float red = smoothstep(.1, .22, vColor.r - vColor.b), big = rn(w * .09);
+  sh.vertexShader = 'varying vec3 vRw;varying vec3 vRn;varying float vRd;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRw = position; vRn = normal; vRd = -(modelViewMatrix * vec4(position, 1.)).z;');
+  sh.fragmentShader = 'varying vec3 vRw;varying vec3 vRn;varying float vRd;\nfloat rh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat rn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(rh(i), rh(i + vec2(1., 0.)), f.x), mix(rh(i + vec2(0., 1.)), rh(i + vec2(1., 1.)), f.x), f.y); }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    { float fd = 1. - smoothstep(45., 150., vRd); vec2 w = vRw.xz; { vec2 dn = vRn.xz; float dl = length(dn); if (dl > .12) { dn /= dl; w = vec2(dot(vRw.xz, vec2(-dn.y, dn.x)), dot(vRw.xz, dn) / max(.3, vRn.y / length(vRn))); } } float red = smoothstep(.1, .22, vColor.r - vColor.b), big = rn(w * .09);
       float row = fract(w.y / .4), rid = floor(w.y / .4), cl = fract(w.x / .24 + rid * .5), tv = rh(vec2(floor(w.x / .24 + rid * .5), rid));
       float tile = (.74 + .34 * row) * (1. - .16 * smoothstep(.34, .5, abs(cl - .5))) * (.9 + .2 * tv);
       float seam = 1. - .22 * step(.985, fract(w.x / 1.1)) - .1 * step(.99, fract(w.y / 6.)); float mem = (.9 + .2 * rn(w * 7.)) * seam;
       float pat = mix(mem, tile, red); diffuseColor.rgb *= mix(1., pat, fd) * (.88 + .24 * big); }`); };
-roofMat.customProgramCacheKey = () => 'roof3';
+roofMat.customProgramCacheKey = () => 'roof4';
 const cableMat = new THREE.LineBasicMaterial({color: '#2a2a2a'});
 const areaMat = new THREE.MeshLambertMaterial({vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2}), grassMat = new THREE.MeshLambertMaterial({vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2});
 const urbanMat = new THREE.MeshLambertMaterial({color: '#8d8a83'});
@@ -922,7 +922,13 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
         else if (flat) wall(W[6], a, c, y0, b1 + h, u0, u1, 0, .001, col); else wall(G, a, c, y0, b1 + h, u0, u1, 0, (b1 + h - y0) / 3, col); per2 += l; } }
     const rcol = kind == 13 || kind == 14 ? new THREE.Color('#8e9398') : kind == 11 ? new THREE.Color('#8c4f34') : kind == 5 ? new THREE.Color('#7d8a94') : hash(bi, 11) < 0.35 ? new THREE.Color('#b0553c') : new THREE.Color().setHSL(0, 0, 0.5 + hash(bi, 5) * 0.2);
     flatPoly(pts, holes, () => b1 + h, rcol, true);
-    if (![5, 9, 10, 11, 12, 13, 14, 15].includes(kind) && !lc && !b.noProc && h >= 6 && area > 70 && roofN < 500) { roofN++; // çatı eşyaları: su deposu, güneş enerjili termosifon, çanak anten, klima dış ünitesi, parapet
+    let hipR = 0; if (rcol.r - rcol.b > .15 && plainK && !flat && !lc && !b.noProc && !(holes && holes.length) && pts.length >= 4 && pts.length <= 8 && area > 30 && area < 700 && floors <= 7) { // kiremitli yapı: uzun eksen boyunca mahyalı kırma çatı (en küçük alanlı yönlü kutu üstünde)
+      let best = null; for (let i = 0; i < pts.length; i++) { const A = pts[i], B = pts[(i + 1) % pts.length], l = Math.hypot(B[0] - A[0], B[1] - A[1]); if (l < 2) continue; const ux = (B[0] - A[0]) / l, uz = (B[1] - A[1]) / l; let a0 = 1e9, a1 = -1e9, c0 = 1e9, c1 = -1e9;
+        for (const q of pts) { const s = q[0] * ux + q[1] * uz, t = -q[0] * uz + q[1] * ux; a0 = Math.min(a0, s); a1 = Math.max(a1, s); c0 = Math.min(c0, t); c1 = Math.max(c1, t); } const A2 = (a1 - a0) * (c1 - c0); if (!best || A2 < best[0]) best = [A2, ux, uz, a0, a1, c0, c1]; }
+      if (best && area / best[0] > .8) { let [, ux, uz, a0, a1, c0, c1] = best; let ha = (a1 - a0) / 2, hb = (c1 - c0) / 2; const cs = (a0 + a1) / 2, ct = (c0 + c1) / 2, cx = cs * ux - ct * uz, cz = cs * uz + ct * ux; if (hb > ha) { [ha, hb] = [hb, ha]; [ux, uz] = [-uz, ux]; }
+        const vx = -uz, vz = ux, ev = .45, a = ha + ev, bb = hb + ev, r = Math.max(0, a - bb), hh = Math.min(3, bb * .5), y = b1 + h + .02, V = [[-a, 0, -bb], [a, 0, -bb], [a, 0, bb], [-a, 0, bb], [-r, hh, 0], [r, hh, 0]], rc2 = rcol.clone().offsetHSL(0, .05, -.02);
+        for (const f of [[3, 2, 5], [3, 5, 4], [1, 0, 4], [1, 4, 5], [0, 3, 4], [2, 1, 5], [0, 1, 2], [0, 2, 3]]) for (const k of f) { const q = V[k]; rp.push(cx + q[0] * ux + q[2] * vx, y + q[1], cz + q[0] * uz + q[2] * vz); rc.push(rc2.r, rc2.g, rc2.b); } hipR = 1; } }
+    if (!hipR && ![5, 9, 10, 11, 12, 13, 14, 15].includes(kind) && !lc && !b.noProc && h >= 6 && area > 70 && roofN < 500) { roofN++; // çatı eşyaları: su deposu, güneş enerjili termosifon, çanak anten, klima dış ünitesi, parapet
       const top = b1 + h, n = 2 + (hash(bi, 21) * 4 | 0), R = Math.sqrt(area) * .32;
       if (pts.length <= 8) for (let i = 0; i < pts.length; i++) { const a = pts[i], c = pts[(i + 1) % pts.length], l = Math.hypot(c[0] - a[0], c[1] - a[1]); if (l > 1) MQ.push([BX(l, .55, .18), '#b9b6ae', (a[0] + c[0]) / 2, top + .27, (a[1] + c[1]) / 2, 0, 0, -Math.atan2(c[1] - a[1], c[0] - a[0])]); }
       for (let k = 0; k < n; k++) { const an = hash(bi, 30 + k) * 6.283, rr = (.25 + hash(bi, 40 + k) * .75) * R, x = cx + Math.cos(an) * rr, z = cz + Math.sin(an) * rr; if (!pip(pts, x, z)) continue; const t = hash(bi, 50 + k), ry = hash(bi, 60 + k) * 6.283;
