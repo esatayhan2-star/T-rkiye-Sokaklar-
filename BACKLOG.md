@@ -247,3 +247,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 
 ## v90
 - G3: dükkân tenteleri (eğik renkli branda, tabelanın altında; karo başına en çok 700).
+
+## v91
+- Ulu Cami kuzey şeridi ve yan kenarlar: ızgaralı çınarlar, banklar, lambalar, iki büfe (el yapımı cami girdisinde).
+- Kaldırım donatısı sınırları yükseltildi (6500 yuva, 1100 ağaç); ara sokaklarda da çöp kutusu/lamba.
+- B1: park etmiş arabaların yüksekliği her karede zeminden alınır, yan yatma .02; oyuncu arabası eğimi ±24° ile sınırlı.
+- P2 "levha": yakın planlarda bağımsız parça bulunamadı; yönetici kamerasından tekrar doğrulanacak.
