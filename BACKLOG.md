@@ -18,6 +18,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 
 - v44: üretilmiş dolgu binalar (OSM'de bina olmayan, çevresi yapılı sokak kenarlarına 4-6 katlı apartman; `b.gen` işaretli, `window.__gen()` sayar, `&noinfill=1` kapatır). v45: yol payı hatası düzeltildi, büyük boş parseller de doluyor. Eksik: dolgu binanın çevresi parke değil çim.
 
+- v46: güneş gölgeleri (oyuncuyu izleyen 2048 gölge haritası, mobilde kapalı, `&noshadow=1`), `window.__qaVersion`. ACES ton eşleme denendi, renkleri soldurduğu için alınmadı. Sırada: AO, gerçekçi ağaçlar, çim/toprak dokusu, çatı dokusu ve çatı eşyaları, dolgu bina zemini; sonra simge yapılar; yüz işaretleri (bıyık/sakal).
+
 ## Sürüyor
 1. Serbest lisanslı fotoğraf indirme (Bursa, 1.995 fotoğraf; arka planda, bekçi süreçli; Wikimedia 429 ile yavaşlatıyor)
 

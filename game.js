@@ -31,8 +31,14 @@ R.setPixelRatio(Math.min(MOBILE ? 1.75 : 2, devicePixelRatio));
 R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); showErr('Grafik belleği doldu. Sayfayı yenile.'); }); $('g').appendChild(R.domElement);
 const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.background = SKY; S.fog = new THREE.Fog(SKY, 300, 1400);
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
-S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', 0.8));
-const sun = new THREE.DirectionalLight('#fff1d6', 0.8); sun.position.set(300, 500, 150); S.add(sun);
+S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
+const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
+window.__qaVersion = 46; // QA: denenen yapının sürümü
+// güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
+if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
+  setInterval(() => { const c = typeof cam != 'undefined' && cam ? cam.position : null; if (!c) return; const x = Math.round(c.x / 10) * 10, z = Math.round(c.z / 10) * 10; sun.target.position.set(x, 0, z); sun.target.position.y = Math.max(0, c.y - 30); sun.position.set(x + 210, sun.target.position.y + 420, z + 105);
+    S.traverse(o => { if (o.isMesh && !o.userData.sh) { o.userData.sh = 1; const m = o.material; if (m && !m.transparent && !(m.isMeshBasicMaterial)) { o.castShadow = true; o.receiveShadow = true; } } }); }, 300); }
+
 function resize() { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), new THREE.MeshLambertMaterial({color: '#7f8652'}));
