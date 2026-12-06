@@ -209,3 +209,11 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - "Gerçek fotoğraf" kartı varsayılan kapalı; yalnız Menü → "Yakındaki gerçek fotoğraflar" düğmesiyle açılır (yazar ve lisans kartta).
 - V-1b: viyadük çevresindeki (190 m) profilli yollar 2,5 m üstünde ayaklı döşeme, altında dolgu duvar. V-1c: ayaklar kayarak yerleşir. V-1d: açık beton alın (#b9b6ae) + koyu damlalık.
 - Açık: V-3 Tophane suru, saat kulesi, renkli ev sırası; ayak tabanları.
+
+## v86
+- C1: yaya iken sol pad parmak kaydırma = dönüş (kaydırma miktarıyla orantılı, yürürken çalışır); menüde "Dönüş / bakış duyarlılığı" ayarı (kayıtlı).
+- C2: ekranı sürükleyerek bakış yönü düzeltildi (sağa sürükle → sağa bak); Q sola, E sağa.
+- C3: kol sallama genliği artırıldı, koşarken daha geniş (yalnız kolu gövdeden ayrı çıkan kişilerde kol var).
+- Menü: "Kaynaklar ve lisanslar" ekranı (ATIF dosyalarından), sürüm etiketi.
+- QA: window.__inb(lat,lon), window.__ph().
+- Açık: M-b beyaz yaya lekesi, M-d kırmızı çubuk tekrar üretilemedi; M-c köşk v85'te zaten yok. V-3 Tophane, B serisi sırada.

@@ -34,7 +34,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 85;
+window.__qaVersion = 86;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -1663,8 +1663,8 @@ addEventListener('keyup', e => K[e.key.toLowerCase()] = 0);
 addEventListener('blur', () => { for (const k in K) K[k] = 0; });
 for (const b of document.querySelectorAll('#touch button')) { const k = 't' + b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); K[k] = 1; if (navigator.vibrate) navigator.vibrate(8); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => K[k] = 0); b.addEventListener('contextmenu', e => e.preventDefault()); }
 { const st = $('steer'), kn = $('knob'); let sid = null, sx = 0;
-  let cx0 = 0; const upd = x => { const half = 70; const v = Math.max(-1, Math.min(1, (x - cx0) / half)); K.ts = v; kn.style.transform = `translateX(${v * half}px)`; };
-  st.addEventListener('pointerdown', e => { e.preventDefault(); st.setPointerCapture(e.pointerId); sid = e.pointerId; const r = st.getBoundingClientRect(); cx0 = Math.max(r.left + 75, Math.min(r.right - 75, e.clientX)); kn.style.left = (cx0 - r.left) + 'px'; upd(e.clientX); });
+  let cx0 = 0; const upd = x => { const half = 70; const v = Math.max(-1, Math.min(1, (x - cx0) / half)); kn.style.transform = `translateX(${v * half}px)`; if (onFoot) { P.h += (x - sx) * .0085 * (SAVE.duy || 1); sx = x; K.ts = 0; LOOK.idle = 9; } else K.ts = v; };
+  st.addEventListener('pointerdown', e => { e.preventDefault(); st.setPointerCapture(e.pointerId); sid = e.pointerId; const r = st.getBoundingClientRect(); cx0 = Math.max(r.left + 75, Math.min(r.right - 75, e.clientX)); kn.style.left = (cx0 - r.left) + 'px'; sx = e.clientX; upd(e.clientX); });
   st.addEventListener('pointermove', e => { if (e.pointerId === sid) upd(e.clientX); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) st.addEventListener(ev, e => { if (e.pointerId !== sid) return; sid = null; K.ts = 0; kn.style.transform = ''; kn.style.left = '50%'; }); }
 $('mini').addEventListener('click', () => { if (place) openMap(); });
@@ -1711,6 +1711,22 @@ function ezanMenu() { // menüde ezan ayarı ve bugünün gerçek vakitleri (oyu
   const L = new Date(Date.now() + 3 * 3600e3), v = Ezan.vakitler(iMZ(P.z), iMX(P.x), L.getUTCFullYear(), L.getUTCMonth() + 1, L.getUTCDate());
   $('ezvt').textContent = 'Bugün ' + place + ': ' + Object.entries(v.ezan).map(([k, m]) => Ezan.NAMES[k] + ' ' + Ezan.fmt(m)).join(' · ') + (v.ramazan ? ' · Ramazan (sabah ezanı imsakta)' : v.kis && v.kis.uygula ? ' · Kış düzeni (sabah ezanı imsakta)' : '');
 }
+{ const s = $('duy'); if (s) { s.value = Math.round((SAVE.duy || 1) * 100); const w = () => { $('duyv').textContent = '%' + s.value; }; w(); s.oninput = () => { SAVE.duy = s.value / 100; saveGame(); w(); }; }
+  const kb = $('bkay'), ky = $('kaynak'); if (kb && ky) { let dolu = 0; const esc = t => t.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])), lnk = t => esc(t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.length > 60 ? u.slice(0, 57) + '…' : u}</a>`);
+    kb.onclick = () => { ky.style.display = 'flex'; if (dolu) return; dolu = 1; const el = $('kayic');
+      const txt = u => fetch(u).then(r => r.ok ? r.text() : '').catch(() => '');
+      Promise.all([txt('models/ATIF.txt?v=1'), txt('tex/LICENSE.txt?v=1'), fetch('data/foto_bursa.json?v=2').then(r => r.json()).catch(() => [])]).then(([m, t, f]) => {
+        let h = '<h3>Harita verisi</h3><p>Yollar, binalar, alanlar: © OpenStreetMap katkıcıları, ODbL 1.0 — https://www.openstreetmap.org/copyright</p><p>Yükseklik: AWS Terrain Tiles (SRTM ve diğer açık kaynaklar) — https://registry.opendata.aws/terrain-tiles/</p>';
+        h += '<h3>Ezan kaydı</h3><p>"Beautiful adhan.ogg" — Adam-synagda — CC0 — https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg</p>';
+        h += '<h3>Araç modelleri</h3><p>' + m.trim().split('\n').filter(x => x.trim()).join('</p><p>') + '</p>';
+        h += '<h3>Dokular</h3><p>' + (t.trim() || 'Poly Haven (polyhaven.com), CC0') + '</p>';
+        h += '<h3>İnsan görselleri</h3><p>Yayalar ve yüzler bu oyun için yapay zekâ ile üretilmiş görsellerdir; gerçek kişileri göstermez.</p>';
+        h += '<h3>Bina görünüşleri</h3><p>Bursa merkezindeki elle düzeltilmiş binalar için Panoramax sokak görüntüleri (katkıcıları, CC BY-SA 4.0) yalnızca bakılarak referans alındı; oyunda fotoğraf pikseli kullanılmaz — https://panoramax.fr</p>';
+        h += '<h3>Yakındaki gerçek fotoğraflar kartı (Wikimedia Commons)</h3>' + f.map(x => `<p>"${x[2]}" — ${x[3]} — ${x[4]} — https://commons.wikimedia.org/wiki/File:${encodeURIComponent(x[2].replace(/ /g, '_'))}</p>`).join('');
+        h += '<h3>Yazılım</h3><p>three.js r128 — MIT — https://threejs.org</p>';
+        el.innerHTML = h.split(/(<[^>]+>)/).map(s => s[0] == '<' ? s : lnk(s)).join(''); }); };
+    $('kaykap').onclick = () => { ky.style.display = 'none'; }; }
+  if ($('surum')) $('surum').textContent = 'sürüm v' + window.__qaVersion; }
 if ($('ezvol')) $('ezvol').oninput = e => { Ezan.setVol(+e.target.value); Ezan.unlock(); ezanMenu(); };
 $('cities').innerHTML = Object.keys(CITIES).map(c => `<button data-c="${c}">${c}</button>`).join('');
 $('cities').onclick = e => { const b = e.target.closest('button'); if (b) teleport(...CITIES[b.dataset.c], b.dataset.c); };
@@ -1720,6 +1736,7 @@ $('cities').onclick = e => { const b = e.target.closest('button'); if (b) telepo
 const QA = (() => { const q = {}; for (const kv of location.search.slice(1).split('&')) { const i = kv.indexOf('='); if (kv) q[i < 0 ? kv : kv.slice(0, i)] = i < 0 ? '1' : decodeURIComponent(kv.slice(i + 1)); }
   const h = location.hash.slice(1), m = h.match(/cam-(\d+(?:p\d+)?)-(\d+(?:p\d+)?)-(\d+)-(\d+(?:p\d+)?)/); if (m) q.cam = m.slice(1).map(x => x.replace('p', '.')).join(',');
   if (/(^|-)auto(-|$)/.test(h)) q.auto = '1'; if (/(^|-)snap(-|$)/.test(h)) q.snap = '1'; { const la = h.match(/lookat-(\d+(?:p\d+)?)-(\d+(?:p\d+)?)/); if (la) q.lookat = la[1].replace('p', '.') + ',' + la[2].replace('p', '.'); } if (/(^|-)nonpc(-|$)/.test(h)) q.nonpc = '1'; const t = h.match(/(^|-)t(\d\d)(\d\d)(-|$)/); if (t) q.time = t[2] + ':' + t[3]; return q; })();
+window.__inb = (la, lo) => inBuilding(MX(lo), MZ(la)); window.__ph = () => [+P.h.toFixed(3), +LOOK.yaw.toFixed(3), onFoot, +P.v.toFixed(2)];
 window.__gh = (la, lo, yRel) => { const x = MX(lo), z = MZ(la), g = H(x, z); return +(GH(x, z, yRel == null ? null : g + yRel) - g).toFixed(2); }; // QA: (enlem, boylam, başvuru yüksekliği) → zeminden yükseklik
 if (QA.cam) { const c = QA.cam.split(',').map(Number); if (c.length >= 2 && c.every(isFinite)) { window.__cam = [c[0], c[1], c[2] || 0, c[3] == null ? 1.7 : c[3]]; if (QA.auto == null) QA.auto = '1'; } }
 if (QA.auto == '1') { const iv = setInterval(() => { if (!INDEX || !document.querySelector('#cities button')) return; clearInterval(iv); const c = window.__cam; if (c) teleport(c[0], c[1]); else document.querySelector('#cities button').click();
@@ -1776,10 +1793,10 @@ function step(dt) {
 const LOOK = {yaw: 0, pitch: 0, drag: null, idle: 0};
 { const cv = R.domElement; cv.style.touchAction = 'none';
   cv.addEventListener('pointerdown', e => { if (!place) return; cv.setPointerCapture(e.pointerId); LOOK.drag = [e.pointerId, e.clientX, e.clientY]; LOOK.idle = 0; });
-  cv.addEventListener('pointermove', e => { if (!LOOK.drag || LOOK.drag[0] !== e.pointerId) return; LOOK.yaw -= (e.clientX - LOOK.drag[1]) / innerWidth * Math.PI * 2; LOOK.pitch = Math.max(-0.5, Math.min(0.9, LOOK.pitch + (e.clientY - LOOK.drag[2]) / innerHeight * 2)); LOOK.drag[1] = e.clientX; LOOK.drag[2] = e.clientY; LOOK.idle = 0; });
+  cv.addEventListener('pointermove', e => { if (!LOOK.drag || LOOK.drag[0] !== e.pointerId) return; LOOK.yaw += (e.clientX - LOOK.drag[1]) / innerWidth * Math.PI * 2 * (SAVE.duy || 1); LOOK.pitch = Math.max(-0.5, Math.min(0.9, LOOK.pitch + (e.clientY - LOOK.drag[2]) / innerHeight * 2)); LOOK.drag[1] = e.clientX; LOOK.drag[2] = e.clientY; LOOK.idle = 0; });
   for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, e => { if (LOOK.drag && LOOK.drag[0] === e.pointerId) LOOK.drag = null; });
   cv.addEventListener('dblclick', () => { LOOK.yaw = 0; LOOK.pitch = 0; }); let lt = 0; cv.addEventListener('pointerup', () => { const n = performance.now(); if (n - lt < 300) { LOOK.yaw = 0; LOOK.pitch = 0; } lt = n; });
-  addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k == 'q') { LOOK.yaw += 0.15; LOOK.idle = 0; } if (k == 'e') { LOOK.yaw -= 0.15; LOOK.idle = 0; } if (k == 'v') LOOK.yaw = 0; }); }
+  addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k == 'q') { LOOK.yaw -= 0.15; LOOK.idle = 0; } if (k == 'e') { LOOK.yaw += 0.15; LOOK.idle = 0; } if (k == 'v') LOOK.yaw = 0; }); }
 function camUpdate(dt, n) {
   const fx = Math.sin(P.h + LOOK.yaw), fz = -Math.cos(P.h + LOOK.yaw), sp = Math.abs(P.v), lx = P.x - OX, lz = P.z - OZ;
   const cfg = onFoot ? [[3.6, 1.95], [7.5, 3.6], [0.12, 1.62]][P.cam] : [[9, 3.6], [16, 7.5], [0.3, 1.25]][P.cam];

@@ -267,7 +267,7 @@ function pose(h, dt, v) {
   J.hipL.rotation.x = -sn * A; J.hipR.rotation.x = sn * A;
   const kb = .6 * walk + .8 * run;
   J.kneeL.rotation.x = Math.max(0, cs) * kb; J.kneeR.rotation.x = Math.max(0, -cs) * kb;
-  if (J.shL) J.shL.rotation.x = sn * A * .7; if (J.shR) J.shR.rotation.x = -sn * A * .7;
+  const AK = A * (1.05 + .55 * run); if (J.shL) J.shL.rotation.x = sn * AK; if (J.shR) J.shR.rotation.x = -sn * AK; // kollar bacakların tersine; koşarken daha geniş
   h.root.position.y = -Math.abs(sn) * .018 * walk; h.root.rotation.z = sn * .02 * walk;
 }
 window.People = {load, make, pose, pick, variant, READY, LIST};
