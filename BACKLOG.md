@@ -224,3 +224,17 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - N2: karo verisinde hiç olmayan yaya sokakları (Ulucami Cd, Kutucular Boğazı, çarşı sokakları; 59 OSM yolu) overrides/bursa.json "y" ile yol olarak ekleniyor (sınıf 9).
 - QA: ust=1 (tam tepeden kamera).
 - Açık: OSM'de meydan/park alanı çokgeni yok (yalnız yaya yolları); batıdaki çim adacık; pasaj/tünel (building_passage) sokakları eklenmedi; kuzey merdiveni düz geçiş.
+
+## Sıra (yönetici, 06.12): Sokak görsel kalite geçişi — vitrin koridoru Atatürk Cd (Heykel → Ulu Cami), sonra Altıparmak
+- G1 ışık (gökyüzü/ortam, ACES, sRGB, yumuşak gölge, AO, alacakaranlıkta bloom, sis rengi)
+- G2 malzeme (Standard, asfalt normal/yama/çatlak/rögar, kaldırım, pahlı bordür, oluk)
+- G3 sokak mobilyası yoğunluğu (çöp kutusu, bank, baba, levha, büfe, park etmiş araç, saksı, tramvay teli, tente, tabela, klima)
+- G4 cephe derinliği (60 m içinde girintili pencere, denizlik, korniş, vitrin içi)
+- G5 bitki (ağaç ızgarası, çit, çiçek tarhı)  - G6 hayat (yoğun yaya, park + akan trafik, durakta otobüs)
+- Bütçe: masaüstü 60 fps, orta telefon 30 fps; önce/sonra kameraları.
+
+## v88 (görsel kalite geçişi, 1. adım)
+- G1: gökyüzü kubbesi (ufuk pusu → koyu mavi, güneş halesi), sis rengi ufukla eş. ACES denemesi renkleri soldurdu (sRGB hattı yok) → yalnız ?ton=1 ile; varsayılan kapalı.
+- G3/G5: Bursa merkezinde kaldırımlı caddelerde üretilmiş donatı: 28 m'de bir direk, ızgaralı cadde ağacı, çöp kutusu, bank, çiçekli saksı (ana caddeler öncelikli; kavşak ağzı ve cami çevresi boş).
+- G6: kaldırıma yarım çıkmış park etmiş arabalar (sınıf 5–8 sokakların bir yanı; oyuncu çevresinde 14, mobilde 6 araçlık havuz; yaya ve araba çarpışması var).
+- Kalan: G2 malzemeler (Standard + normal harita), G4 cephe derinliği, AO, gölge yumuşatma, tente/tabela/klima, tramvay teli, durakta otobüs, yoğun yaya, Altıparmak; fps ölçümü gerçek GPU'da yapılmadı.
