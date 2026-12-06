@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 98;
+window.__qaVersion = 99;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -699,7 +699,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       const s = [a[0] + ax, a[1] + az, b[0] + ax, b[1] + az, w, name, cls, ow, bh ? bh[i - 1] : null, bh ? bh[i] : null, sideW && !bh ? sideW : 0, (fk == 3 ? 1 : 0) | (fk == 4 ? 2 : 0) | (fk ? 4 : 0)];
       tile.segs.push(s); gadd(segGrid, s[0], s[1], s[2], s[3], s, tile.keysS);
     }
-    tile.roads.push({pts: pts.map(p => [p[0] + ax, p[1] + az]), w, cls, ow, name, sw: sideW && !bh ? sideW : 0, ys: bh});
+    tile.roads.push({pts: pts.map(p => [p[0] + ax, p[1] + az]), w, cls, ow, name, sw: sideW && !bh ? sideW : 0, ys: bh, yaya: r.yaya ? 1 : 0});
     // kavşak diskleri
     pts.forEach((p, e) => { if (e && e < pts.length - 1) return; const k = Math.round(p[0] * 2) + ',' + Math.round(p[1] * 2); if (nodeCount.get(k) > 1) disc((zp ? geoP : geo)[3], p, w / 2 * 1.02, y + 0.002, bh ? bh[e] : null); });
   };
@@ -1487,7 +1487,7 @@ let BGEN = null, btTile = null, btDeadline = 0, btFrac = 0, btKey = '', btSlice 
 function btBudget(k, base) { // bu karede karo kurulumuna ayrılan süre (ms). Açılışta geniş. Sürerken: karo oyuncuya yakınsa daha geniş; kare süresiyle orantılı (yavaş cihazda kurulum sürünmesin)
   if (spawnPending) return 100; const [x, y] = k.split('_').map(Number), n = 2 ** 14, w = TWOPI_RE / n, ax = ((x / n) - 0.5) * TWOPI_RE, az = ((y / n) - 0.5) * TWOPI_RE;
   const d = Math.hypot(Math.max(ax - P.x, 0, P.x - ax - w), Math.max(az - P.z, 0, P.z - az - w)); return Math.min(120, d < 500 ? Math.max(26, base) : d < 1100 ? Math.max(13, base * .5) : Math.max(7, base * .3)); }
-function btRun(base) { const t0 = performance.now(); btDeadline = t0 + btBudget(btKey, base); const done = BGEN.next().done; btSlice += performance.now() - t0; if (done) { BGEN = null; btTile = null; } return done; }
+function btRun(base) { const t0 = performance.now(); btDeadline = t0 + btBudget(btKey, base); const done = BGEN.next().done; btSlice += performance.now() - t0; if (QA.dbg) { const W = window.__tt = window.__tt || {}, e = W[btKey] = W[btKey] || [0, 0, t0]; e[0] += performance.now() - t0; e[1]++; if (done) e[2] = Math.round(performance.now() - e[2]); } if (done) { BGEN = null; btTile = null; } return done; }
 function btAbort() { if (!BGEN) return; BGEN = null; if (btTile) disposeTile(btTile); btTile = null; } // yarım karoyu bırak (ışınlanma / çok uzaklaşma)
 function buildStep() { // her karede bir dilim: karo kurulumu karelere bölünür (oyun takılmasın)
   const base = Math.min(200, Math.max(0, frameMs - btSlice)); btSlice = 0; // oyunun kendi kare süresi (önceki karedeki kurulum dilimi hariç)
@@ -1663,11 +1663,11 @@ function stepFoot(dt) {
 function spawnPed() {
   if (QA.nonpc == '1') return;
   if (peds.length >= PED_MAX) return;
-  const cands = []; for (const t of tiles.values()) for (const r of t.roads) if (r.sw && r.pts.length > 1) { const p = r.pts[r.pts.length >> 1], d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > (QA.cam ? 5 : 25) && d < (QA.cam ? 95 : 120) && qaFront(p[0], p[1])) cands.push(r); }
+  const cands = []; for (const t of tiles.values()) for (const r of t.roads) if ((r.sw || r.yaya) && r.pts.length > 1) { const p = r.pts[r.pts.length >> 1], d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > (QA.cam ? 5 : 25) && d < (QA.cam ? 95 : 120) && qaFront(p[0], p[1])) cands.push(r); }
   if (!cands.length) return;
   for (let k = 0; k < 3; k++) {
     const r = cands[Math.floor(Math.random() * cands.length)], i = Math.floor(Math.random() * (r.pts.length - 1)), dir = Math.random() < .5 ? 1 : -1, side = Math.random() < .5 ? 1 : -1, t = Math.random();
-    const a = r.pts[i], b = r.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, off = side * (r.w / 2 + Math.max(Math.min(1.15, r.sw - .35), r.sw * .6));
+    const a = r.pts[i], b = r.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, off = r.yaya ? side * r.w * .22 : side * (r.w / 2 + Math.max(Math.min(1.15, r.sw - .35), r.sw * .6)); // F2: yaya yollarında yolun kendi üstünde yürünür
     const x = a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * off, z = a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * off;
     if (inBuilding(x, z) || Math.hypot(x - P.x, z - P.z) < (QA.cam ? 4 : 20)) continue;
     const h = mkPed(); if (!h) return; S.add(h.g); const ii = dir > 0 ? i : i + 1;
@@ -1677,7 +1677,7 @@ function spawnPed() {
 }
 function pedNext(p) {
   const end = p.r.pts[p.i], opts = [];
-  for (const t of tiles.values()) for (const r of t.roads) { if (r === p.r || !r.sw) continue; const a = r.pts[0], b = r.pts[r.pts.length - 1];
+  for (const t of tiles.values()) for (const r of t.roads) { if (r === p.r || !(r.sw || r.yaya)) continue; const a = r.pts[0], b = r.pts[r.pts.length - 1];
     if (Math.abs(a[0] - end[0]) < 1 && Math.abs(a[1] - end[1]) < 1) opts.push([r, 1]); else if (Math.abs(b[0] - end[0]) < 1 && Math.abs(b[1] - end[1]) < 1) opts.push([r, -1]); }
   if (!opts.length || Math.random() < .15) { p.dir *= -1; p.side *= -1; return; }
   const [r, d] = opts[Math.floor(Math.random() * opts.length)]; p.r = r; p.dir = d; p.i = d > 0 ? 0 : r.pts.length - 1;
@@ -1706,7 +1706,7 @@ function stepPeds(dt) {
       let j = p.i + p.dir; if (j < 0 || j >= p.r.pts.length) { pedNext(p); p.t = 0; j = p.i + p.dir; if (j < 0 || j >= p.r.pts.length) continue; }
       const a = p.r.pts[p.i], b = p.r.pts[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || .01;
       const lag = p.tx == null ? 0 : Math.hypot(p.tx - p.x, p.tz - p.z); if (lag < 1.2) p.t += v * dt / L; if (p.t >= 1) { p.t = 0; p.i = j; continue; } // hedef, yaya yetişmeden ilerlemez
-      const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, off = p.side * p.dir * (p.r.w / 2 + Math.max(Math.min(1.15, p.r.sw - .35), p.r.sw * .6));
+      const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, off = p.side * p.dir * (p.r.yaya ? p.r.w * .22 : p.r.w / 2 + Math.max(Math.min(1.15, p.r.sw - .35), p.r.sw * .6));
       const tx = a[0] + (b[0] - a[0]) * p.t + nx * off, tz = a[1] + (b[1] - a[1]) * p.t + nz * off;
       if (inBuilding(tx, tz)) { p.dir *= -1; p.side *= -1; p.i = j; p.t = 1 - p.t; continue; }
       // N1: yaya hedefe doğru YÜRÜR (kaymaz): yönü gidiş yönüdür, adımı baktığı yöne atılır; geri geri / yan yan gitme olmaz
@@ -2047,7 +2047,7 @@ function loop(now) {
       if ((wantKeys.length && tiles.has(wantKeys[0][0] + '_' + wantKeys[0][1]) && tiles.get(wantKeys[0][0] + '_' + wantKeys[0][1]).segs.length) || (missing == 0 && wantKeys.every(([x, y]) => tiles.has(x + '_' + y))) || loadWait > 20) { spawnPending = false; loadWait = 0; $('lb').style.display = 'none'; $('st').classList.remove('ld'); if (!snapToRoad()) { $('st').textContent = 'Burada yol yok, haritadan başka bir yer seç.'; setTimeout(() => $('st').style.display = 'none', 3000); } else $('st').style.display = 'none'; running = true; } }
     else if (missing && !tiles.has(wantKeys[0][0] + '_' + wantKeys[0][1])) { $('st').style.display = 'block'; $('st').textContent = 'Bölge yükleniyor…'; } else $('st').style.display = 'none';
     if (!spawnPending && !peopleLoaded && missing == 0) { peopleLoaded = true; setTimeout(loadPeople, 1500); }
-    if (running) { n = onFoot ? stepFoot(dt) : step(dt); checkRedLight(dt); earn(dt); if (tick % 6 == 0) updateSignals(); if (!onFoot) spin(car, P.v * dt); if (tick % (QA.cam ? 2 : 25) == 0) spawnPed(); stepPeds(dt); if (tick % 20 == 0) { updateTiles(); rebase(); } if (tick % (QA.cam ? 3 : 40) == 0) spawnTraffic(); stepTraffic(dt); tick++; }
+    if (running) { n = onFoot ? stepFoot(dt) : step(dt); checkRedLight(dt); earn(dt); if (tick % 6 == 0) updateSignals(); if (!onFoot) spin(car, P.v * dt); if (tick % (QA.cam ? 2 : peds.length < PED_MAX / 2 ? 8 : 25) == 0) spawnPed(); stepPeds(dt); if (tick % 20 == 0) { updateTiles(); rebase(); } if (tick % (QA.cam ? 3 : 40) == 0) spawnTraffic(); stepTraffic(dt); tick++; }
     if (onFoot) { P.y += (walkY(P.x, P.z) - P.y) * Math.min(1, dt * 12); P.lv = LV; P.pitch = 0; lastH = H(P.x, P.z);
       car.position.set(PK.x - OX, PK.y, PK.z - OZ); car.rotation.order = 'YXZ'; car.rotation.x = PK.pitch; car.rotation.y = -PK.h; car.rotation.z = 0;
       ME.g.position.set(P.x - OX, P.y, P.z - OZ); ME.g.rotation.y = -P.h; ME.g.visible = P.cam != 2; meReady(); if (ME.photo) People.pose(ME, dt, Math.abs(P.v)); }

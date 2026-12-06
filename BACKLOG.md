@@ -294,3 +294,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - F1: "havada taksi" — ölçüm: arabalar yol yüzeyindeydi ama yokuşta (İnebey Cd ~%9) yatay kalıyorlardı; trafik ve park arabaları artık eğime uyuyor (±20°), yükseklik +4 cm.
 - F3: kameraya 3,2 m'den yakın yaprak kartları çizilmiyor.
 - Açık: F2 (o görünümde yaya yok), F5 (Altıparmak yükleme profili), motokurye modeli.
+
+## v99
+- F2: yayalar artık yaya yollarında (yaya=1) da doğar ve yürür (yolun kendi üstünde); yaya sayısı sınırın yarısının altındayken doğma aralığı 25 → 8 kare.
+- F5 ölçüm (Altıparmak, yazılım işleyicide): hazır olma 111 s; 9 karonun toplam kurulum CPU süresi 9,6 s (en ağırları 2,3 s ve 1,8 s), 100 dilim. Yavaşlık kurulumun kare başına dilimlenmesinden: yazılım işleyici ~1 kare/s verdiği için dilimler ~85 s'ye yayılıyor. Gerçek GPU'da beklenen ~10–15 s (ölçülmedi).
