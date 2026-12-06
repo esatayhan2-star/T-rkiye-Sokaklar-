@@ -121,11 +121,11 @@ function make(type, color, o = {}) {
   return g;
 }
 function sy0(t, yb) { return (yb + t.ht) / 2 + .05; }
-// --- gerçekçi gövdeler: models/arac.bin (Sketchfab CC-BY modellerinden sadeleştirilmiş; bkz. models/ATIF.txt). Boya parçası ayrı ağ, renk malzemeden gelir.
+// --- gerçekçi gövdeler: models/arac.json (Sketchfab CC-BY modellerinden sadeleştirilmiş; bkz. models/ATIF.txt). Boya parçası ayrı ağ, renk malzemeden gelir.
 const MODELS = {}; let modelsReady = false;
 const glassM = new T.MeshPhongMaterial({color: '#1c262e', shininess: 90, specular: '#8fa3b3'}), partM = new T.MeshLambertMaterial({vertexColors: true}), paintMs = new Map();
 const paintM = c => { let m = paintMs.get(c); if (!m) { m = new T.MeshPhongMaterial({color: c, shininess: 55, specular: '#555'}); paintMs.set(c, m); } return m; };
-function loadModels(base) { return Promise.all([fetch(base + 'arac.json?v=1').then(r => r.json()), fetch(base + 'arac.bin?v=1').then(r => r.arrayBuffer())]).then(([J, B]) => {
+function loadModels(base) { return fetch(base + 'arac.json?v=2').then(r => r.json()).then(d => { const J = d.m, bs = atob(d.b), U = new Uint8Array(bs.length); for (let i = 0; i < bs.length; i++) U[i] = bs.charCodeAt(i); const B = U.buffer;
   for (const k in J) { const m = J[k], parts = m.parts.map(p => { const g = new T.BufferGeometry(), P = new Int16Array(B, p.o, p.n * 3), N = new Int8Array(B, p.o + p.n * 6, p.n * 3), C = new Uint8Array(B, p.o + p.n * 9, p.n * 3), F = new Float32Array(p.n * 3);
       for (let i = 0; i < F.length; i++) F[i] = P[i] / 1000;
       g.setAttribute('position', new T.BufferAttribute(F, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(N), 3, true)); if (p.k != 'p' && p.k != 'g') g.setAttribute('color', new T.BufferAttribute(new Uint8Array(C), 3, true));

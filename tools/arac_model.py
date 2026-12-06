@@ -1,5 +1,5 @@
 # Sketchfab (CC-BY) araç modellerini oyunun küçük ikili biçimine çevirir: plaka/rozet/iç mekân atılır, ≤8k üçgene indirilir,
-# doku yerine köşe rengi kullanılır (depoya ham model ya da doku girmez). Çıktı: models/arac.bin + models/arac.json + models/ATIF.txt
+# doku yerine köşe rengi kullanılır (depoya ham model ya da doku girmez). Çıktı: models/arac.json (dizin + base64 ikili) + models/ATIF.txt
 import trimesh, numpy as np, json, re, sys, os, struct, fast_simplification
 SRC = '/home/user/osm/sf'; OUT = '/home/user/t-rkiye-sokaklar-/models'
 # kimlik: (uid, oyundaki ad, uzunluk m, bütçe üçgen, ön yön düzeltmesi: 0 otomatik / 1 çevir)
@@ -92,5 +92,5 @@ def main():
             P.append({'k': k, 'o': o, 'n': len(V), 'oi': oi, 'ni': int(F.size), **({'p': pos} if pos else {})})
         idx[key] = {'W': round(float(ext[0]), 2), 'H': round(float(ext[1]), 2), 'L': round(float(ext[2]), 2), 'parts': P}
         atif.append(f"{key}: \"{info['name']}\" — {info['author']} — {info['url']}"); print(key, 'üçgen', nt, 'boyut', np.round(ext, 2), [p[0] for p in parts])
-    open(OUT + '/arac.bin', 'wb').write(blob); json.dump(idx, open(OUT + '/arac.json', 'w'), separators=(',', ':')); open(OUT + '/ATIF.txt', 'w', encoding='utf-8').write('\n'.join(atif) + '\n'); print(len(blob))
+    import base64; json.dump({'m': idx, 'b': base64.b64encode(bytes(blob)).decode()}, open(OUT + '/arac.json', 'w'), separators=(',', ':')); # tek JSON: ikili veri base64 (yayın ortamı .bin sunmuyor) open(OUT + '/ATIF.txt', 'w', encoding='utf-8').write('\n'.join(atif) + '\n'); print(len(blob))
 main()
