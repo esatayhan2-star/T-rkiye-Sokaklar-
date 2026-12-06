@@ -138,3 +138,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v73
 - R1: bina–yol çakışması. Karo üretiminde tünel/köprü olmayan her yolun (yarı genişlik + kaldırım) tamponu ızgaraya yazılır; her bina izi örneklenir: %60'tan fazlası tampondaysa (üretilmiş dolgu binada %8) bina atılır, değilse taşan köşeler tampon kenarına itilir; 12 m²'nin altına düşen atılır. Ölçüm (cam=40.1850,29.0700 karoları): 3069 binadan 1318 kırpıldı, 33 atıldı. `window.__r1` sayaçları verir.
 - Sırada: R2 Haşim İşcan viyadüğü, Q25–Q27.
+
+## v74
+- Q25: "OTOBÜS DURAĞI" tabelası iki yüzlü; arkadan da düz okunur (iki tek yüzlü kopya).
+- Q27: durak yeniden: ince çerçeve, yarı saydam arka ve yan cam, ayaklı arkalıklı bank, "HATLAR" panosu (kurgusal hat numaraları).
+- R2 beklemede: Panoramax'ta Haşim İşcan üzerinde (29.0609–29.0700) hiç pano yok; tabliye uçları kanıtsız çizilmedi.
+- Bilinen: bazı duraklar geniş caddede asfaltın üstüne düşüyor (ör. 40.18997,29.05257 Altıparmak).
