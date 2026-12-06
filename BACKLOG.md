@@ -317,6 +317,12 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v129 — Tophane Parkı rötuş (yönetici v127 notu)
+- Patika ve teras: kilit taşı dokusu, gri-bej (düz krem şerit yerine).
+- Kulenin batısındaki boş çimene 12 ağaç + 30 çalı (çift küre, koyu yeşil).
+- Gösterge: oyuncu park çokgeninin içindeyken yol adı yerine "Tophane Parkı" (`PARKLAR` listesi + `parkAd`). Karo verisinde park adı taşınmıyor; liste elle, şimdilik tek park.
+- Dürüst sınırlar: gösterge adı oyun içinde ekranda doğrulanmadı (QA kamerasında oyuncu konumu kameradan ayrı; işlev tek başına 4 noktada sınandı: içeride ad, dışarıda boş). "Adı olan her park" için veri hattına park adı eklenmesi gerekiyor — yapılmadı.
+
 ## v128 — viyadük altı zemin (V-11)
 - Yükseltilmiş tabliyenin (zeminden ≥ 2,2 m) izdüşümünde, tabliye genişliği + 1,4 m, kaplama yerine toprak/çim dokulu şerit (ortası toprak tonu, kenarı yeşile dönük). Hemzemin yol ve kaldırımın geçtiği hücreler boş bırakılır. 9514_6191 karosunda 373 hücre. `dbg=1` → `ZEB TABLIYE-ZEMIN`.
 - Cami bahçesi (R2: çim/toprak daire, alçak duvar, kapı) aynen duruyor.
