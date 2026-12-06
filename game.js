@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 48; // QA: denenen yapının sürümü
+window.__qaVersion = 49; // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
   setInterval(() => { const c = typeof cam != 'undefined' && cam ? cam.position : null; if (!c) return; const x = Math.round(c.x / 10) * 10, z = Math.round(c.z / 10) * 10; sun.target.position.set(x, 0, z); sun.target.position.y = Math.max(0, c.y - 30); sun.position.set(x + 210, sun.target.position.y + 420, z + 105);
@@ -301,6 +301,7 @@ function foliage(cy, rx, ry, n, size, cols, seed) { const P = [], N = [], C = []
     e.set(rn() * 6.283, rn() * 6.283, rn() * 6.283); q.setFromEuler(e); const col = new THREE.Color(cols[i % cols.length]).multiplyScalar(.8 + rn() * .35 - (u < -.3 ? .15 : 0)), nn = new THREE.Vector3(cx, (cyy - cy) + ry * .7, cz).normalize();
     for (const [qx, qy] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { v.set(qx * s / 2, qy * s / 2, 0).applyQuaternion(q); P.push(cx + v.x, cyy + v.y, cz + v.z); N.push(nn.x, nn.y, nn.z); C.push(col.r, col.g, col.b); U.push((qx + 1) / 2, (qy + 1) / 2); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.userData.keep = true; return g; }
+const BALCG = proto([[BX(2.7, .95, 1.0), '#ffffff', 0, .475, .5], [BX(2.5, .02, .86), '#3a3a3a', 0, .955, .5]]); BALCG.userData.keep = true; // balkon: döşeme + üç yanı korkuluk duvarı
 const FOL = {broad: foliage(5.4, 2.6, 2.1, 46, 2.3, ['#4a7f33', '#5a9140', '#3f6f2b'], 11), plane: foliage(6.9, 3.4, 2.6, 60, 2.7, ['#56883a', '#6a9a44', '#4a7a32'], 23), linden: foliage(4.9, 2.0, 2.5, 44, 2.0, ['#3f6f2e', '#4b7d35', '#3b6829'], 37)};
 function instanceF(grp, geo, list) { if (!list.length) return; const im = new THREE.InstancedMesh(geo, leafMat, list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
   list.forEach((t, i) => { e.set(0, t[3] || 0, 0); q.setFromEuler(e); const k = t[4] || 1; s.set(k, k, k); v.set(t[0], t[1], t[2]); m.compose(v, q, s); im.setMatrixAt(i, m); }); im.customDepthMaterial = leafDepth; im.castShadow = !MOBILE; im.userData.sh = 1; grp.add(im); } // yaprak gölge düşürür ama almaz (kendi kendini karartmasın)
@@ -685,7 +686,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   }
   if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .46;
   // binalar
-  const W = [0, 1, 2, 3, 4].map(() => ({p: [], u: [], c: []})), rp = [], rc = [];
+  const W = [0, 1, 2, 3, 4].map(() => ({p: [], u: [], c: []})), rp = [], rc = [], BALC = [], BALCC = [];
   const PAST = ['#efe3c4', '#f2d2b0', '#e9d98f', '#e8b9a0', '#cfdcb3', '#c9d9e3', '#f4f1ea', '#e6c8c8', '#d8c9a8'];
   const wall = (G, a, c, y0, y1, u0, u1, v0, v1, col) => { G.p.push(a[0], y0, a[1], c[0], y0, c[1], c[0], y1, c[1], a[0], y0, a[1], c[0], y1, c[1], a[0], y1, a[1]); G.u.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1); for (let k = 0; k < 6; k++) G.c.push(col.r, col.g, col.b); };
   const V2 = p => new THREE.Vector2(p[0], p[1]);
@@ -770,7 +771,12 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
         wall(W[3], a, c, b1, b1 + gt, u0, u1, 0, 0.001, gl); wall(W[3], a, c, b1 + gt, b1 + h, u0, u1, 0, 0.001, col); }
       else if (kind == 5 || kind == 9 || kind == 10 || kind == 11 || kind == 15 || clk) wall(W[4], a, c, b1, b1 + h, u0, u1, 0, Math.max(1, Math.round(h / 7)), lc ? col : new THREE.Color('#ffffff'));
       else if (flat) wall(W[3], a, c, b1 + gh, b1 + h, u0, u1, 0, 0.001, kind == 4 ? new THREE.Color('#b9bcbf') : col);
-      else wall(G, a, c, b1 + gh, b1 + h, u0, u1, 0, (h - gh) / 3, col); per += l;
+      else { wall(G, a, c, b1 + gh, b1 + h, u0, u1, 0, (h - gh) / 3, col);
+        if (l >= 6.5 && h - gh >= 5.5 && BALC.length < 22000 && !MOBILE && !b.noProc) { // balkonlar: her katta, 7 m'lik akslarda (Türkiye apartmanı)
+          const dx = (c[0] - a[0]) / l, dz = (c[1] - a[1]) / l; let nx = dz, nz = -dx; if (pip(pts, (a[0] + c[0]) / 2 + nx * .6, (a[1] + c[1]) / 2 + nz * .6)) { nx = -nx; nz = -nz; }
+          const nb = Math.floor(l / 7) || 1, o0 = (l - nb * 7) / 2 + 3.5, fl = Math.floor((h - gh) / 3), ry = Math.atan2(nx, nz), bc = col.clone().multiplyScalar(.82 + hash(bi, 71) * .3), side = hash(bi, 73 + i) < .8;
+          if (side) for (let k = 0; k < nb; k++) { if (hash(bi * 7 + i, k) > .8) continue; const t = Math.min(l - 1.5, Math.max(1.5, o0 + k * 7 + (hash(bi, 75) - .5) * 2.4)), x = a[0] + dx * t, z = a[1] + dz * t; for (let f = 0; f < fl; f++) { BALC.push([x, b1 + gh + f * 3 + .02, z, ry, 1]); BALCC.push(bc); } } } }
+      per += l;
     }
     for (const ring of holes) { const ha = ringArea(ring); let per2 = 0; // iç avlu duvarları (han, külliye): avluya bakar
       for (let i = 0; i < ring.length; i++) { let a = ring[i], c = ring[(i + 1) % ring.length]; if (ha <= 0) [a, c] = [c, a]; const l = Math.hypot(c[0] - a[0], c[1] - a[1]), u0 = per2 / 7, u1 = u0 + Math.max(.5, l / 7), y0 = Math.min(hl(a[0], a[1]), hl(c[0], c[1])) - .3;
@@ -918,6 +924,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   for (const [list, geo] of [[cupolas, domeGeo], [cones, coneGeo]]) if (list.length) { const im = new THREE.InstancedMesh(geo, domeMatI, list.length), m4 = new THREE.Matrix4(); list.forEach((d, i) => { m4.makeScale(d[3], d[4], d[3]); m4.setPosition(d[0], d[1], d[2]); im.setMatrixAt(i, m4); im.setColorAt(i, d[5]); }); grp.add(im); }
   for (const m of HT) { const polys = []; handMosque(m, ax, az, MQ, minarets, polys); for (const pl of polys) { const wp = pl.map(p => [p[0] + ax, p[1] + az]); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of wp) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } tile.blds.push(wp); gadd(bldGrid, x0, z0, x1, z1, wp, tile.keysB); } }
   if (btOver()) { yield; curAx = ax; curAz = az; }
+  if (BALC.length) instance(grp, BALCG, BALC, BALCC);
   W.forEach((G, i) => { if (!G.p.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(G.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(G.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(G.c, 3)); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, wallMats[i])); });
   if (btOver()) { yield; curAx = ax; curAz = az; }
   if (rp.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, roofMat)); }
