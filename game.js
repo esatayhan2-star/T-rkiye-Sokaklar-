@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 61;
+window.__qaVersion = 62;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -511,6 +511,9 @@ function handMosque(m, ax, az, MQ, minarets, polys, TX) {
 }
 // Gerçek fotoğraflardan cephe rengi (data/renk_bursa.json: [enlem, boylam, r, g, b]); 45 m içindeki sıradan binalar en yakın fotoğrafın yapı tonunu alır
 const FOTOC = {}; fetch('data/renk_bursa.json?v=1').then(r => r.json()).then(j => { for (const f of j) { const x = MX(f[1]), z = MZ(f[0]), k = Math.floor(x / 64) + '_' + Math.floor(z / 64); (FOTOC[k] = FOTOC[k] || []).push([x, z, f[2], f[3], f[4]]); } }).catch(() => {});
+// Gerçek fotoğraftan cephe dokusu (data/cephe_bursa.json: [enlem, boylam, dosya, genişlik m, yükseklik m, başlık, yazar, lisans]); fotoğraf noktasına en yakın bina duvarına giydirilir
+let CEPHE = []; const CEPHEP = fetch('data/cephe_bursa.json?v=1').then(r => r.json()).then(j => { CEPHE = j.map(f => ({x: MX(f[1]), z: MZ(f[0]), f: f[2], gm: f[3], ym: f[4], c: f[8]})); }).catch(() => {}), cepheMats = {};
+const cepheMat = f => cepheMats[f] || (cepheMats[f] = (() => { const t = new THREE.TextureLoader().load('tex/cephe/' + f); t.wrapS = THREE.RepeatWrapping; t.anisotropy = MAXANI; return new THREE.MeshLambertMaterial({map: t, side: THREE.DoubleSide, emissive: new THREE.Color(.3, .3, .3), emissiveMap: t}); })());
 function fotoCol(x, z) { let best = null, bd = 45; const cx = Math.floor(x / 64), cz = Math.floor(z / 64);
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = FOTOC[(cx + i) + '_' + (cz + j)]; if (a) for (const f of a) { const d = Math.hypot(f[0] - x, f[1] - z); if (d < bd) { bd = d; best = f; } } }
   if (!best) return null; const c = new THREE.Color(best[2] / 255, best[3] / 255, best[4] / 255), h = {}; c.getHSL(h); return c.setHSL(h.h, Math.min(h.s, .45), Math.min(.86, Math.max(.6, h.l + .12))); }
@@ -763,10 +766,23 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   const cupolas = [], cones = [];
   const HT = (() => { const [tx, ty] = key.split('_').map(Number), n = 2 ** 14, x0 = ((tx / n) - 0.5) * TWOPI_RE - ax, z0 = ((ty / n) - 0.5) * TWOPI_RE - az, x1 = (((tx + 1) / n) - 0.5) * TWOPI_RE - ax, z1 = (((ty + 1) / n) - 0.5) * TWOPI_RE - az;
     return HAND.filter(m => { const x = m.x - ax, z = m.z - az; return x >= Math.min(x0, x1) && x < Math.max(x0, x1) && z >= Math.min(z0, z1) && z < Math.max(z0, z1); }); })();
+  const HTin = (x, z) => { const [tx, ty] = key.split('_').map(Number), n = 2 ** 14, x0 = ((tx / n) - 0.5) * TWOPI_RE - ax, z0 = ((ty / n) - 0.5) * TWOPI_RE - az, x1 = (((tx + 1) / n) - 0.5) * TWOPI_RE - ax, z1 = (((ty + 1) / n) - 0.5) * TWOPI_RE - az; return x >= Math.min(x0, x1) && x < Math.max(x0, x1) && z >= Math.min(z0, z1) && z < Math.max(z0, z1); };
   const HX = HAND.map(m => [m.x - ax, m.z - az, Math.max(...m.hall.slice(0, 2)) * .5 + (m.court ? m.court[0] : 0) + 6, m]).filter(e => Math.abs(e[0]) < 3000 && Math.abs(e[1]) < 3000);
   const inHand = (x, z) => HX.some(e => { const m = e[3], b = m.q * Math.PI / 180, dx = Math.sin(b), dz = -Math.cos(b), rx = x - e[0], rz = z - e[1], u = rx * dx + rz * dz, v = -rx * dz + rz * dx; return u > -m.hall[0] / 2 - (m.court ? m.court[0] : 0) - 4 && u < m.hall[0] / 2 + 4 && Math.abs(v) < Math.max(m.hall[1], m.court ? m.court[1] : 0) / 2 + 4; });
   for (let i = QP.length - 1; i >= 0; i--) if (inHand(QP[i].cx, QP[i].cz)) QP.splice(i, 1);
   for (let i = minarets.length - 1; i >= 0; i--) if (inHand(minarets[i][0], minarets[i][1]) || HX.some(e => Math.hypot(minarets[i][0] - e[0], minarets[i][1] - e[1]) < e[2])) minarets.splice(i, 1);
+  const CWm = new Map(), PHQ = [], PHB = []; { const CT = CEPHE.filter(o => HTin(o.x - ax, o.z - az)); // fotoğraf cepheleri: her fotoğraf için en yakın (≤45 m, ≥5 m uzunlukta) duvar
+    if (CT.length) { const best = CT.map(() => [45, -1]); (T.b || []).forEach((b, bi) => { const k = b[0] & 15; if ([5, 9, 10, 12, 13, 14, 15].includes(k)) return; const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) return;
+        CT.forEach((o, ci) => { const x = o.x - ax, z = o.z - az; if (Math.abs(pts[0][0] - x) > 150 || Math.abs(pts[0][1] - z) > 150 || pip(pts, x, z)) return; for (let i = 0; i < pts.length; i++) { const A = pts[i], B = pts[(i + 1) % pts.length], ex = B[0] - A[0], ez = B[1] - A[1], l2 = ex * ex + ez * ez; if (l2 < 25) continue; const t = Math.max(.2, Math.min(.8, ((x - A[0]) * ex + (z - A[1]) * ez) / l2)), d = Math.hypot(A[0] + ex * t - x, A[1] + ez * t - z); if (d < best[ci][0]) best[ci] = [d, bi * 1000 + i]; } }); });
+      best.forEach((e, ci) => { if (e[1] >= 0) CWm.set(e[1], CT[ci]); if (QA.dbg) console.log('ZEB CEPHE', CT[ci].f, e[0].toFixed(1), e[1]); }); }
+    CT.forEach(o => { if ([...CWm.values()].includes(o)) return; const x = o.x - ax, z = o.z - az; let bd = 40, bs = null; // yakında bina izi yok: en yakın sokağın karşı kenarına fotoğraf cepheli ev
+      roadsPts.forEach((pts, ri) => { if (!pts || !tile.roads[ri] || T.r[ri][0] > 9) return; for (let i = 1; i < pts.length; i++) { const A = pts[i - 1], B = pts[i], ex = B[0] - A[0], ez = B[1] - A[1], l2 = ex * ex + ez * ez || 1, t = Math.max(0, Math.min(1, ((x - A[0]) * ex + (z - A[1]) * ez) / l2)), fx = A[0] + ex * t, fz = A[1] + ez * t, d = Math.hypot(fx - x, fz - z); if (d < bd) { bd = d; const l = Math.sqrt(l2); bs = [fx, fz, ex / l, ez / l, tile.roads[ri].w]; } } });
+      if (!bs) return; const [fx, fz, ux, uz, w] = bs; let nx = uz, nz = -ux; if ((x - fx) * nx + (z - fz) * nz > 0) { nx = -nx; nz = -nz; }
+      const s0 = w / 2 + 3.5, D = 9, hw = o.gm / 2, P = (a, d) => [fx + ux * a + nx * d, fz + uz * a + nz * d], q = [P(-hw, s0), P(hw, s0), P(hw, s0 + D), P(-hw, s0 + D)], g = Math.max(...q.map(p => hl(p[0], p[1]))), top = g + o.ym, col = new THREE.Color(o.c || '#d8caa8');
+      let ar = 0; for (let i = 0; i < 4; i++) { const a = q[i], c = q[(i + 1) % 4]; ar += a[0] * c[1] - c[0] * a[1]; }
+      for (let i = 0; i < 4; i++) { let a = q[i], c = q[(i + 1) % 4]; if (ar > 0) [a, c] = [c, a]; wall(W[6], a, c, g - 4, i ? top : g, 0, 1, 0, .001, i ? col : col.clone().multiplyScalar(.8)); }
+      PHQ.push([q[0], q[1], g, top, o, o.gm]); flatPoly(q, [], () => top, new THREE.Color('#9c4f38'), true); const ev = [P(-hw - .5, s0 - .6), P(hw + .5, s0 - .6), P(hw + .5, s0 + D + .5), P(-hw - .5, s0 + D + .5)]; flatPoly(ev, [], () => top + .25, new THREE.Color('#a8563c'), true); for (let i = 0; i < 4; i++) quad2(ev[i], ev[(i + 1) % 4], top, top + .25, top, top + .25, new THREE.Color('#6b4a35'));
+      const wp = q.map(p => [p[0] + ax, p[1] + az]); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of wp) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } PHB.push(q); tile.blds.push(wp); gadd(bldGrid, x0, z0, x1, z1, wp, tile.keysB); if (QA.dbg) console.log('ZEB CEPHE ev', o.f, bd.toFixed(1)); }); }
   const bldFn = (b, bi) => {
     const pts = b.pts || decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) return;
     if (HX.length) { let c0 = 0, c1 = 0; for (const p of pts) { c0 += p[0]; c1 += p[1]; } const ccx = c0 / pts.length, ccz = c1 / pts.length; if (inHand(ccx, ccz) || ((b[0] & 15) == 5 && HX.some(e => Math.hypot(ccx - e[0], ccz - e[1]) < e[2] * 1.3))) return; }
@@ -860,6 +876,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       let a = pts[i], c = pts[(i + 1) % pts.length]; if (ar > 0) [a, c] = [c, a];
       const l = Math.hypot(c[0] - a[0], c[1] - a[1]), u0 = Math.round(per / 7 * 2) / 2, u1 = u0 + Math.max(0.5, Math.round(l / 7 * 2) / 2);
       if (b1 - b0 > 2) wall(W[6], a, c, b0, b1 - 0.1, u0, u1, 0, 0.001, plc);
+      { const cw = !b.gen && CWm.size && CWm.get(bi * 1000 + i); if (cw) { PHQ.push([a, c, b1, b1 + h, cw, l]); per += l; continue; } }
       if (shop || resG) { if (l < 3.2 || !plainK) wall(shop && !plainK ? W[3] : W[6], a, c, b1, b1 + gh, u0, u1, 0, shop && !plainK ? 1 : 0.001, shop && !plainK ? scol : col); // zemin kat: aks aks dükkân / giriş / parmaklıklı pencere
         else { const nb = Math.max(1, Math.round(l / 6.5)), ek = i == entI ? nb >> 1 : -1; for (let k = 0; k < nb; k++) { const hk = hash(bi * 13 + i, k * 7 + 5), ty = k == ek ? 6 : shop ? (hk < .12 ? 0 : 1 + Math.floor(hash(bi * 5 + k, i + 3) * 5)) : 7, t0 = k / nb, t1 = (k + 1) / nb;
           wall(W[5], [a[0] + (c[0] - a[0]) * t0, a[1] + (c[1] - a[1]) * t0], [a[0] + (c[0] - a[0]) * t1, a[1] + (c[1] - a[1]) * t1], b1, b1 + gh, ty / 8 + .002, (ty + 1) / 8 - .002, 0, 1, ty >= 6 ? col : scol); } } }
@@ -944,7 +961,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     const cv = document.createElement('canvas'); cv.width = cv.height = GN; const g = cv.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.lineJoin = g.lineCap = 'round';
     const path = pts => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0] * kx, q[1] * kz) : g.moveTo(q[0] * kx, q[1] * kz)); };
     roadsPts.forEach((pts, ri) => { if (!pts || pts.length < 2 || !tile.roads[ri]) return; g.lineWidth = (tile.roads[ri].w + 5.4) * kx; path(pts); g.stroke(); }); // yol + kaldırım
-    const DN = 32, den = new Uint16Array(DN * DN); g.lineWidth = 7 * kx;
+    const DN = 32, den = new Uint16Array(DN * DN); g.lineWidth = 7 * kx; for (const q of PHB) { path(q); g.closePath(); g.fill(); g.stroke(); }
     for (const b of T.b || []) { const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; path(pts); g.closePath(); g.fill(); g.stroke(); const i = Math.floor(pts[0][0] / x1 * DN), j = Math.floor(pts[0][1] / z1 * DN); if (i >= 0 && j >= 0 && i < DN && j < DN) den[j * DN + i]++; }
     g.lineWidth = 4 * kx; for (const a of T.a || []) { const pts = decode(a, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; path(pts); g.closePath(); g.fill(); g.stroke(); }
     g.lineWidth = 14 * kx; for (const [k, ps] of LNS) if (ps.length > 1 && [7, 8, 9, 10, 27, 28, 29, 30].includes(k)) { path(ps); g.stroke(); } // yalnız raylar (çit / duvar çizgileri parseli kapatmasın)
@@ -1030,6 +1047,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   if (btOver()) { yield; curAx = ax; curAz = az; }
   if (BALC.length) { const CH = new Map(); BALC.forEach((q, i) => { const k = Math.floor(q[0] / 300) + ',' + Math.floor(q[2] / 300); let c = CH.get(k); if (!c) CH.set(k, c = [[], [], 0, 0]); c[0].push(q); c[1].push(BALCC[i]); c[2] += q[0]; c[3] += q[2]; }); // 300 m'lik parçalar: yalnız kameraya yakın olanlar çizilir
     for (const c of CH.values()) { instance(grp, BALCG, c[0], c[1]); const im = grp.children[grp.children.length - 1]; im.userData.sh = 1; im.userData.bc = [c[2] / c[0].length, c[3] / c[0].length]; im.visible = false; BCH.push(im); } }
+  for (const [a, c, y0, y1, cw, l] of PHQ) { const rp_ = Math.max(1, Math.round(l / (cw.gm * (y1 - y0) / cw.ym))), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([a[0], y0, a[1], c[0], y0, c[1], c[0], y1, c[1], a[0], y0, a[1], c[0], y1, c[1], a[0], y1, a[1]], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, rp_, 0, rp_, 1, 0, 0, rp_, 1, 0, 1], 2)); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, cepheMat(cw.f))); }
   W.forEach((G, i) => { if (!G.p.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(G.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(G.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(G.c, 3)); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, wallMats[i])); });
   if (btOver()) { yield; curAx = ax; curAz = az; }
   if (rp.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, roofMat)); }

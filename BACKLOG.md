@@ -89,3 +89,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Q14 yol çizgileri: aşınma gürültüsü %80 → ~%15. Q16 yayalar bordürden ≥1 m içeride. Q17 toprak şeridi yalnız yakında gerçek çim varsa. Q18 eğim tabanı nötr taş tonu, bina yamaca kısmen gömülü (taban daha kısa).
 - Düz yüzeyler artık dokusuz malzemede (eskiden dükkân dokusunun alt satırı sızıyordu).
 - Dolgu binaların çevresi zemin maskesine işleniyor.
+
+## v62
+- Fotoğraf cepheleri (ilk adım): tools/foto_cephe.py — elle seçilmiş, elle köşe işaretli fotoğraflardan perspektifi düzeltilmiş cephe dokusu (tex/cephe/*.webp + ATIF.txt, data/cephe_bursa.json). Oyunda: fotoğraf noktasına ≤45 m'deki en yakın bina duvarına giydirilir; bina izi yoksa en yakın sokağın karşı kenarına fotoğraf cepheli ev konur.
+- Kapsam (dürüst): süzülmüş 539 fotoğraftan 244 küçük resim inebildi (Wikimedia 429), 149'u Bursa merkezinde; cepheye uygun (dik bakış, yüz/plaka yok) yalnız 5, kalitesi yeten 3. Üçünün de 45 m içinde OSM bina izi yok → üçü de sokak kenarına yerleştirilmiş ev (konum yaklaşık).
+- tex/cephe/c03.webp ve c04.webp kullanılmıyor (düşük kalite); silme komutu güvenlik denetimine takıldı, dosyalar duruyor — elle silinebilir.
+- Yüz/plaka bulanıklaştırma aracı yok (cv2 yok); şimdilik kırpılan alanda yüz/plaka olmayan fotoğraflar seçiliyor.
