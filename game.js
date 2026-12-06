@@ -33,7 +33,7 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 46; // QA: denenen yapının sürümü
+window.__qaVersion = 47; // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
   setInterval(() => { const c = typeof cam != 'undefined' && cam ? cam.position : null; if (!c) return; const x = Math.round(c.x / 10) * 10, z = Math.round(c.z / 10) * 10; sun.target.position.set(x, 0, z); sun.target.position.y = Math.max(0, c.y - 30); sun.position.set(x + 210, sun.target.position.y + 420, z + 105);
@@ -280,9 +280,9 @@ const IC = (r) => new THREE.IcosahedronGeometry(r, 1);
 const frond = () => { const g = new THREE.BoxGeometry(2.8, .04, .55); g.translate(1.4, 0, 0); return g; };
 const leafy = (cs, y, R) => [[IC(R), cs[0], 0, y, 0], [IC(R * .75), cs[1], R * .6, y - R * .3, R * .25], [IC(R * .7), cs[2], -R * .55, y - R * .15, -R * .3], [IC(R * .65), cs[1], R * .1, y + R * .55, -R * .2], [IC(R * .6), cs[2], -R * .2, y - R * .2, R * .6], [IC(R * .55), cs[0], R * .3, y - R * .1, -R * .65]];
 const TREE = {
-  broad: proto([[CY(.16, .28, 3.4, 7), '#5e4632', 0, 1.7, 0], [CY(.07, .1, 1.6, 5), '#5e4632', .5, 3.4, 0, 0, -.6], [CY(.07, .1, 1.5, 5), '#5e4632', -.4, 3.5, .2, 0, .6], ...leafy(['#4a7f33', '#5a9140', '#3f702d'], 5, 1.9)]),
-  plane: proto([[CY(.22, .34, 4, 7), '#a39478', 0, 2, 0], [CY(.1, .14, 2, 5), '#a39478', .7, 4.2, 0, 0, -.5], [CY(.1, .14, 2, 5), '#a39478', -.7, 4.2, .1, 0, .5], ...leafy(['#56883a', '#6a9a44', '#4a7a31'], 6.4, 2.5)]),
-  linden: proto([[CY(.15, .24, 2.6, 7), '#4f3d2d', 0, 1.3, 0], [IC(1.7), '#3f6f2e', 0, 4.1, 0], [IC(1.5), '#4b7d35', 0, 5.3, 0], [IC(1.1), '#3b6829', .6, 3.6, .5], [IC(1.1), '#4b7d35', -.6, 3.7, -.4], [IC(.8), '#557f3a', 0, 6.4, 0]]),
+  broad: proto([[CY(.16, .3, 3.6, 8), '#5e4632', 0, 1.8, 0], [CY(.07, .13, 2.2, 5), '#5e4632', .65, 4.1, 0, 0, -.6], [CY(.07, .13, 2.1, 5), '#5e4632', -.55, 4.2, .2, 0, .6], [CY(.06, .11, 2, 5), '#5e4632', 0, 4.3, -.5, -.5], [CY(.06, .1, 1.8, 5), '#5e4632', .1, 4.3, .5, .5]]),
+  plane: proto([[CY(.22, .38, 4.4, 8), '#a39478', 0, 2.2, 0], [CY(.1, .17, 2.8, 5), '#a39478', .9, 5, 0, 0, -.6], [CY(.1, .17, 2.8, 5), '#a39478', -.9, 5, .1, 0, .6], [CY(.09, .15, 2.6, 5), '#a39478', 0, 5.1, -.8, -.6], [CY(.09, .15, 2.6, 5), '#a39478', .1, 5.1, .8, .6]]),
+  linden: proto([[CY(.15, .26, 3, 8), '#4f3d2d', 0, 1.5, 0], [CY(.06, .11, 1.8, 5), '#4f3d2d', .45, 3.5, 0, 0, -.5], [CY(.06, .11, 1.8, 5), '#4f3d2d', -.45, 3.5, .1, 0, .5]]),
   stonepine: proto([[CY(.18, .3, 6.5, 7), '#6a4b33', .3, 3.25, 0, 0, -.06], [CY(.08, .12, 2.2, 5), '#6a4b33', 1.2, 6.6, 0, 0, -.8], [CY(.08, .12, 2.2, 5), '#6a4b33', -.6, 6.6, .4, 0, .8],
     [CY(2.9, 2.2, 1.1, 11), '#2f5527', .4, 7.4, 0], [CY(2.3, 2.9, .7, 11), '#3a6330', .4, 8.2, 0], [IC(1.3), '#2c4f25', 2.2, 7.3, .8], [IC(1.3), '#36602d', -1.4, 7.4, -1], [IC(1.1), '#2c4f25', .5, 7.5, 2.2]]),
   conifer: proto([[CY(.17, .27, 2.4, 6), '#5a3f2b', 0, 1.2, 0], [CO(2.4, 3.2, 9), '#25472a', 0, 3.4, 0], [CO(1.9, 2.8, 9), '#2b5130', 0, 5, 0], [CO(1.4, 2.4, 9), '#2f5835', 0, 6.5, 0], [CO(.8, 1.9, 9), '#33603a', 0, 7.9, 0]]),
@@ -291,6 +291,19 @@ const TREE = {
     ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [frond(), i % 2 ? '#3f7d32' : '#4d8f3a', .25, 6.4, 0, 0, -.35 - (i % 3) * .12, i * 0.698])]),
 };
 for (const g of Object.values(TREE)) g.userData.keep = true;
+// yaprak kümeleri: saydam yaprak dokulu kartlar (top ağaç yerine); normal dışa-yukarı bakar, ışık yumuşak düşer
+const leafTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 520; i++) { const a = rn() * 6.283, r = Math.sqrt(rn()) * 112, x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r, l = 150 + rn() * 105 | 0; g.save(); g.translate(x, y); g.rotate(rn() * 6.283); g.fillStyle = `rgb(${l * .78 | 0},${l},${l * .62 | 0})`; g.beginPath(); g.ellipse(0, 0, 9 + rn() * 7, 4 + rn() * 3, 0, 0, 6.283); g.fill(); g.restore(); }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; })();
+const leafMat = new THREE.MeshLambertMaterial({map: leafTex, alphaTest: .5, side: THREE.DoubleSide, vertexColors: true}), leafDepth = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, map: leafTex, alphaTest: .5});
+function foliage(cy, rx, ry, n, size, cols, seed) { const P = [], N = [], C = [], U = []; let sd = seed; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647, e = new THREE.Euler(), q = new THREE.Quaternion(), v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { const a = rn() * 6.283, u = rn() * 2 - 1, rr = Math.cbrt(.25 + rn() * .75), sq = Math.sqrt(1 - u * u), cx = Math.cos(a) * sq * rx * rr, cyy = cy + u * ry * rr, cz = Math.sin(a) * sq * rx * rr, s = size * (.75 + rn() * .5);
+    e.set(rn() * 6.283, rn() * 6.283, rn() * 6.283); q.setFromEuler(e); const col = new THREE.Color(cols[i % cols.length]).multiplyScalar(.8 + rn() * .35 - (u < -.3 ? .15 : 0)), nn = new THREE.Vector3(cx, (cyy - cy) + ry * .7, cz).normalize();
+    for (const [qx, qy] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { v.set(qx * s / 2, qy * s / 2, 0).applyQuaternion(q); P.push(cx + v.x, cyy + v.y, cz + v.z); N.push(nn.x, nn.y, nn.z); C.push(col.r, col.g, col.b); U.push((qx + 1) / 2, (qy + 1) / 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.userData.keep = true; return g; }
+const FOL = {broad: foliage(5.4, 2.6, 2.1, 46, 2.3, ['#4a7f33', '#5a9140', '#3f6f2b'], 11), plane: foliage(6.9, 3.4, 2.6, 60, 2.7, ['#56883a', '#6a9a44', '#4a7a32'], 23), linden: foliage(4.9, 2.0, 2.5, 44, 2.0, ['#3f6f2e', '#4b7d35', '#3b6829'], 37)};
+function instanceF(grp, geo, list) { if (!list.length) return; const im = new THREE.InstancedMesh(geo, leafMat, list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
+  list.forEach((t, i) => { e.set(0, t[3] || 0, 0); q.setFromEuler(e); const k = t[4] || 1; s.set(k, k, k); v.set(t[0], t[1], t[2]); m.compose(v, q, s); im.setMatrixAt(i, m); }); im.customDepthMaterial = leafDepth; im.castShadow = !MOBILE; im.userData.sh = 1; grp.add(im); } // yaprak gölge düşürür ama almaz (kendi kendini karartmasın)
 function minaretProto(n) { // Osmanlı minaresi: kaide, 16 köşeli gövde, n şerefe, kurşun külah, alem
   const H = 22 + n * 9, P = [[BX(2.6, 4, 2.6), '#e6dfcf', 0, 2, 0], [CY(1.6, 1.85, 1.2, 8), '#ddd5c3', 0, 4.6, 0], [CY(1.05, 1.25, H - 5, 16), '#efe9dc', 0, 5.2 + (H - 5) / 2, 0]];
   for (let i = 0; i < n; i++) { const y = 5.2 + (H - 5) * (0.55 + i * 0.4 / n); P.push([CO(1.75, 1.1, 16), '#e2dbcb', 0, y - .55, 0, Math.PI], [CY(1.8, 1.8, .14, 16), '#d8d0bf', 0, y, 0], [CY(1.78, 1.78, .9, 16, true), '#cfc7b6', 0, y + .5, 0], [CY(1.82, 1.82, .08, 16), '#a9a090', 0, y + .95, 0]); }
@@ -668,7 +681,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       else if (t[3] == 'P') k = h < .35 ? 'broad' : h < .55 ? 'plane' : h < .7 ? 'linden' : h < .82 ? 'stonepine' : h < .92 ? 'cypress' : 'conifer';
       else k = h < .45 ? 'broad' : h < .7 ? 'plane' : h < .9 ? 'linden' : 'stonepine';
       (TL[k] = TL[k] || []).push([t[0], hl(t[0], t[1]) - 0.15, t[1], h * 6.28, t[2]]); });
-    for (const k in TL) { instance(grp, TREE[k], TL[k]); if (btOver()) { yield; curAx = ax; curAz = az; } }
+    for (const k in TL) { instance(grp, TREE[k], TL[k]); if (FOL[k]) instanceF(grp, FOL[k], TL[k]); if (btOver()) { yield; curAx = ax; curAz = az; } }
   }
   if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .46;
   // binalar
@@ -1510,7 +1523,7 @@ function camUpdate(dt, n) {
   if (P.cam == 2) cam.position.set(lx + fx * 0.3, P.y + cfg[1], lz + fz * 0.3);
   else { const k = LOOK.drag ? 1 : Math.min(1, dt * 5), cp = Math.cos(LOOK.pitch); cam.position.x += (lx - fx * cfg[0] * cp - cam.position.x) * k; cam.position.z += (lz - fz * cfg[0] * cp - cam.position.z) * k; const under = P.lv && (P.lv[11] & 3); let cy = P.y + cfg[1] + Math.sin(LOOK.pitch) * cfg[0]; if (!under) cy = Math.max(cy, H(cam.position.x + OX, cam.position.z + OZ) + 1.5); else if (P.lv[11] & 2) cy = Math.min(cy, P.y + TUN_H - 1.1); cam.position.y += (cy - cam.position.y) * k; }
   if (shake > 0) { cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake * 0.5; shake = Math.max(0, shake - dt * 2); }
-  cam.lookAt(lx + fx * 8, P.y + (onFoot ? 1.45 : 1.3) + Math.sin(P.pitch) * 8 - (P.cam == 2 ? Math.sin(LOOK.pitch) * 8 : 0), lz + fz * 8); if (window.__cam) { const f = window.__cam, cx = MX(f[1]) - OX, cz = MZ(f[0]) - OZ, a = f[2] * Math.PI / 180, y = GH(MX(f[1]), MZ(f[0]), null) + f[3]; cam.position.set(cx, y, cz); cam.lookAt(cx + Math.sin(a) * 50, y - (f[3] > 10 ? f[3] * .6 : 1), cz - Math.cos(a) * 50); }
+  cam.lookAt(lx + fx * 8, P.y + (onFoot ? 1.45 : 1.3) + Math.sin(P.pitch) * 8 - (P.cam == 2 ? Math.sin(LOOK.pitch) * 8 : 0), lz + fz * 8); if (window.__cam) { car.visible = false; if (ME.g) ME.g.visible = false; const f = window.__cam, cx = MX(f[1]) - OX, cz = MZ(f[0]) - OZ, a = f[2] * Math.PI / 180, y = GH(MX(f[1]), MZ(f[0]), null) + f[3]; cam.position.set(cx, y, cz); cam.lookAt(cx + Math.sin(a) * 50, y - (f[3] > 10 ? f[3] * .6 : 1), cz - Math.cos(a) * 50); }
   if (window.__fly) { const f = window.__fly; const [hx, hz] = [MX(f[1]) - OX, MZ(f[0]) - OZ]; cam.position.set(hx + f[3], H(MX(f[1]), MZ(f[0])) + f[2], hz + f[4]); cam.lookAt(hx, H(MX(f[1]), MZ(f[0])) + (f[2] < 20 ? 1.2 : 15), hz); }
   const fov = 60 + sp * 0.16 + (n ? 12 : 0); cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix();
 }
