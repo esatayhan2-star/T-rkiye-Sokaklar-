@@ -317,6 +317,11 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v128 — viyadük altı zemin (V-11)
+- Yükseltilmiş tabliyenin (zeminden ≥ 2,2 m) izdüşümünde, tabliye genişliği + 1,4 m, kaplama yerine toprak/çim dokulu şerit (ortası toprak tonu, kenarı yeşile dönük). Hemzemin yol ve kaldırımın geçtiği hücreler boş bırakılır. 9514_6191 karosunda 373 hücre. `dbg=1` → `ZEB TABLIYE-ZEMIN`.
+- Cami bahçesi (R2: çim/toprak daire, alçak duvar, kapı) aynen duruyor.
+- Dürüst sınırlar: şerit tabliyenin tam altını izler; cami çevresindeki geniş kaplamalı alanın tamamını bahçeye çevirmez. Ağaç eklenmedi. Gerçekte tabliye altında ne olduğu (toprak mı, otopark mı) yalnız kullanıcı notuna dayanıyor.
+
 ## v127 — Tophane Parkı içi (V-10)
 - OSM'den (park yolu 766840027 içi; ODbL, oyun içi atıf zaten var) 12 patika + 5 merdiven: taş kaplama şerit (2,6 m / 2,2 m). Veri game.js içinde küçük bir sayı dizisi (karo verisinde bu patikalar yok).
 - Kuzey kenarda (iki kenar, ~67 m) seyir terası: 6,8 m taş kaplama, koyu yeşil korkuluk + taş etek; 8 çay bahçesi masası (4'er sandalye).
