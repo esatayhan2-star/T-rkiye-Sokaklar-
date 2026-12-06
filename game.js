@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 116;
+window.__qaVersion = 117;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -1486,7 +1486,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       const bh = RLH[i] = ps.map((q, j) => { if (j) d += Math.hypot(q[0] - ps[j - 1][0], q[1] - ps[j - 1][1]); return (zl[0] & 1 ? 0 : hl(q[0], q[1])) + prof(zl, d); }); pgAdd(1e6 + i, ps, bh, (k == 10 ? 3 : 4.2) / 2 + 0.9); });
     for (const [k0, ps0] of LNS) { li++; if (k0 < 7 || (k0 >= 14 && k0 <= 17)) continue; const br = k0 > 20, k = br ? k0 - 20 : k0; const ps = densify(ps0, 10);
       const zl = LZ && LZ[li], [m, w, y] = k == 11 ? ['runway', 45, 0.14] : k == 12 ? ['taxi', 18, 0.13] : k == 10 ? (depOK ? ['tramR', 3.4, 0.215] : ['tram', 3, 0.215]) : ['track', 4.2, 0.12];
-      let bh = RLH[li]; if (bh && k == 10 && depOK) { /* V-6: viyadük inişinde tramvay kavşakla hemzemin; yükselme 29.0580'den sonra başlar */ bh = bh.map((h, i) => { const lo = iMX(ps[i][0] + ax), la = iMZ(ps[i][1] + az); if (la < 40.18775 || la > 40.18895 || lo < 29.0568 || lo > 29.0588) return h; const g = hl(ps[i][0], ps[i][1]), t = Math.max(0, Math.min(1, (lo - 29.0580) / .0008)); return g + (h - g) * t * t * (3 - 2 * t); }); }
+      let bh = RLH[li]; if (bh && k == 10 && depOK) { /* V-6: viyadükte ray yok (2026 sokak görüntüsü); tramvay bu kesimde baştan sona hemzemin — OSM köprü etiketi yoldan kopya */ bh = bh.map((h, i) => { const lo = iMX(ps[i][0] + ax), la = iMZ(ps[i][1] + az); return la < 40.18775 || la > 40.18895 || lo < 29.0568 || lo > 29.0601 ? h : hl(ps[i][0], ps[i][1]); }); }
       if (bh) structure([0, 0, 0, 0, 0], ps, w + 1.2, bh, zl, 1e6 + li);
       tile.rails.push([k, ps.map(p => [p[0] + ax, p[1] + az]), bh]); if (k == 13) continue; // yer altı metro: yalnızca haritada
       if (!bh && br) { const e0 = hl(ps[0][0], ps[0][1]), e1 = hl(ps[ps.length - 1][0], ps[ps.length - 1][1]); let L = 0; const cum = ps.map((q, i) => i ? (L += Math.hypot(q[0] - ps[i - 1][0], q[1] - ps[i - 1][1])) : 0); bh = cum.map(c => e0 + (e1 - e0) * (L ? c / L : 0) + y); }

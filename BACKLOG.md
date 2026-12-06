@@ -317,6 +317,11 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kale suru: daha koyu etek bandı/silme/başlık, daha yüksek ve geniş mazgal dişleri. Yaprak gizleme eşiği 5 → 8 m.
 - Kalan: otelde tek tek pencere + çarpışma, "30" levhası, G4b.
 
+## v117 — tramvay viyadük kesiminde baştan sona hemzemin
+
+- 2026 sokak görüntüleri: viyadükte ray yok, kırmızı şerit aşağıda sokak seviyesinde. Bu kesimde (29.0568–29.0601) tramvayın OSM köprü profili yok sayılır; şerit zemini izler, dolgu duvarı çizilmez.
+- Sırada: kavşak adaları (şimşir, sarı çiçek), viyadük batı kıvrımında reklam panosu çerçevesi (12 × 6 m kafes), 4 lambalı projektör direği, cami bahçesi çiti ve çınar; sonra eski mahalle bölgesi.
+
 ## v116 — V-6: viyadük inişi (Altıparmak / Cemal Nadir)
 
 - Yamaçtaki penceresiz kutu ev sırası kaldırıldı. Yerine tramvay kaldırımına bitişik 11 yapılık 3 katlı cumbalı sıra (üst katlar 0,8 m çıkma, saçak, kırma kiremit çatı, iki kanatlı dik pencereler, zeminde dükkân, 8 renk); doğu ucunda krem taş, kemerli revaklı köşe yapısı + demir balkon. OSM'de bu adada bina yok; sıra elle, 2026 sokak görüntülerine göre (yalnız başvuru).
