@@ -1,14 +1,17 @@
 // Gerçek fotoğraf kutusu: oyuncunun yakınında çekilmiş, açık lisanslı Wikimedia Commons fotoğrafını küçük bir kartta gösterir.
 // Fotoğraflar depoda tutulmaz; küçük resim Commons'tan doğrudan gelir, yazar ve lisans her zaman kartta yazar.
 (() => {
-  let L = null, cur = null, off = false, box, cells = null;
+  let L = null, cur = null, off = true, box, cells = null, btn; // kart varsayılan kapalı; yalnız Menü → "Yakındaki gerçek fotoğraflar" ile açılır
   const C = 0.002, key = (a, o) => Math.floor(a / C) + '_' + Math.floor(o / C);
   function ui() {
     box = document.createElement('div');
     box.style.cssText = 'position:fixed;right:14px;top:66px;width:min(36vw,250px);z-index:4;background:#0d1418e6;border-radius:10px;overflow:hidden;display:none;font:12px/1.3 system-ui,sans-serif;color:#dfe8ee;box-shadow:0 4px 14px #0008';
     box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;font-weight:700;color:#ffd24a"><span>📷 Gerçek fotoğraf</span><b id="fotx" style="cursor:pointer;padding:0 4px">✕</b></div><a id="fota" target="_blank" rel="noopener"><img id="foti" alt="" style="display:block;width:100%;max-height:190px;object-fit:cover;background:#222"></a><div id="fott" style="padding:5px 8px 7px"></div>';
     document.body.appendChild(box);
-    box.querySelector('#fotx').onclick = () => { off = true; box.style.display = 'none'; };
+    const lab = () => { btn.textContent = '📷 Yakındaki gerçek fotoğraflar: ' + (off ? 'kapalı' : 'açık'); };
+    box.querySelector('#fotx').onclick = () => { off = true; box.style.display = 'none'; lab(); };
+    const mb = document.querySelector('#menu .box'); btn = document.createElement('button'); btn.style.cssText = 'display:block;margin:10px auto 0;font-size:14px'; btn.title = 'Yakınında çekilmiş açık lisanslı Wikimedia Commons fotoğrafını, yazarı ve lisansıyla küçük bir kartta gösterir';
+    btn.onclick = () => { off = !off; cur = null; if (off) box.style.display = 'none'; lab(); }; lab(); if (mb) mb.appendChild(btn);
   }
   function tick() {
     if (off || !L || !window.__pos || getComputedStyle(document.getElementById('menu')).display != 'none') { if (box) box.style.display = 'none'; return; }

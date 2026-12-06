@@ -203,3 +203,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - V-1: viyadükte ayaklar alttaki yola denk gelirse kaldırılmaz, tabliye boyunca en yakın boş yere kayar (aralık 20 m).
 - M-a/M-d (kısmi): üçüncü kişi kamerası bina izinin içine giremez; duvara gelince oyuncuya doğru çekilir. Direk gibi ince nesneler için kamera çarpışması yok.
 - Açık: V-1 açık gri alın, V-3 Tophane suru + saat kulesi + renkli Osmanlı evleri sırası, M-b (beyaz leke yaya) yeniden üretilemedi, M-c doğrulanacak, oyuncunun kemerli revak içine girmesi.
+
+## v85 (Pages'te; onay bekliyor)
+- v83 yapıtta yayınlandı (yönetici onayı).
+- "Gerçek fotoğraf" kartı varsayılan kapalı; yalnız Menü → "Yakındaki gerçek fotoğraflar" düğmesiyle açılır (yazar ve lisans kartta).
+- V-1b: viyadük çevresindeki (190 m) profilli yollar 2,5 m üstünde ayaklı döşeme, altında dolgu duvar. V-1c: ayaklar kayarak yerleşir. V-1d: açık beton alın (#b9b6ae) + koyu damlalık.
+- Açık: V-3 Tophane suru, saat kulesi, renkli ev sırası; ayak tabanları.

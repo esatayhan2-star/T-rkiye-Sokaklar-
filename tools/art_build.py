@@ -3,7 +3,7 @@
 - Bursa çevresi bölge dosyaları tek tek, kalan bölgeler yakınlığa göre ~3 MB'lık paketlerde (data/pk/K.txt), index.json'da "pk"
 - bir sürüm en çok 256 MiB tutar: sığmayan en uzak bölgeler dışarıda kalır (liste yazdırılır)"""
 import os, json, math, shutil, re, sys
-SRC = '/home/user/t-rkiye-sokaklar-'; DST = '/home/user/art'; LIM = 250 * 2**20 + 1382288; PK = 3 * 2**20
+SRC = '/home/user/t-rkiye-sokaklar-'; DST = '/home/user/art'; LIM = 250 * 2**20 + 1383897; PK = 3 * 2**20
 shutil.rmtree(DST, ignore_errors=True); os.makedirs(DST + '/data/pk'); os.makedirs(DST + '/data/p'); os.makedirs(DST + '/data/g')
 for f in os.listdir(SRC):
     if f.endswith('.js') and f not in ('config.js', 'sw.js') or f == 'index.html':
