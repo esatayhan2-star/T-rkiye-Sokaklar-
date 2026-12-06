@@ -217,3 +217,10 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Menü: "Kaynaklar ve lisanslar" ekranı (ATIF dosyalarından), sürüm etiketi.
 - QA: window.__inb(lat,lon), window.__ph().
 - Açık: M-b beyaz yaya lekesi, M-d kırmızı çubuk tekrar üretilemedi; M-c köşk v85'te zaten yok. V-3 Tophane, B serisi sırada.
+
+## v87
+- N1: yayalar artık hedefe doğru yürüyor (konum kaydırma yok): yön = gidiş yönü, adım baktığı yöne. Benzetim: eski mantıkta karelerin %1,4'ü geri, %0,6'sı yan gidiş; yenide 0. Arabadan inen sürücünün yönü düzeltildi. QA: __pedTest(), __pedGeri(), __pedDbg().
+- N2: Ulu Cami OSM taban izine (yol 26434413) oturtuldu: merkez 40.183925/29.06188, yön 173,5° (eskiden 155°), 60,5×70,5 m; minareler OSM düğümlerinde; arazi yastığı (PADS) ile alan Atatürk Cd kotuna düzlendi, istinat eteği kalktı; meydan payı kenar başına; Havuzlu Park doğuya (iki yaya sokağı arası) taşındı; kuzeydeki iki örtülü şadırvan (OSM) geri geldi.
+- N2: karo verisinde hiç olmayan yaya sokakları (Ulucami Cd, Kutucular Boğazı, çarşı sokakları; 59 OSM yolu) overrides/bursa.json "y" ile yol olarak ekleniyor (sınıf 9).
+- QA: ust=1 (tam tepeden kamera).
+- Açık: OSM'de meydan/park alanı çokgeni yok (yalnız yaya yolları); batıdaki çim adacık; pasaj/tünel (building_passage) sokakları eklenmedi; kuzey merdiveni düz geçiş.
