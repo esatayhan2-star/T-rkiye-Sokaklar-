@@ -40,7 +40,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 92;
+window.__qaVersion = 93;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -620,7 +620,14 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     const z = RZ && RZ[ri]; let bh = null;
     if (z) { let d = 0; bh = pts.map((q, i) => { if (i) d += Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]); return (z[0] & 1 ? 0 : hl(q[0], q[1])) + prof(z, d); }); { const P0 = pts[0], P1 = pts[pts.length - 1], near = (q, la, lo) => Math.hypot(q[0] + ax - MX(lo), q[1] + az - MZ(la)) < 14; // R2: Çatalfırın viyadüğü (Veled-i Saray Camii çevresindeki kıvrım): iki uçta rampa, ortada 6,5 m tabliye
         if (vy) { bh = bh.map((y, i) => { const g = hl(pts[i][0], pts[i][1]); return g + Math.min(6.8, Math.max(5.7, y - g)); }); z[0] = 1; r.vy = 1; } else if (!(r[4] & 2) && pts.some(q => Math.hypot(q[0] + ax - VYX, q[1] + az - VYZ) < 190) && Math.max(...bh.map((y, i) => y - hl(pts[i][0], pts[i][1]))) > 2) r.vyn = 1; } // V-1b: viyadüğün rampaları da ayaklı döşeme (2,5 m üstü)
-      pgAdd(ri, pts, bh, roadW(r) / 2 + 0.3); }
+      if (!r.vy && !(z[0] & 1)) { // R3: Çatalfırın viyadüğü doğu yaklaşımı — kavşak ve yan sokaklar zeminde; yalnız son 33 m rampa (1,6 → tabliye), ayrılan yollar 28 m'de zemine iner
+        const dJ = (q, la, lo) => Math.hypot(q[0] + ax - MX(lo), q[1] + az - MZ(la)), e0 = pts[0], e1 = pts[pts.length - 1], J1 = [40.18875, 29.06066], J2 = [40.18867, 29.06036], JB = [40.18858, 29.05999];
+        const s2 = dJ(e0, ...J2) < 8, t2 = dJ(e1, ...J2) < 8, sB = dJ(e0, ...JB) < 8, tB = dJ(e1, ...JB) < 8;
+        if (s2 || t2 || dJ(e0, ...J1) < 22 || dJ(e1, ...J1) < 22 || pts.every(q => dJ(q, ...J1) < 150)) { const D = [0]; for (let i = 1; i < pts.length; i++) D.push(D[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const tot = D[D.length - 1] || 1, n1 = pts.length - 1;
+          const hB = (s2 && tB) ? bh[n1] - hl(e1[0], e1[1]) : (t2 && sB) ? bh[0] - hl(e0[0], e0[1]) : 0, sm = t => t * t * (3 - 2 * t);
+          const rel = i => hB ? 1.6 + (hB - 1.6) * (s2 ? D[i] / tot : 1 - D[i] / tot) : s2 ? 1.6 * sm(Math.max(0, 1 - D[i] / 28)) : t2 ? 1.6 * sm(Math.max(0, 1 - (tot - D[i]) / 28)) : 0;
+          if (hB || s2 || t2) bh = pts.map((q, i) => hl(q[0], q[1]) + rel(i)); else { bh = null; RZ[ri] = null; } } }
+      if (bh) pgAdd(ri, pts, bh, roadW(r) / 2 + 0.3); }
     roadsH.push(bh); if (QA.nokta) { const [la, lo] = QA.nokta.split(',').map(Number), X = MX(lo) - ax, Z = MZ(la) - az; let dm = 1e9; for (const q of pts) dm = Math.min(dm, Math.hypot(q[0] - X, q[1] - Z)); if (dm < 70) console.log('ZEB YOL', ri, 'sınıf', r[0], 'bayrak', r[4], 'profil', z ? JSON.stringify(z).slice(0, 60) : '-', 'uzaklık', dm | 0, 'uçlar', iMZ(pts[0][1] + az).toFixed(5), iMX(pts[0][0] + ax).toFixed(5), iMZ(pts[pts.length - 1][1] + az).toFixed(5), iMX(pts[pts.length - 1][0] + ax).toFixed(5), bh ? 'h ' + (Math.max(...bh) - hl(pts[0][0], pts[0][1])).toFixed(1) : '', QA.nokta.split(',')[2] ? '\n   ' + pts.filter((q, i) => i % 2 == 0 || i == pts.length - 1).map((q, i) => iMZ(q[1] + az).toFixed(5).slice(3) + ',' + iMX(q[0] + ax).toFixed(5).slice(3) + (bh ? ':' + (bh[pts.indexOf(q)] - hl(q[0], q[1])).toFixed(1) : '')).join(' ') : ''); } } }
   const quad = (G, a, b, c, d, u0, u1) => { const o = G.p.length / 3; G.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2]); if (u0 == null) G.u.push(0, 0, 1, 0, 1, 1, 0, 1); else G.u.push(u0, a[1] / 4, u1, b[1] / 4, u1, c[1] / 4, u0, d[1] / 4); G.i.push(o, o + 1, o + 2, o, o + 2, o + 3); };
   // profilli yolun yapısı: köprü tabliyesi + ayak, dolgu duvarı, korkuluk; zeminin altında istinat duvarı ya da tünel tüpü

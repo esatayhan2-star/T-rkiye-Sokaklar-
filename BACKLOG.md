@@ -259,3 +259,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - G2 (ilk adım): asfalt dokusuna yıpranma — yama, çatlak, rögar kapağı, teker izi, yağ lekesi, kenar oluğu kiri ve ızgara.
 - B1 gerçek neden: s124 modelinde "tekerlek" diye işaretli parçalar gövde parçasıydı ve dönüyordu (araba takla atmış görünüyordu). cars.js: tekerlek ayrımı tutarsız modelde döndürme kapalı.
 - Kalan G2: Standard malzeme + normal harita, pahlı bordür.
+
+## v93
+- R3: Çatalfırın viyadüğü doğu yaklaşımı. Veride kavşak (40.18875,29.06066) ve ona bağlanan yan sokaklar 2–3,5 m yükseltilmişti (üst üste eğik döşemeler, dolgu duvarları). Artık kavşak ve yan sokaklar zeminde; yalnız 40.18867,29.06036 → köprü başı arası rampa (1,6 m → tabliye), oradan ayrılan iki yol 28 m'de zemine iner.
+- R4: tekerlek tutarlılık testi — yalnız s124 başarısız (iz genişliği 0,28/0,56 m, aks 0,65 m); diğer 7 modelin tekerlekleri dönüyor.
