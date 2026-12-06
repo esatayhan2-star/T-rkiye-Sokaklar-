@@ -59,3 +59,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v55
 - Kavşaklarda üretilmiş yaya geçidi + dur çizgisi: kavşak, iki yolun geometrik kesişimiyle bulunur (veride ortak düğüm sadeleşmiş olabiliyor). Sınıf 3–7 yollar, köprü/tünel hariç, OSM geçidi varsa yinelemez. Karo başına en çok 1600 geçit.
 - Bilinen sınır: ışıklı kavşak ayrımı yok; çok dar açılı birleşmelerde geçit konmaz.
+
+## v56
+- R5 çim kenarı: düzensiz (dokuya bağlı) sınır, çim ile kaplama arasında toprak şeridi ve ince bordür tonu, çimde geniş ölçekli ton farkı.
+- Üretilmiş yaya geçidi şeritleri: tek yönlü üçgen (gölge hatası giderildi), yol yüzeyinden 6 cm daha yukarıda.
+- Bilinen sınır: zemin maskesi karo başına 512 px (≈3,6 m/px); bordür şeridi bu yüzden çok ince ve yer yer kayboluyor.
