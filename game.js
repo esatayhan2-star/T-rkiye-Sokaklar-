@@ -33,7 +33,8 @@ const S = new THREE.Scene(); const SKY = new THREE.Color('#9fd0f5'); S.backgroun
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 53; // QA: denenen yapının sürümü
+window.__qaVersion = 54;
+const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { BCH.splice(i, 1); continue; } _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
   setInterval(() => { const c = typeof cam != 'undefined' && cam ? cam.position : null; if (!c) return; const x = Math.round(c.x / 10) * 10, z = Math.round(c.z / 10) * 10; sun.target.position.set(x, 0, z); sun.target.position.y = Math.max(0, c.y - 30); sun.position.set(x + 210, sun.target.position.y + 420, z + 105);
@@ -781,7 +782,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       else if (kind == 5 || kind == 9 || kind == 10 || kind == 11 || kind == 15 || clk) wall(W[4], a, c, b1, b1 + h, u0, u1, 0, Math.max(1, Math.round(h / 7)), lc ? col : new THREE.Color('#ffffff'));
       else if (flat) wall(W[3], a, c, b1 + gh, b1 + h, u0, u1, 0, 0.001, kind == 4 ? new THREE.Color('#b9bcbf') : col);
       else { wall(G, a, c, b1 + gh, b1 + h, u0, u1, 0, (h - gh) / 3, col);
-        if (l >= 6.5 && h - gh >= 5.5 && (BALC.length < 12000 || b.gen) && !MOBILE && QA.nobalc != '1' && !b.noProc) { // balkonlar: her katta, 7 m'lik akslarda (Türkiye apartmanı)
+        if (l >= 6.5 && h - gh >= 5.5 && (BALC.length < 30000 || b.gen) && !MOBILE && QA.nobalc != '1' && !b.noProc) { // balkonlar: her katta, 7 m'lik akslarda (Türkiye apartmanı)
           const dx = (c[0] - a[0]) / l, dz = (c[1] - a[1]) / l; let nx = dz, nz = -dx; if (pip(pts, (a[0] + c[0]) / 2 + nx * .6, (a[1] + c[1]) / 2 + nz * .6)) { nx = -nx; nz = -nz; }
           const nb = Math.max(1, Math.round((u1 - u0) * 2)), st = l / nb, fl = Math.floor((h - gh) / 3), ry = Math.atan2(nx, nz), bc = col.clone().multiplyScalar(.92 + hash(bi, 71) * .12), side = hash(bi, 73 + i) < .8; // aks = dokudaki pencere sütunu
           if (side) for (let k = 0; k < nb; k++) { if (hash(bi * 7 + i, k) > .55) continue; const t = (k + .5) * st, x = a[0] + dx * t, z = a[1] + dz * t; for (let f = 0; f < fl; f++) { BALC.push([x, b1 + gh + f * 3 + .1, z, ry, 1]); BALCC.push(bc); } } } }
@@ -933,7 +934,8 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   for (const [list, geo] of [[cupolas, domeGeo], [cones, coneGeo]]) if (list.length) { const im = new THREE.InstancedMesh(geo, domeMatI, list.length), m4 = new THREE.Matrix4(); list.forEach((d, i) => { m4.makeScale(d[3], d[4], d[3]); m4.setPosition(d[0], d[1], d[2]); im.setMatrixAt(i, m4); im.setColorAt(i, d[5]); }); grp.add(im); }
   for (const m of HT) { const polys = []; handMosque(m, ax, az, MQ, minarets, polys); for (const pl of polys) { const wp = pl.map(p => [p[0] + ax, p[1] + az]); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of wp) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } tile.blds.push(wp); gadd(bldGrid, x0, z0, x1, z1, wp, tile.keysB); } }
   if (btOver()) { yield; curAx = ax; curAz = az; }
-  if (BALC.length) { instance(grp, BALCG, BALC, BALCC); grp.children[grp.children.length - 1].userData.sh = 1; } // balkon gölge düşürmez (maliyet)
+  if (BALC.length) { const CH = new Map(); BALC.forEach((q, i) => { const k = Math.floor(q[0] / 300) + ',' + Math.floor(q[2] / 300); let c = CH.get(k); if (!c) CH.set(k, c = [[], [], 0, 0]); c[0].push(q); c[1].push(BALCC[i]); c[2] += q[0]; c[3] += q[2]; }); // 300 m'lik parçalar: yalnız kameraya yakın olanlar çizilir
+    for (const c of CH.values()) { instance(grp, BALCG, c[0], c[1]); const im = grp.children[grp.children.length - 1]; im.userData.sh = 1; im.userData.bc = [c[2] / c[0].length, c[3] / c[0].length]; im.visible = false; BCH.push(im); } }
   W.forEach((G, i) => { if (!G.p.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(G.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(G.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(G.c, 3)); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, wallMats[i])); });
   if (btOver()) { yield; curAx = ax; curAz = az; }
   if (rp.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); g.computeVertexNormals(); grp.add(new THREE.Mesh(g, roofMat)); }

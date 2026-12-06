@@ -34,6 +34,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 
 - v53: balkonlar pencere sütununa hizalı, ince döşeme + yarım duvar + korkuluk, duvar tonunda; dolgu binalarda da var; gölge düşürmez; `&nobalc=1`. Yazılım WebGL'de hazır olma süresi: balkonsuz 31 sn, balkonlu 57 sn (hedef +%10 tutmadı), gölgesiz 20 sn.
 
+- v54: balkonlar 300 m'lik parçalara bölündü, yalnız kameraya 520 m'den yakın olanlar çizilir; yazılım WebGL'de hazır olma 57 sn → 37 sn (balkonsuz 31 sn, +%19).
+
 ## Sürüyor
 1. Serbest lisanslı fotoğraf indirme (Bursa, 1.995 fotoğraf; arka planda, bekçi süreçli; Wikimedia 429 ile yavaşlatıyor)
 
