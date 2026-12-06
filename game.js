@@ -91,6 +91,7 @@ const shopTex = ctex(256, 128, (g, w, h) => { g.fillStyle = '#d9d4cc'; g.fillRec
 const grassTex = new THREE.Texture(); grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping; grassTex.anisotropy = MAXANI;
 Promise.all([loadPhoto('asph', 'tex/clean_asphalt.jpg'), loadPhoto('pav', 'tex/interlocking_concrete_pavers.jpg'), loadPhoto('kerb', 'tex/concrete_pavement.jpg'), loadPhoto('grass', 'tex/leafy_grass.jpg')]).then(() => {
   for (const [c, f, t] of REDRAW) { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); f(g, c.width, c.height); t.needsUpdate = true; }
+  if (PHOTO.grass) { terrTexR.image = PHOTO.grass; terrTexR.needsUpdate = true; } if (PHOTO.kerb) { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.filter = 'grayscale(.75) brightness(1.3) contrast(.85)'; g.drawImage(PHOTO.kerb, 0, 0, 512, 512); terrTexU.image = c; terrTexU.needsUpdate = true; } // şehir zemini: açık gri beton parke
   if (PHOTO.grass) { grassTex.image = PHOTO.grass; grassTex.needsUpdate = true; grassMat.map = grassTex; grassMat.needsUpdate = true; } });
 const roadMats = [tTwo, tOne, tMot, tPlain].map((t, i) => new THREE.MeshLambertMaterial({map: t, polygonOffset: true, polygonOffsetFactor: -1 - i * 0.2, polygonOffsetUnits: -2}));
 const walkMat = new THREE.MeshLambertMaterial({map: tWalk});
@@ -208,7 +209,10 @@ function H(x, z) {
 }
 const hl = (x, z) => H(x + curAx, z + curAz);
 function densify(pts, step) { const o = [pts[0]]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step); for (let k = 1; k <= n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return o; }
-const terrMat = new THREE.MeshLambertMaterial({vertexColors: true});
+// arazi: fotoğraf dokulu zemin (şehirde beton parke, kırda çim); köşe renkleri dokuyu hafifçe boyar
+const mkGround = () => { const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 2, 2); const t = new THREE.Texture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MAXANI; t.needsUpdate = true; return t; };
+const terrTexU = mkGround(), terrTexR = mkGround();
+const terrMat = new THREE.MeshLambertMaterial({vertexColors: true, map: terrTexR}), terrMatU = new THREE.MeshLambertMaterial({vertexColors: true, map: terrTexU});
 const SAND = new THREE.Color('#d9c89a');
 const seaTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#2f78b5'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.25})`; g.fillRect(Math.random() * w, Math.random() * h, 6 + Math.random() * 14, 2); } }); seaTex.repeat.set(30, 30);
 const seaMat = new THREE.MeshLambertMaterial({map: seaTex, polygonOffset: true, polygonOffsetFactor: 1});
@@ -581,12 +585,12 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   if (btOver()) { yield; curAx = ax; curAz = az; } btFrac = .32;
   { // arazi: 48x48 ızgara, karo boyunca
     const [tx, ty] = key.split('_').map(Number), n = 2 ** 14, x1 = (((tx + 1) / n) - 0.5) * TWOPI_RE - ax, z1 = (((ty + 1) / n) - 0.5) * TWOPI_RE - az, N = 48;
-    const pos = [], col = [], idx = [], base = new THREE.Color(urban ? '#8d8a83' : '#7f8652'), alt = new THREE.Color(urban ? '#85827b' : '#8c8a58');
-    let minH = 1e9; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = x1 * i / N, z = z1 * j / N, h = hl(x, z); pos.push(x, h - 0.15, z); minH = Math.min(minH, h);
+    const pos = [], col = [], idx = [], tuv = [], TS = urban ? 3 : 9, base = new THREE.Color(urban ? '#e4e1da' : '#c3cc8f'), alt = new THREE.Color(urban ? '#d2cfc8' : '#d8d49a');
+    let minH = 1e9; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = x1 * i / N, z = z1 * j / N, h = hl(x, z); pos.push(x, h - 0.15, z); minH = Math.min(minH, h); tuv.push((x + ax % TS) / TS, (z + az % TS) / TS);
       const c = base.clone().lerp(alt, hash(i + tx, j + ty)); if (!urban && h > 1800) c.lerp(new THREE.Color('#9a9488'), Math.min(1, (h - 1800) / 800)); if (h < 2.5) c.lerp(SAND, Math.min(1, (2.5 - h) / 2)); col.push(c.r, c.g, c.b); }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; idx.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-    grp.add(new THREE.Mesh(g, CM(terrMat)));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(tuv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    grp.add(new THREE.Mesh(g, CM(urban ? terrMatU : terrMat)));
     if (minH < 0.3) { const wg = new THREE.PlaneGeometry(Math.abs(x1), Math.abs(z1), 1, 1); wg.rotateX(-Math.PI / 2); wg.translate(x1 / 2, 0.02, z1 / 2); const wm = new THREE.Mesh(wg, seaMat); grp.add(wm); }
   }
   if (btOver()) { yield; curAx = ax; curAz = az; }
