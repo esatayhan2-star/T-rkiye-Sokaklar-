@@ -42,7 +42,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 152;
+window.__qaVersion = 153;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -154,7 +154,7 @@ const grassTex = new THREE.Texture(); grassTex.wrapS = grassTex.wrapT = THREE.Re
 Promise.all([loadPhoto('asph', 'tex/clean_asphalt.jpg'), loadPhoto('pav', 'tex/interlocking_concrete_pavers.jpg'), loadPhoto('kerb', 'tex/concrete_pavement.jpg'), loadPhoto('grass', 'tex/leafy_grass.jpg')]).then(() => {
   for (const [c, f, t] of REDRAW) { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); f(g, c.width, c.height); t.needsUpdate = true; }
   if (PHOTO.grass) { terrTexR.image = PHOTO.grass; terrTexR.needsUpdate = true; } if (PHOTO.kerb) { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.filter = 'grayscale(.75) brightness(1.3) contrast(.85)'; g.drawImage(PHOTO.kerb, 0, 0, 512, 512); terrTexU.image = c; terrTexU.needsUpdate = true; } // şehir zemini: açık gri beton parke
-  if (PHOTO.grass) { grassTex.image = PHOTO.grass; grassTex.needsUpdate = true; grassMat.map = grassTex; grassMat.needsUpdate = true; } });
+  if (PHOTO.grass) { grassTex.image = PHOTO.grass; grassTex.needsUpdate = true; grassMat.map = grassTex; grassMat.needsUpdate = true; medGrass.map = grassTex; medGrass.color.set(AREA_COL.p).lerp(new THREE.Color('#ffffff'), .55); medGrass.needsUpdate = true; /* v153: refüj çimi de ada çimiyle aynı dokuda */ } });
 const roadMats = [tTwo, tOne, tMot, tPlain].map((t, i) => new THREE.MeshLambertMaterial({map: t, polygonOffset: true, polygonOffsetFactor: -1 - i * 0.2, polygonOffsetUnits: -2}));
 const walkMat = new THREE.MeshLambertMaterial({map: tWalk});
 const stoneTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#e9e2d2'; g.fillRect(0, 0, w, h); // kesme taş + kemerli pencereler (cami cephesi)

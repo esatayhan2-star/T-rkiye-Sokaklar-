@@ -565,3 +565,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kaldırımda camlı otobüs durakları (boş levha), 420 birimde bir yaya üst geçidi (mavi korkuluk, üstü örtülü, iki uçta merdiven), refüjde çift kollu direk.
 - En büyük oturum (>5000) = AVM bloğu: düz kaplama, cam zemin kat, cam atrium; ad yok.
 - Açık: üst geçitte çarpışma/yürünebilirlik yok; AVM gerçek AVM konumu değil, en büyük oturum; refüj çimi hâlâ parlak yeşil; yalnız adı FSM olan yol ele alındı.
+
+## v153
+- Genel: yol refüjlerindeki düz parlak yeşil çim, ada/kenar çimiyle aynı fotoğraf dokusuna ve doğal koyu yeşile geçti (medGrass).
+- Sırada: tarihî merkez (Ulu Cami / Koza Han / Kapalıçarşı) sokak seviyesi turu; referans bekleniyor.
