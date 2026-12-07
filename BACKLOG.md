@@ -734,3 +734,10 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - ~%45 yola bakan yüzde cumba: üst kat 0,8 birim (~0,6 m) taşar, ahşap konsollar.
 - Açık: eğimli sokakta ön döşeme karoları basamaklı; çiçeklikler hâlâ pencereye hizalı değil (pencereler dokuda); vitrin önündeki gri yatay bantlar genel dükkân sistemi.
 - tools/sf_indir.py: Sketchfab indirici (CC0/CC-BY, ham dosya depo dışında). 16 aday indi (ağaç 8, kedi 2, köpek 2, güvercin 2, martı 2).
+
+## v187 (Sketchfab ağaçları, 1. adım)
+- tools/agac_model.py → models/agac.json (174 KiB) + models/agac_yaprak.png (82 KiB, işlenmiş) + models/ATIF_agac.txt.
+- Varyantlar: broad 3 (afcm ×2, Aroy-Art meşe), conifer 2 (afcm), cypress 3 (afcm ×2, nenjo), plane 1 + linden 1 (Sereib; yaprak kartları %30'a indirildi). Üçgen: 70–1180/ağaç; uzak LOD mevcut treeLod ile yeni modelden üretiliyor.
+- Yüklenince TREE/FOL'a 'tür#n' eklenir, ağaç seçiminde varyant karışık; &noagac=1 eski prosedürel ağaçlar.
+- Yükleme: Heykel kamerasında 60,6 s (yeni) / 73,5 s (eski, noagac) — iki çalıştırma eşzamanlıydı, fark gürültü içinde; ek indirme 256 KiB.
+- Açık: çınar/ıhlamur tek varyant (istenen 3-4), fıstık çamı ve kavak yok (prosedürel), hayvanlar yok.
