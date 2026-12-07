@@ -619,3 +619,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v162 (V-27 p1 düzeltme)
 - Kiremit bantlar zeminle aynı düzlemde (1 cm), park tarafında korkulukta bitiyor; babalar Ulu Cami meydanı modeli (yuvarlak taş), ~5 m'de bir; korkuluk incesi.
 - Açık: bantların bir kısmı kaldırım yüzeyinin altında kalıp görünmüyor; yaya geçidi ağzındaki babalar yalnız yol uçlarına 9 birim kuralıyla eleniyor, yol ortasındaki geçitte hâlâ var.
+
+## v163
+- Kiremit bantlar tuğla kırmızısına çekildi; yükseklik çarşı parke hücresine göre seçiliyor (gizli bant kalmasın).
+- Babalar: başka bir yolun ekseni (genişlik/2 + 8,2) veya OSM geçit noktası (4,5) yakınında konmuyor → yaya geçidi ağızları boş.
