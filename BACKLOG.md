@@ -663,3 +663,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v172 (V-29c)
 - Stadyum: çatı kenarları ve koltuk sıraları daha parlak beyaz; meydan halkası yol ve bina üstünde çizilmiyor; çevrede yol/bina olmayan ilk boş alana çizgili otopark + sade araç kutuları (40.20942,29.00783). OSM otopark çokgeni karo verisinde yok.
 - Açık: otopark gerçek otopark konumu değil; araçlar basit kutu; meydan kırpması ~8 birimlik karelerle, kenarı tırtıklı.
+
+## v173 (V-29d)
+- Stadyum: tribünlerde sıra çizgileri (24 sıra, iki ton), iç çatı kenarında projektör şeritleri, yazısız skor ekranı.
+- Yükleme ölçümü (yazılım işleyici, betik toplam süresi, tek koşu): stadyum açık 50,7 s, nostad=1 ile 47,3 s.
+- Açık: projektör şeritleri karede görülmedi; otopark OSM çokgeninde değil (veride yok).
