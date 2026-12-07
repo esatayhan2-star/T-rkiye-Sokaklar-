@@ -627,3 +627,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v164 (V-28 başlangıç: Altıparmak yuvarlak köşeler)
 - Altıparmak koridorunda (altC) iki farklı yöndeki yola bakan, komşu binaya bitişik olmayan ~90° dışbükey köşeler taban çokgeninde 6 noktalı yayla yuvarlatılıyor (R ≤ 4,2). İlk karoda 15 köşe. `noyuv=1` kapatır.
 - Açık: yakın kamerayla doğrulanmadı; yuvarlak balkon/parapet yok; yay kenarlarında pencere/dükkân yerleşimi kontrol edilmedi.
+
+## v165 (V-28 Altıparmak yuvarlak köşeler)
+- Köşe açısı 60–120°, R ≤ 5 birim (~3,8 m); zemin katta köşeyi dönen koyu vitrin camı + kat silmesi, üst katlarda yuvarlak balkon yığını (döşeme + dolu parapet + cam), çatı parapeti yayı izliyor.
+- Açık: koridor hâlâ 29.0500–29.0568 ve tek karo (9514_6191); bazı köşelerde zemin kat camı yerine vitrin dokusu görünüyor; balkon diski teğet noktalarında düz cepheye saplanıyor.
