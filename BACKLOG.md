@@ -510,6 +510,10 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Sonuç: 11,5 → 4,0 milyon üçgen, kare 2,5 s → 0,8 s (yazılım işleyici).
 - Kalan: duvar ağı karo başına tek parça; ilk doku/gölgelendirici yüklemeleri.
 
-## v144 (sürüyor)
+## v144
 - Bursa belediye otobüsleri sarı/yeşil/beyaz karışık (yönetici isteği).
 - Sıradaki: Setbaşı / Gökdere — Irgandı Köprüsü, 10–15 m derin ağaçlı vadi, köprü korkuluk + bayraklar, çınarlı yol, taksi durağı, ahşap cumbalı yapı, kafe terasları. Doğrulama: 40.18103,29.06952 ve 40.18183,29.07236.
+- V-21 Gökdere vadisi: arazi eksen boyunca 13 birim oyulur (H içinde gkd), vadi çevresi arazi hücreleri 10x10 inceltilir, park çimleri incelir.
+- Setbaşı Köprüsü doğal kotta tabliye, taş kaldırım, siyah demir korkuluk, bayrak dizisi. Irgandı Köprüsü yaya yolu olarak eklendi: taş kemer, iki sıra kiremit çatılı dükkân, uçlarda taş kapı.
+- Vadi sık yapraklı ağaçla dolu; kenarda yeşil demir çit; çevre yollarda çınar; taksi durağı (3 taksi + ahşap kulübe); cumbalı ahşap yapı; iki kafe terası.
+- Eksik: katlı otopark (sarı-siyah bant) yok; 40.18183,29.07236 konumunda çınar/kulübe görüntüde doğrulanamadı; Irgandı girişindeki sahanlık basamak yapıyor; vadideki OSM binaları vadi tabanına oturabilir.
