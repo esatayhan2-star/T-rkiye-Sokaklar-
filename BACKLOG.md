@@ -501,3 +501,11 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - v141: (V-19b) Altıparmak ve Atatürk Cd cadde bloklarında düz çatı parapeti + koyu korkuluk.
 
 - v142: (V-20) Bursa bölgesinde belediye otobüsü sarı (durakta bekleyen ve trafikteki).
+
+## v143 — yükleme/çizim performansı (F6)
+- Ölçüm (yazılım işleyici, cam=40.18941,29.05442,290,2): v138 157,3 s · v142 154,6 s · v143 66,6 s. Sürüm kaynaklı gerileme yoktu; süre çizime bağlıydı (kare başına 11,5 milyon üçgen, 2,5 s/kare).
+- Kurulum dilimi: kare 8 fps altındaysa dilim = kare süresinin 1,5 katı (uzaklığa bakmadan); açılışta da aynı.
+- Karo içi parçalama (256 m hücre): küçük ayrıntılar (MQ), çatı/ayrıntı ağı, ağaçlar, sokak nesneleri; uzak ve görüş dışı hücreler çizilmez (chunkVis).
+- Ağaç ve balkon için sade uzak model (ağaç ~84 üçgen, balkon 12–24 üçgen); balkon hücresi 128 m.
+- Sonuç: 11,5 → 4,0 milyon üçgen, kare 2,5 s → 0,8 s (yazılım işleyici).
+- Kalan: duvar ağı karo başına tek parça; ilk doku/gölgelendirici yüklemeleri.
