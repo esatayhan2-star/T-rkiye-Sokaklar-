@@ -591,3 +591,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kemerli çarşı sırası 3 kemerlik gözlere bölündü (tam boy payeler, gözden göze değişen parapet).
 - Meydan lambaları: 9 birimden dar yollarda yalnız tek kenarda.
 - Açık (denendi, düzelmedi): h2 ön plandaki bej üçgen (Cemal Nadir Cd'nin haritadaki genişliği içinde kalıyor, asfalt orada daha dar çiziliyor); yan yolda basamaklı bordür.
+
+## v158 (V-26 Koza Han / Kapalıçarşı, ilk sürüm)
+- Koza Parkı: koyu taş havuz + donuk su, külah fıskiyeler yerine sekizgen taş çeşme, renkli bloklar yerine alçak çit.
+- Çarşı bölgesi (40.1837–40.1857, 29.0612–29.0650): balkonlu konutlar yerine krem sıvalı ticaret yapısı (taş köşe, saçak, turkuaz/kiremit şerit, kırmızı tente, boş tabela); büyük avlulu bloklar taş han; büyük dolu oturumlar küçük kubbe sıralı taş bedesten.
+- Sokaklar: koyu gri-yeşil küp taş + krem mermer bant; yaya sokaklarında kumaş tezgâhı, askılık, 3 el arabası; park etmiş araç yok. Kapatma: `nobz=1`.
+- Açık: tabelalarda ad yok (boş); Koza Han elle modeli değişmedi; pano 2 konumunda kamera dar sokakta duvara sıkışıyor; araç trafiği yaya sokaklarından ayrıca engellenmedi.
