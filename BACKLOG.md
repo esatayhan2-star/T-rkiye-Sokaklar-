@@ -489,3 +489,5 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - v135: Atatürk Cd (Heykel batısı, 29.0625–29.0668) cadde cephesi dolgusu (V-15): bitişik nizam 6–8 kat, zemin dükkân, düz çatı, 19 bina (`nocad=1` kapatır). Kalan: kuzeydeki açık meydana ağaç/büfe/masa, tramvay şeridi korkuluğu.
 
 - v136: Atlas sediri türü (A: kısa gövde, 6 yatay düz kat, mavi-yeşil), Heykel sedirleri bu türe çevrildi; Uludağ etekleri (kırsal karoda 240–1350 m, kentte 420 m üstü) koyu orman yeşili (V-16).
+
+- v137: Atatürk Cd kuzey meydanı (V-17): ızgara düzeninde 11 çınar + yuvarlak döküm ızgara, 6 bank, 2 masalı büfe, 3 yaya lambası; tramvay şeridinin kaldırım kenarında siyah süslü korkuluk (121 parça, yan sokak/geçitte boşluk) (`nomeydan=1` kapatır, dbg: ZEB MEYDAN). Not: büfe sayısı 4 hedefti, yer 2 taneye yetti.
