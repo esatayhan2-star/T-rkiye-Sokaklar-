@@ -547,3 +547,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v149
 - Sokak donatısı (çöp kutusu, bank, direk, ağaç) başka bir yolun taşıt yoluna düşüyorsa atılır (yol kenarına 0,5 m pay).
 - Irgandı kapısı ve basamakları sıcak krem kesme taş (MQW).
+
+## v150 (V-23 Nilüfer arteri, ilk sürüm)
+- Nilüfer kuşağında (boylam 28.93–29.022, enlem 40.195–40.245) ana yollar (trunk/primary): çelik bariyer, yer yer turuncu esnek dikme, çim kenar, pembe çiçek tarhı, çift kollu aydınlatma direği.
+- Köprü/rampa kenarlarında yeşil korkuluk, dolgu duvarlarında yeşil kabartma panel.
+- Cephede 2–3 katlı mağaza kutuları (cam zemin kat, boş tabela bandı, boş totem), ara sıra beyaz sütunlu neoklasik mağaza; arkada 10–20 katlı kuleler. Ad/marka yok. Kapatma: `nonil=1`.
+- Açık: servis yolu üretilmiyor (yalnız OSM'de varsa); kutular çoğunlukla küçük (24×16) kalıyor; stadyum çatısı ele alınmadı; referans noktaları kavşak içinde, cephe az.
