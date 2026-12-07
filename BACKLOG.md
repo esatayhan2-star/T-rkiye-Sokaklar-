@@ -559,3 +559,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Nilüfer arterinde eski üretilmiş kaldırım donatısı (tek kollu direk, ağaç, çöp kutusu) kaldırıldı.
 - Kutuların yan ve arka duvarları düz kaplama + yatay derz.
 - Açık: OSM'den gelen çit çizgileri ve lamba noktaları (ör. Yeni Stadyum Cd) gerçek veri olduğu için duruyor.
+
+## v152 (V-24 FSM Bulvarı, ilk sürüm)
+- FSM Bulvarı (40.2150–40.2240, 28.960–28.995): bulvara 110 birim içindeki konut/iş yapıları 10–20 kat (zemin kat dükkânlı); bariyer/dikme/çiçek tarhı bu bulvarda yok.
+- Kaldırımda camlı otobüs durakları (boş levha), 420 birimde bir yaya üst geçidi (mavi korkuluk, üstü örtülü, iki uçta merdiven), refüjde çift kollu direk.
+- En büyük oturum (>5000) = AVM bloğu: düz kaplama, cam zemin kat, cam atrium; ad yok.
+- Açık: üst geçitte çarpışma/yürünebilirlik yok; AVM gerçek AVM konumu değil, en büyük oturum; refüj çimi hâlâ parlak yeşil; yalnız adı FSM olan yol ele alındı.
