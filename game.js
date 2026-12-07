@@ -38,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 209;
+window.__qaVersion = 210;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -2045,6 +2045,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       if (bq && bd < 14 && bd > 2) { const L = Math.hypot(bq[2], bq[3]) || 1, sx = (e[0] - bq[0]) / bd, sz = (e[1] - bq[1]) / bd, o0 = Math.max(1.5, bq[4] / 2 - 1.55); let o = o0, hx = bq[2] / L, hz = bq[3] / L; if (-hz * sx + hx * sz < 0) { hx = -hx; hz = -hz; } // durak sağda kalacak yönde
         if (TRL.length) { while (o > -bq[4] / 2 && trD(bq[0] + sx * o, bq[1] + sz * o) < 3.4) o -= .5; if (o != o0 && QA.dbg) console.log('ZEB TRAMYOL durak otobüsü', key, iMZ(e[1] + az).toFixed(5) + ',' + iMX(e[0] + ax).toFixed(5), 'kaydırma', (o0 - o).toFixed(1), o > .4 - bq[4] / 2 ? 'şeride alındı' : 'atıldı'); } /* V-18: durakta bekleyen otobüs tramvay şeridine konmaz: taşıt şeridine kaydırılır, yer yoksa konmaz */
         if (o > .4 - bq[4] / 2) (tile.parkS = tile.parkS || []).push([bq[0] + sx * o + ax, bq[1] + sz * o + az, Math.atan2(hx, -hz), .5, 'otobus']); } } /* G6: durakta bekleyen otobüs */ if (QA && (window.__bus = window.__bus || []).length < 6) window.__bus.push([iMZ(e[1] + az).toFixed(5), iMX(e[0] + ax).toFixed(5), Math.round((e[2] + Math.PI) * 57.3)]); }
+  if (tile.parkS && TRL.length) tile.parkS = tile.parkS.filter(p => trD(p[0] - ax, p[1] - az) > 3.8); /* v210: tramvay rayı üstünde park yok */
   for (const q of PTS[43] || []) { const e = toEdge(q[0], q[1], 3), r = e[2] + Math.PI / 2; add('mentry', e[0], e[1], r); mL.push([e[0], e[1], r]); }
   { const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), eu = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
     const put = (list, mat, sx, sy, off, yw = 0) => { if (!list.length) return; const im = new THREE.InstancedMesh(signGeo, mat, list.length); list.forEach((b, i) => { eu.set(0, b[2], 0); qq.setFromEuler(eu); const o = new THREE.Vector3(off[0], off[1], off[2]).applyQuaternion(qq); eu.set(0, b[2] + yw, 0); qq.setFromEuler(eu); v.set(b[0] + o.x, hl(b[0], b[1]) + o.y, b[1] + o.z); sc.set(sx, sy, 1); m4.compose(v, qq, sc); im.setMatrixAt(i, m4); }); grp.add(im); };
