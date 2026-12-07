@@ -797,3 +797,11 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Alt istasyon elle: cam duvarlı çelik salon, eğik çatı, giriş saçağı, bullwheel kulübesi, taş meydan, bırakma cebi babaları, küçük otopark, lambalar; OSM gri kutu bastırıldı; 60 birim içinde ağaç yok.
 - Hat: her ara noktada kafes görünümlü konik direk + travers (18 birim), iki halat (±2,5); 8 jenerik kabin (kırmızı-beyaz, yazısız) 5 birim/sn gidip gelir (çıkış bir halatta, iniş öbüründe). QA: notlf=1.
 - Sınır: sürüş yok; kabinler sadece oyuncu 2,6 km içindeyken; direkler kafes değil konik; istasyon çatısı sade.
+
+## v200 (Merinos Parkı)
+- Not: önceki "Merinos" taban kamerası (40.195,29.0445) aslında Reşat Oyal Kültür Parkı'ydı. Merinos Parkı: 40.1971–40.2015, 29.0489–29.0575 (OSM).
+- OSM (yerel pbf) park sınırı (53 nokta), 29 yaya yolu (RDP), 2 gölet game.js'e gömülü (MRN).
+- Park içi ağaçların %30'u kalır, yalnız yerleşik ıhlamur/çınar (Sketchfab yok): çim alanlarda öbekler.
+- Taş yaya yolları (3,4 birim, #bdb3a0), 30 birimde bir ahşap bank, 38 birimde bir lamba; göletlere taş kenar.
+- Tekstil müzesi düğümünde (40.19969,29.05157) elle tuğla sanayi salonu: 56×26, testere çatı + cam ışıklık, beyaz çerçeveli pencereler, 46 birim tuğla baca; yerindeki jenerik bina bastırıldı.
+- Sınır: AKKM (kongre merkezi) hâlâ jenerik gri kutu; müze gerçek taban izine göre değil; göletin suyu oyunun mevcut su çizimi.
