@@ -553,3 +553,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Köprü/rampa kenarlarında yeşil korkuluk, dolgu duvarlarında yeşil kabartma panel.
 - Cephede 2–3 katlı mağaza kutuları (cam zemin kat, boş tabela bandı, boş totem), ara sıra beyaz sütunlu neoklasik mağaza; arkada 10–20 katlı kuleler. Ad/marka yok. Kapatma: `nonil=1`.
 - Açık: servis yolu üretilmiyor (yalnız OSM'de varsa); kutular çoğunlukla küçük (24×16) kalıyor; stadyum çatısı ele alınmadı; referans noktaları kavşak içinde, cephe az.
+
+## v151
+- Nilüfer mağaza kutuları: sığan yerde 40–70 m'lik uzun cephe (önce büyük ayak izi denenir).
+- Nilüfer arterinde eski üretilmiş kaldırım donatısı (tek kollu direk, ağaç, çöp kutusu) kaldırıldı.
+- Kutuların yan ve arka duvarları düz kaplama + yatay derz.
+- Açık: OSM'den gelen çit çizgileri ve lamba noktaları (ör. Yeni Stadyum Cd) gerçek veri olduğu için duruyor.
