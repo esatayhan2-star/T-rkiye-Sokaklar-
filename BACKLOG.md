@@ -805,3 +805,5 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Taş yaya yolları (3,4 birim, #bdb3a0), 30 birimde bir ahşap bank, 38 birimde bir lamba; göletlere taş kenar.
 - Tekstil müzesi düğümünde (40.19969,29.05157) elle tuğla sanayi salonu: 56×26, testere çatı + cam ışıklık, beyaz çerçeveli pencereler, 46 birim tuğla baca; yerindeki jenerik bina bastırıldı.
 - Sınır: AKKM (kongre merkezi) hâlâ jenerik gri kutu; müze gerçek taban izine göre değil; göletin suyu oyunun mevcut su çizimi.
+
+- v202: Kent Meydanı AVM — cam giydirme bantları (2 kat), dikmeler, korniş; giriş saçağı + markasız tabela şeridi; site sınırı bina olmaktan çıkarıldı → desenli taş meydan, havuzlu çeşme, 8 bank, 6 lamba; meydan ağaçsız. QA: nokmy=1.
