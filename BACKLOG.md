@@ -585,3 +585,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Meydan: kavşak ağızlarında bordür/baba/lamba yok (yamuk bordür ve üstündeki lamba kalktı); granit kaplama 2,5 birimlik hücrelerle yol kenarına kadar, kaldırımın üstünde (+0,37).
 - h3'teki "beyaz kama": yakından görülen yaya geçidi şeridi (hata değil).
 - Açık: ana yol kenarında ön planda küçük bej üçgen; banka cephesi kavisi, kemer sırasını bölme, lamba seyreltme sırada.
+
+## v157
+- Banka yapısı: caddeye bakan cephe hafif kavisli (7 parçalı yay), giriş + girinti balkon yayın ortasında.
+- Kemerli çarşı sırası 3 kemerlik gözlere bölündü (tam boy payeler, gözden göze değişen parapet).
+- Meydan lambaları: 9 birimden dar yollarda yalnız tek kenarda.
+- Açık (denendi, düzelmedi): h2 ön plandaki bej üçgen (Cemal Nadir Cd'nin haritadaki genişliği içinde kalıyor, asfalt orada daha dar çiziliyor); yan yolda basamaklı bordür.
