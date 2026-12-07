@@ -659,3 +659,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Stadyum çanağı ve meydanındaki ağaçlar ağaç örgüsünden önce eleniyor (önceki eleme geç kalıyordu). İç görünüm doğrulandı: cam=40.21150,29.00947,180,34 (snap'siz).
 - Not: QA kamerası yalnız snap=1 ile yola yapışır; iç mekân/çanak kareleri snap'siz çekilmeli.
 - Açık: otopark yok; meydan halkası komşu yapı/yollarla çakışabilir; içeri yürünemiyor.
+
+## v172 (V-29c)
+- Stadyum: çatı kenarları ve koltuk sıraları daha parlak beyaz; meydan halkası yol ve bina üstünde çizilmiyor; çevrede yol/bina olmayan ilk boş alana çizgili otopark + sade araç kutuları (40.20942,29.00783). OSM otopark çokgeni karo verisinde yok.
+- Açık: otopark gerçek otopark konumu değil; araçlar basit kutu; meydan kırpması ~8 birimlik karelerle, kenarı tırtıklı.
