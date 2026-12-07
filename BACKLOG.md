@@ -574,3 +574,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Atatürk Cd üstündeki büyük eski oturumlar: taş kaplı erken cumhuriyet yapısı (3–4 kat, rustik zemin kat, pencere söveleri, saçak, caddeye bakan cephede girinti balkonlu giriş). Ulu Cami karşısındaki üretilmiş yapı da buna döndü.
 - Cemal Nadir / Cumhuriyet kavşağı doğusundaki büyük çarşı bloğu ve Ulu Cami batısındaki küçük dükkânlar: 2 katlı kemerli taş çarşı cephesi. Kapatma: `noata=1`.
 - Açık: meydan babaları ve siyah lamba direkleri yok; kemer sırası tek büyük blokta; taş tonu sarımsı; banka cephesi kavisli değil; durak eklenmedi.
+
+## v155 (V-25b, v154 NO-GO düzeltmeleri)
+- Cemal Nadir / Ulu Cami meydanı: soluk gri granit kaplama, yol kenarı bordür, taş babalar, ~16 m'de bir siyah lamba, saksılı ağaç + bank, çitli 5 bahçe adası; meydanda park etmiş araç yok.
+- Meydan çevresi yapıları: kat (2–5) ve cephe rengi çeşitlendi, zemin katlar dükkân.
+- Taş tonu: soluk gri kireçtaşı (MQG). Ulu Cami güneyinde camlı durak.
+- Açık: yol kenarında bej kaldırım şeridi duruyor; kemer sırası tek blok; banka cephesi kavisli değil.
