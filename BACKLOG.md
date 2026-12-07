@@ -784,3 +784,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Park: kaldırımlı yollarda (sınıf ≥4) %92 tek yan park, yuva doluluğu %82, 5 birimden geniş her yol; ko = max(1,3, w/2-1,35). Geniş yolda (w ≥ 10, tramvay yok) öbür yanda donatı olmayan yuvalarda da park (%70). Yakında gösterilen araç sınırı 14 → 26 (mobil 6 → 10).
 - Sınır: kaldırımsız sokaklarda (rd.sw yok) hâlâ kenar parkı yok; tramvaylı Altıparmak'ta park yok.
 - polyone (SM_FreeTree_01/02/04/05/06/07) tüm havuzlardan çıktı: zikzak gövdeli seyrek "palmiye/kuru fidan" görünümü bunlardandı (Altıparmak sağdaki ağaç = broad#polyone01). broad: meşe + at kestanesi; plane: Sereib ×2 + sycamore. agac.json 751 KiB (?v=6). Jenerikten polyone çıktı.
+
+## v197 (sokak ağaç havuzu, kaldırım-bina arası çim)
+- Sokak/sıra ağacı (S, R ve diğer): yalnız ıhlamur (%60) ya da çınar; 'G' kerb fidanı yalnız ıhlamur. Sokakta iğne yapraklı, fıstık çamı ve meşe yok. afcm 'conifer' AGV'den çıktı (iğne yapraklı yalnız park/orman/mezarlıkta, yerleşik koni modeliyle).
+- Zemin maskesi: kentte yol şeridi en az w+22 (11 birim/yan) kaplama: kaldırımla bina cephesi arasındaki çim şeridi kalktı. Ortalama genişliği ~2 m'den dar OSM çim/park poligonları kentte çizilmez.

@@ -38,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 196;
+window.__qaVersion = 197;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -872,9 +872,9 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       c2.fillStyle = '#000'; c2.fillRect(0, 0, GN, GN); c2.strokeStyle = c2.fillStyle = '#fff'; c2.lineJoin = c2.lineCap = 'round';
       const inV4 = pts => pts.some(q => { const la = iMZ(q[1] + az), lo = iMX(q[0] + ax); return la > 40.1879 && la < 40.18955 && lo > 29.0569 && lo < 29.0601; }); /* V-4: viyadük koridorunda taş döşeme yalnız kaldırımda */
       const path = pts => { c2.beginPath(); pts.forEach((q, i) => i ? c2.lineTo(q[0] * kx, q[1] * kz) : c2.moveTo(q[0] * kx, q[1] * kz)); };
-      roadsPts.forEach((pts, ri) => { if (!pts || pts.length < 2 || !tile.roads[ri]) return; c2.lineWidth = (tile.roads[ri].w + (inV4(pts) ? -1 : 9)) * kx; path(pts); c2.stroke(); });
+      roadsPts.forEach((pts, ri) => { if (!pts || pts.length < 2 || !tile.roads[ri]) return; c2.lineWidth = (tile.roads[ri].w + (inV4(pts) ? -1 : Math.max(22, 9 + 2 * (tile.roads[ri].sw || 0)))) * kx; /* v197: geniş kaldırımla bina arası da kaplama */ path(pts); c2.stroke(); });
       for (const m of HAND) if (m.pad) { c2.beginPath(); c2.ellipse((m.x - ax) * kx, (m.z - az) * kz, 165 * kx, 165 * kz, 0, 0, Math.PI * 2); c2.fill(); } // P3/P5: tarihî çarşı alanı baştan sona taş döşeli (çim adacık kalmaz)
-      c2.lineWidth = 13 * kx; let nb = 0; for (const b of T.b || []) { const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; const v4 = inV4(pts) || (QA.noyesil != '1' && Math.hypot(pts[0][0] + ax - MX(29.07488), pts[0][1] + az - MZ(40.18141)) < 22); /* V-30: Yeşil Türbe çevresi çim */ if (v4) c2.lineWidth = 3 * kx; path(pts); c2.closePath(); c2.fill(); c2.stroke(); if (v4) c2.lineWidth = 13 * kx; if ((++nb & 255) == 255 && btOver()) { yield; curAx = ax; curAz = az; } }
+      c2.lineWidth = 17 * kx; let nb = 0; for (const b of T.b || []) { const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; const v4 = inV4(pts) || (QA.noyesil != '1' && Math.hypot(pts[0][0] + ax - MX(29.07488), pts[0][1] + az - MZ(40.18141)) < 22); /* V-30: Yeşil Türbe çevresi çim */ if (v4) c2.lineWidth = 3 * kx; path(pts); c2.closePath(); c2.fill(); c2.stroke(); if (v4) c2.lineWidth = 13 * kx; if ((++nb & 255) == 255 && btOver()) { yield; curAx = ax; curAz = az; } }
       const cb = document.createElement('canvas'); cb.width = cb.height = GN; const c3 = cb.getContext('2d'); c3.filter = 'blur(1.2px)'; c3.drawImage(cv, 0, 0);
       const im = c3.getImageData(0, 0, GN, GN).data, lum = new Uint8Array(GN * GN); for (let i = 0; i < GN * GN; i++) lum[i] = im[i * 4];
       const tex = new THREE.DataTexture(lum, GN, GN, THREE.LuminanceFormat); tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true; tile.gmTex = tex; tile.gmLum = lum; tile.gmK = [kx, kz, GN];
@@ -889,6 +889,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     const pts = decode(a, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]), col = new THREE.Color(AREA_COL[a[0]] || '#999');
     if (a[0] == 'q' || a[0] == 'Q') { if (pts.length >= 3) PLAT.push([pts, a[0] == 'Q', null]); continue; } // tren/metro peronu
     const y = a[0] == 'w' ? 0.09 : 0.06;
+    if ('pfnm'.includes(a[0]) && urban) { let A2 = 0, Pm = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; A2 += p[0] * q[1] - q[0] * p[1]; Pm += Math.hypot(q[0] - p[0], q[1] - p[1]); } if (Math.abs(A2) / Pm < 2.6) continue; } /* v197: kaldırımla bina arasındaki ince çim şeritleri çizilmez (ortalama genişlik < ~2 m) */
     let tri; try { tri = THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[1])), []); } catch (e) { continue; }
     const wl = a[0] == 'w' ? Math.min(...pts.map(q => hl(q[0], q[1]))) : 0;
     const gr = 'pfnmc'.includes(a[0]), P_ = gr ? gp : ap, C_ = gr ? gc : ac, gcol = gr ? col.clone().lerp(new THREE.Color('#ffffff'), .55) : col;
@@ -1228,14 +1229,14 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       const brs = Math.abs(ax + t[0] - MX(29.06)) < 30000 && Math.abs(az + t[1] - MZ(40.19)) < 25000; /* v183: Bursa sokaklarında palmiye yetişmez */ if (t[3] == 'Y' && brs) { k = 'linden'; t[2] = Math.min(t[2], .7); } else if (t[3] == 'Y') k = 'palm'; else if (t[3] == 'Z') k = 'cypress';
       else if (t[3] == 'A') k = h < .34 ? 'cedar' : h < .67 ? 'cedar1' : 'cedar2';
       else if (t[3] == 'L') k = 'plane';
-      else if (t[3] == 'G') k = h < .6 ? 'linden' : 'broad';
+      else if (t[3] == 'G') k = 'linden'; /* v197: sokakta genç ıhlamur */
       else if (t[3] == 'C') k = h < .3 ? 'stonepine' : 'conifer';
       else if (t[3] == 'M') k = h < .45 ? 'conifer' : h < .6 ? 'stonepine' : 'broad';
       else if (t[3] == 'F') k = h < .55 ? 'broad' : h < .8 ? 'linden' : 'conifer';
       else if (t[3] == 'P') k = h < .35 ? 'broad' : h < .55 ? 'plane' : h < .7 ? 'linden' : h < .82 ? 'stonepine' : h < .92 ? 'cypress' : 'conifer';
-      else k = h < .45 ? 'broad' : h < .7 ? 'plane' : h < .9 ? 'linden' : 'stonepine';
+      else k = h < .6 ? 'linden' : 'plane'; /* v197: sokak/sıra ağacı: ıhlamur ya da çınar (iğne yapraklı ve meşe yok) */
       if (AGV.cedar && k.startsWith('cedar')) k = 'cedar'; /* v195: Sketchfab sediri */
-      if (AGV[k] && k != 'linden') k = k + '#' + Math.floor(hash(t[1] * 5 | 0, t[0] * 11 | 0) * AGV[k] * .999);
+      if (AGV[k] && k != 'linden' && k != 'conifer') k = k + '#' + Math.floor(hash(t[1] * 5 | 0, t[0] * 11 | 0) * AGV[k] * .999);
       (TL[k] = TL[k] || []).push([t[0], hl(t[0], t[1]) - 0.15, t[1], h * 6.28, t[2]]); });
     if (QA.agac && !window.__agac) { window.__agac = 1; ['broad', 'plane', 'linden', 'stonepine', 'conifer', 'cypress', 'palm'].forEach((k, i) => { const c = window.__cam || [iMZ(P.z), iMX(P.x)], x = MX(c[1]) - 27 + i * 9 - ax, z = MZ(c[0]) - 40 - az; (TL[k] = TL[k] || []).push([x, hl(x, z) - .15, z, i, 1]); }); } // QA: ağaç türleri yan yana
     for (const k in TL) { for (const b of chunkBy(TL[k], 0, 2)) { chunkReg(grp, instance(grp, TREE[k], b.L, null, 1), b, 1, 1); if (FOL[k]) chunkReg(grp, instanceF(grp, FOL[k], b.L, 1), b, 1, 1); const lo = instance(grp, treeLod(k), b.L, null, 1); lo.userData.sh = 1; chunkReg(grp, lo, b, 1, 2); } if (btOver()) { yield; curAx = ax; curAz = az; } } // v143 F6: yakında tam model, uzakta sade model
