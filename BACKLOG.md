@@ -677,3 +677,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Denenenler (her biri havadan karede çekildi, çizgiler aynı kaldı): örgü kendi gölgesini almıyor; Phong+düz gölgeleme yerine mat Lambert; gölge düşürme kapalı. Ayrıca "çift örgü" şüphesi çürütüldü (ikinci geçişi atlayınca stadyum tümden kayboluyor: görünen tek örgü var).
 - Kalan şüpheler: derinlik hassasiyeti (yakın düzlem çok küçük) ya da yazılım işleyicinin örnekleme deseni; gerçek GPU'da doğrulanmalı.
 - Kodda kalan: mat malzeme, receiveShadow=false.
+
+## v175 (stadyum çatı çizgileri — ÇÖZÜLDÜ)
+- Neden: sahne her 300 ms'de taranıp userData.sh'siz tüm örgülere castShadow/receiveShadow=true zorlanıyor; stadyumdaki receiveShadow=false eziliyordu → eğik çatıda gölge sivilcesi. Çözüm: stadyum örgüsünde userData.sh=1 + receiveShadow=false.
+- Not (genel): bir örgünün gölge bayraklarını elle ayarlamak için userData.sh=1 şart.
+- Yan değişiklikler: mat Lambert malzeme, çatı halkası 16 sıraya bölündü, yalnız merkezi içeren karo kurar.
+- Açık: tribünlere ve saha çevresine çatı gölgesi düşmüyor.
