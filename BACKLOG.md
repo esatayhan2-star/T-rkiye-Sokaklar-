@@ -774,3 +774,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 
 ## v194 (Kazım Baykal fidanları)
 - Sketchfab ıhlamur varyantları (polyone 05/06/07, Sereib) seyrek/eğri, palmiye ya da kuru fidan gibi duruyordu → 'linden' türü yeniden yerleşik dolu taçlı ıhlamura döndü (AGV linden kullanılmıyor). Sereib ağaçları yalnız çınar ('plane') varyantı. agac.json ?v=4.
+
+## v195 (Heykel sedirleri)
+- Üst üste diskli prosedürel sedir yerine Sketchfab "Cedar Of Lebanon" (Valery.Li, CC BY): iğne kartlarının %6'sı ×1,8, gövde + en uzun kollar; 2 varyant (~10k üçgen). 'A' türü (cedar/cedar1/cedar2) bunu kullanır.
+- Yaprak atlası 512×256: sol Sereib yaprağı, sağ sedir iğnesi; Sereib UV u×0,5.
+- agac.json 396 → 909 KiB (?v=5), agac_yaprak.png 82 → 196 KiB. Jenerikte Valery.Li.

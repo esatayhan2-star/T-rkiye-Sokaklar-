@@ -5,7 +5,7 @@ import trimesh, numpy as np, json, base64, os, re, fast_simplification
 from PIL import Image
 SRC = '/home/user/osm/sf'; OUT = '/home/user/t-rkiye-sokaklar-/models'
 # oyundaki türlerin prosedürel model boyları (birim) — örnek ölçeği değişmesin diye aynı boya getirilir
-H = {'plane': 11.0, 'linden': 7.6, 'broad': 8.0, 'cypress': 9.6, 'conifer': 9.6}
+H = {'cedar': 9.0, 'plane': 11.0, 'linden': 7.6, 'broad': 8.0, 'cypress': 9.6, 'conifer': 9.6}
 
 def lin2srgb(c): return np.clip(255 * (np.asarray(c, np.float64) / 255) ** (1 / 2.2), 0, 255)
 
@@ -105,7 +105,11 @@ for lm, lmat in leaves:
         ff = F[who == t]
         if not len(ff): continue
         u, inv = np.unique(ff.ravel(), return_inverse=True); LV[t][0].append(V[u]); LV[t][1].append(inv.reshape(-1, 3)); LV[t][2].append(uv[u])
-lt = leaves[0][1].baseColorTexture.convert('RGBA').resize((256, 256), Image.LANCZOS); a = np.asarray(lt).astype(np.float64); a[..., :3] *= .82; a[..., 0] *= .9; Image.fromarray(a.astype(np.uint8)).save(f'{OUT}/agac_yaprak.png', optimize=True)
+lt = leaves[0][1].baseColorTexture.convert('RGBA').resize((256, 256), Image.LANCZOS); a = np.asarray(lt).astype(np.float64); a[..., :3] *= .82; a[..., 0] *= .9
+# v195: atlas 512x256 — sol yarı Sereib yaprağı, sağ yarı sedir iğnesi (Valery.Li); UV'ler u*.5 (+.5) ile yarıya taşınır
+CD = '6bf28d5c230a4dbcbc350ab7e4964a89'; CP = parts_of(CD, lambda n, mn, m: True)
+ct = [mat for _, m, mat in CP if mat.name == 'CedarOfLebanonNeedles'][0].baseColorTexture.convert('RGBA').resize((256, 256), Image.LANCZOS); b = np.asarray(ct).astype(np.float64); b[..., :3] *= .9
+Image.fromarray(np.concatenate([a, b], 1).astype(np.uint8)).save(f'{OUT}/agac_yaprak.png', optimize=True)
 for t in range(len(TR)):
     vs, fs, us, o = [], [], [], 0
     for V, F, U in zip(*LV[t]): vs.append(V); fs.append(F + o); us.append(U); o += len(V)
@@ -117,9 +121,30 @@ for t in range(len(TR)):
     for k in np.where(keep)[0]:
         vi = np.where(lab == k)[0]; c = V[vi].mean(0); V[vi] = c + (V[vi] - c) * 1.2
     F = F[keep[lab[F[:, 0]]]]; u, inv = np.unique(F.ravel(), return_inverse=True); V, U, F = V[u], U[u], inv.reshape(-1, 3)
+    U = U.copy(); U[:, 0] = np.clip(U[:, 0], 0, 1) * .5
     G = [('l', V, F, U, np.full((len(V), 3), 255.0))]
     if barks[t]: bm = trimesh.util.concatenate(barks[t]); Vb, Fb, Cb = solid(bm, bark[1]); G.append(('s', Vb, Fb, Cb * [.95, .9, .85]))
     add('plane', SB, G, 300)  # v194: Sereib ıhlamur olarak seyrek ve eğri duruyordu; yalnız çınar
+# v195: sedir (Lübnan sediri, Valery.Li): iğne kartlarının ~%6'sı kalır, 1,8 kat büyür; dallar sadeleştirilir; 2 varyant (farklı kart seçimi)
+from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+NL = [(m, mat) for _, m, mat in CP if mat.name == 'CedarOfLebanonNeedles']; BK = [(m, mat) for _, m, mat in CP if mat.name == 'CedarOfLebanonBark'][0]
+for vi_ in range(2):
+    vs, fs, us, o = [], [], [], 0
+    for lm, _ in NL:
+        V = np.asarray(lm.vertices, np.float64); F = np.asarray(lm.faces); U = np.asarray(lm.visual.uv, np.float64).copy()
+        e = np.vstack([F[:, [0, 1]], F[:, [1, 2]]]); nc, lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(V), len(V))), directed=False)
+        keep = np.random.default_rng(31 + vi_).random(nc) < .06; V = V.copy()
+        for k in np.where(keep)[0]:
+            ii = np.where(lab == k)[0]; c = V[ii].mean(0); V[ii] = c + (V[ii] - c) * 1.8
+        F = F[keep[lab[F[:, 0]]]]; u, inv = np.unique(F.ravel(), return_inverse=True); vs.append(V[u]); fs.append(inv.reshape(-1, 3) + o); uu = U[u]; uu[:, 0] = .5 + np.clip(uu[:, 0], 0, 1) * .5; us.append(uu); o += len(u)
+    V = np.vstack(vs); G = [('l', V, np.vstack(fs), np.vstack(us), np.full((len(V), 3), 235.0))]
+    bc = sorted(split(BK[0]), key=lambda c: -float(np.ptp(c.vertices, 0).max())); sel, nf = [], 0
+    for c in bc:
+        if nf > 9000: break
+        sel.append(c); nf += len(c.faces)
+    bm = trimesh.util.concatenate(sel); bm.visual = BK[0].visual.__class__(uv=None) if False else bm.visual
+    Vb, Fb, Cb = np.asarray(bm.vertices, np.float64), np.asarray(bm.faces), np.tile([92., 74., 58.], (len(bm.vertices), 1)); G.append(('s', Vb, Fb, Cb))
+    add('cedar', CD, G, 1400)  # yalnız gövde ve kalın kollar (en uzun bileşenler); düz kahverengi
 # Google Poly: çınar ailesinden sycamore (çınar), at kestanesi (yaprak döken); polyone: 8 dokulu katı ağaç
 import glob
 for key, uid, bud in [('plane', '05a52474ceee4680b608af74dc05ed8d', 650), ('broad', 'd6c243007449450aa778cf057a7ddd8d', 900)]:
