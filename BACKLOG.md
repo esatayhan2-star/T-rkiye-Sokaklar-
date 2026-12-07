@@ -683,3 +683,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Not (genel): bir örgünün gölge bayraklarını elle ayarlamak için userData.sh=1 şart.
 - Yan değişiklikler: mat Lambert malzeme, çatı halkası 16 sıraya bölündü, yalnız merkezi içeren karo kurar.
 - Açık: tribünlere ve saha çevresine çatı gölgesi düşmüyor.
+
+## v176
+- Altıparmak: eğri köşe balkonları iki cephede ~3,5 m düz balkon olarak devam ediyor (parapet/korkuluk türü köşeyle aynı).
+- Yeşil temel görüntü (kod değişmedi): cam=40.18200,29.07450,0,35 (snap'siz) ve cam=40.18250,29.07450,0,2.2. Yeşil Cami genel cami şablonu: düz gri çatı levhası, tek kubbe, iki ince minare; türbe ayırt edilmiyor; çevre 2–3 katlı kiremit çatılı evler.
