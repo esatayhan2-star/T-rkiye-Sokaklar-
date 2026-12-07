@@ -716,3 +716,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - V-26 boyut kuralı (büyük dolu oturum = kubbe sıralı bedesten) 7 bina üretiyordu: 40.18383,29.06457; 40.18448,29.06227; 40.18460,29.06171; 40.18514,29.06411; 40.18515,29.06290; 40.18525,29.06211; 40.18551,29.06166. Yalnız Bedesten (40.18448,29.06227) kaldı; diğer 6'sı düz çatılı taş han tipine döndü.
 - Cami/minare kaynakları: HAND (elle, doğrulanmış), kind 5 = OSM amenity=place_of_worship + religion=muslim, OSM minare düğümleri (PTS[13]), OSM yüksek külahlı bina parçaları. Etiketli caminin minare düğümü yoksa minare sayısı alandan tahmin ediliyor (etiketsiz yapıya değil).
 - Açık: etiketli camilerde tahmini minare sayısının şehir çapı sayımı yapılmadı.
+
+## v183 (türbe merdiveni)
+- Merdiven ~3 m (4 birim) genişlikte: sahanlık + 6 yüksek basamak + basamak başına alçak taş korkuluk; karo yol kapı yüzünün normali boyunca, merdiven genişliğinde (3 levha), babalar yol kenarında.
+- Not: sekizgende "en kuzeydeki" yüz kuzeybatıya bakıyor; kapı, merdiven ve yol bu eksende.
