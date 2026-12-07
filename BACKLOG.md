@@ -543,3 +543,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Bahçe duvarlarında çift paralel sıra temizlendi (yakın duvarlar tekilleştirildi).
 - Taş doku: park/bahçe duvarları, Irgandı kapısı ve basamakları (MQS, kesme taş malzeme).
 - Açık: Irgandı kapısı taş dokuyla griye döndü (krem ton istenirse ayrı malzeme gerekir); otel kavisli değil; FSM Bulvarı referansları bekleniyor.
+
+## v149
+- Sokak donatısı (çöp kutusu, bank, direk, ağaç) başka bir yolun taşıt yoluna düşüyorsa atılır (yol kenarına 0,5 m pay).
+- Irgandı kapısı ve basamakları sıcak krem kesme taş (MQW).
