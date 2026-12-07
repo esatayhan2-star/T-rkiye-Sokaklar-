@@ -537,3 +537,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - 40.19676,29.03862 çevresinde en büyük oturum: 7 kat krem otel, her katta kesintisiz balkon bandı, camlı zemin kat; ikinci büyük: 8 kat mavi cam giydirme kule. Ad/tabela yok.
 - Yükleme (yazılım işleyici): 40.19442,29.04089 → 44,4 s; 40.19676,29.03862 → 63,1 s.
 - Eksik: otel kavisli değil (OSM oturumunu izliyor); bahçe duvarı paralel yollarda çift sıra çıkabiliyor.
+
+## v148
+- Çekirge yol kenarı yeşil şeritler: neon düz renk yerine çim dokusu (adalarla aynı), daha koyu doğal yeşil, bordürlü.
+- Bahçe duvarlarında çift paralel sıra temizlendi (yakın duvarlar tekilleştirildi).
+- Taş doku: park/bahçe duvarları, Irgandı kapısı ve basamakları (MQS, kesme taş malzeme).
+- Açık: Irgandı kapısı taş dokuyla griye döndü (krem ton istenirse ayrı malzeme gerekir); otel kavisli değil; FSM Bulvarı referansları bekleniyor.
