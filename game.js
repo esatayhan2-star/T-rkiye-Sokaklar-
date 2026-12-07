@@ -42,7 +42,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 143;
+window.__qaVersion = 144;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -1893,13 +1893,13 @@ function makeCar(color, type, o) { const g = Cars.make(type || 'atmaca', color, 
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(t.W + .6, t.L + .6), new THREE.MeshBasicMaterial({map: softShadow, transparent: true, opacity: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4})); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.06; g.add(sh); return g; }
 // G6: kaldırım kenarına park etmiş arabalar: oyuncunun çevresindeki en yakın yuvalar için küçük bir havuz (yuvalar karoda sabit, araba tipi yuvaya bağlı)
 const KP = new Map(), KP_MAX = MOBILE ? 6 : 14;
-const busCol = (x, z) => { const lo = iMX(x), la = iMZ(z); return lo > 28.75 && lo < 29.45 && la > 40.05 && la < 40.42 ? '#f2c21a' : null; }; /* V-20: Bursa'da belediye otobüsü sarı */
+const busCol = (x, z, seed) => { const lo = iMX(x), la = iMZ(z); if (!(lo > 28.75 && lo < 29.45 && la > 40.05 && la < 40.42)) return null; const q = seed == null ? Math.random() : hash(x * 3 | 0, z * 5 | 0); return q < .45 ? '#f2c21a' : q < .75 ? '#2f8f4e' : '#f2f2ee'; }; /* V-20/v144: Bursa belediye otobüsleri sarı, yeşil ve beyaz */
 function kerbCars() { if (!place || typeof P == 'undefined') return; const near = [];
   for (const t of tiles.values()) if (t.parkS) for (const s of t.parkS) { const d = Math.hypot(s[0] - P.x, s[1] - P.z); if (d < (s[4] ? 170 : 130)) near.push([s[4] ? d * .4 : d, s]); }
   near.sort((a, b) => a[0] - b[0]); const want = new Map(); for (const [d, s] of near.slice(0, KP_MAX)) want.set(Math.round(s[0]) + '_' + Math.round(s[1]), s);
   for (const [k, c] of KP) if (!want.has(k)) { S.remove(c.m); c.m.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); KP.delete(k); }
   let made = 0; for (const [k, s] of want) if (!KP.has(k) && made < 2) { made++; const W = CAR_W.reduce((a, c) => a + c[1], 0); let n = s[3] * 2 * W % W, type = 'atmaca'; for (const [t, w] of CAR_W) if ((n -= w) < 0) { type = t; break; } if (s[4]) type = s[4];
-    const m = makeCar(s[4] ? (s[4] == 'otobus' ? busCol(s[0], s[1]) : null) : Cars.COLORS[Math.floor(s[3] * 977 % Cars.COLORS.length)], type); S.add(m); KP.set(k, {m, x: s[0], z: s[1], h: s[2], y: H(s[0], s[1]) + .2, bus: !!s[4]}); } }
+    const m = makeCar(s[4] ? (s[4] == 'otobus' ? busCol(s[0], s[1], 1) : null) : Cars.COLORS[Math.floor(s[3] * 977 % Cars.COLORS.length)], type); S.add(m); KP.set(k, {m, x: s[0], z: s[1], h: s[2], y: H(s[0], s[1]) + .2, bus: !!s[4]}); } }
 setInterval(kerbCars, 600);
 // G4b: yakın pencere geometrisi havuzu (LOD0, 60 m). Doku düz kalır; üstüne dışa taşan denizlik, söveler, lento ve girinti gölgesi örneklenir.
 const WING = [[1.64, 1.69], [1.64, 1.69], [2.52, 1.45]].map(([w, h]) => proto([[BX(w + .4, .08, .34), '#bdb8a9', 0, -h / 2 - .1, .17], [BX(w + .4, .04, .36), '#807c72', 0, -h / 2 - .16, .18], [BX(w + .3, .15, .2), '#c9c4b6', 0, h / 2 + .11, .1], [BX(w + .3, .03, .22), '#8a867b', 0, h / 2 + .02, .11], [BX(.12, h + .1, .16), '#d6d2c5', -(w / 2 + .06), 0, .08], [BX(.12, h + .1, .16), '#d6d2c5', w / 2 + .06, 0, .08], [BX(w, .16, .02), '#141b21', 0, h / 2 - .08, .012], [BX(.11, h - .16, .02), '#1c252d', -(w / 2 - .055), -.08, .012], [BX(.05, h, .05), '#f1efe8', 0, 0, .03]])); /* G4b: denizlik ve lento daha çıkıntılı ve koyu */

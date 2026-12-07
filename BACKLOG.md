@@ -509,3 +509,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Ağaç ve balkon için sade uzak model (ağaç ~84 üçgen, balkon 12–24 üçgen); balkon hücresi 128 m.
 - Sonuç: 11,5 → 4,0 milyon üçgen, kare 2,5 s → 0,8 s (yazılım işleyici).
 - Kalan: duvar ağı karo başına tek parça; ilk doku/gölgelendirici yüklemeleri.
+
+## v144 (sürüyor)
+- Bursa belediye otobüsleri sarı/yeşil/beyaz karışık (yönetici isteği).
+- Sıradaki: Setbaşı / Gökdere — Irgandı Köprüsü, 10–15 m derin ağaçlı vadi, köprü korkuluk + bayraklar, çınarlı yol, taksi durağı, ahşap cumbalı yapı, kafe terasları. Doğrulama: 40.18103,29.06952 ve 40.18183,29.07236.
