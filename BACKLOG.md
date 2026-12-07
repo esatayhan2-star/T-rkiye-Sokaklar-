@@ -522,3 +522,5 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Önbellek: v144 iki kez aynı ?v etiketiyle gönderilmişti; sürüm 145'e çıkarıldı.
 - Irgandı: yuvarlak kemerli taş kapı, basamaklı taş sahanlık, dükkânlar altta taş kemerli göz + üstte ahşap kat ve küçük pencereler.
 - Setbaşı Köprüsü çevresi (~300 m, Yeşil eski mahallesi hariç): şehir merkezi dokusu, 5–8 kat, düz gri çatı; yamaç/eski mahalle evi dolgusu yok.
+- v145 yayında (1796619636-0b9b). Kural: her gönderimde ?v= etiketi artırılır.
+- Sonraya: Irgandı basamak ve kapısında taş dokusu. Sıradaki alan: Çekirge Caddesi (Kültürpark → Çekirge, 40.1960–40.1990, 29.0300–29.0450); yönetici referans gönderecek.
