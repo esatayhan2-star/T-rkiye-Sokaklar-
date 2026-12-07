@@ -38,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 200;
+window.__qaVersion = 201;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -1285,7 +1285,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   for (let i = minarets.length - 1; i >= 0; i--) if (inHand(minarets[i][0], minarets[i][1]) || HX.some(e => Math.hypot(minarets[i][0] - e[0], minarets[i][1] - e[1]) < e[2])) minarets.splice(i, 1);
   if (QA.nomrn != '1') { /* v200: Merinos Parkı — taş yaya yolları, bank ve lambalar, gölet taş kenarı, tekstil müzesi (tuğla sanayi salonu, testere çatı, baca) */
     for (const L of MRN.paths) { let acc = 0; for (let i = 1; i < L.length; i++) { const x0 = L[i - 1][0] - ax, z0 = L[i - 1][1] - az, x1 = L[i][0] - ax, z1 = L[i][1] - az, dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz); if (l < .5) continue; const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; if (!HTin(mx, mz)) continue; const tx = dx / l, tz = dz / l, ry = Math.atan2(-tz, tx);
-      MQ0.push([BX(l + 1.6, .1, 3.4), '#bdb3a0', mx, Math.max(hl(x0, z0), hl(x1, z1)) + .09, mz, 0, 0, ry]);
+      MQ0.push([BX(l + 1.6, .1, 3.4), '#a8a196', mx, Math.max(hl(x0, z0), hl(x1, z1)) + .09, mz, 0, 0, ry]);
       for (let d = 0; d < l; d += 2) { acc += 2; if (acc % 30 == 0) { const x = x0 + tx * d - tz * 2.6, z = z0 + tz * d + tx * 2.6, y = hl(x, z); MQ0.push([BX(2.2, .12, .7), '#7a5a3a', x, y + .55, z, 0, 0, ry], [BX(2.2, .6, .1), '#7a5a3a', x - tz * .3, y + .9, z + tx * .3, 0, 0, ry], [BX(.12, .5, .6), '#3b3f44', x, y + .25, z, 0, 0, ry]); }
         if (acc % 38 == 0) { const x = x0 + tx * d + tz * 2.4, z = z0 + tz * d - tx * 2.4, y = hl(x, z); MQ0.push([CY(.1, .14, 5, 6), '#2f3438', x, y + 2.5, z], [SP(.42), '#f4efd8', x, y + 5.2, z]); } } } }
     for (const W of MRN.water) for (let i = 0; i < W.length; i++) { const a = W[i], b = W[(i + 1) % W.length], x0 = a[0] - ax, z0 = a[1] - az, x1 = b[0] - ax, z1 = b[1] - az, l = Math.hypot(x1 - x0, z1 - z0); if (l < .3 || !HTin(x0, z0)) continue; MQ0.push([BX(l + .5, .55, .9), '#cfc6b2', (x0 + x1) / 2, hl(x0, z0) + .25, (z0 + z1) / 2, 0, 0, Math.atan2(-(z1 - z0), x1 - x0)]); }
