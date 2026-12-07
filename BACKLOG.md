@@ -481,3 +481,5 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - v131: Heykel meydanı elle (V-13): kiremit kenarlı taş zemin, 4 çim teras (kırmızı-beyaz çiçek sırası, siyah parmaklık), basamaklı platform, yüksek kaide + atlı heykel (1,55 kat), 2 bayrak direği, sedir/palmiye; varsayılan anıt bu noktada atlanır; dolgu bina yasak (`noheykel=1` kapatır, dbg: ZEB HEYKEL). Kalan: çevre binaları (valilik vb.) ve Atatürk Cd batı kesimi.
 
 - v132: Veled-i Saray Camii yapıya özel (V-14): almaşık tuğla-taş duvar, tuğla kemerli pencereler, kırma kiremit çatı, kısa tuğla minare (21 m, tek şerefe); avlu duvarı eskimiş gri taş (`novs=1` kapatır, dbg: ZEB VS).
+
+- v133: Heykel çevresi kamu binaları (V-13b): krem valilik (3 kat, zemin revak), beyaz müze (2 kat, sütunlu giriş, alınlık, küçük kule), doğu blok (3 kat, sütunlu giriş); kiremit çatı; çim yüzeyi yükseltildi (uzaktan soluk görünüyordu). Kalan: batıdaki cam ofis bloğu, Atatürk Cd batı kesimi, meydanda bank/lamba.
