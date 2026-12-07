@@ -491,3 +491,5 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - v136: Atlas sediri türü (A: kısa gövde, 6 yatay düz kat, mavi-yeşil), Heykel sedirleri bu türe çevrildi; Uludağ etekleri (kırsal karoda 240–1350 m, kentte 420 m üstü) koyu orman yeşili (V-16).
 
 - v137: Atatürk Cd kuzey meydanı (V-17): ızgara düzeninde 11 çınar + yuvarlak döküm ızgara, 6 bank, 2 masalı büfe, 3 yaya lambası; tramvay şeridinin kaldırım kenarında siyah süslü korkuluk (121 parça, yan sokak/geçitte boşluk) (`nomeydan=1` kapatır, dbg: ZEB MEYDAN). Not: büfe sayısı 4 hedefti, yer 2 taneye yetti.
+
+- v138: (V-18) durakta bekleyen otobüs tramvay şeridine konmaz (taşıt şeridine kaydırılır; bu karoda 12 otobüs düzeldi); tramvay hattıyla çakışan yol trafik ağından çıkarılır (NPC doğmaz, dönmez) (dbg: ZEB TRAMYOL).
