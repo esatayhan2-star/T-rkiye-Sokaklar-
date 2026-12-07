@@ -42,7 +42,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 138;
+window.__qaVersion = 139;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -356,7 +356,9 @@ const TREE = {
   linden: proto([[CY(.15, .26, 3, 8), '#4f3d2d', 0, 1.5, 0], [CY(.06, .11, 1.8, 5), '#4f3d2d', .45, 3.5, 0, 0, -.5], [CY(.06, .11, 1.8, 5), '#4f3d2d', -.45, 3.5, .1, 0, .5]]),
   stonepine: proto([[CY(.18, .3, 6.5, 7), '#6a4b33', .3, 3.25, 0, 0, -.06], [CY(.08, .12, 2.2, 5), '#6a4b33', 1.2, 6.6, 0, 0, -.8], [CY(.08, .12, 2.2, 5), '#6a4b33', -.6, 6.6, .4, 0, .8],
     [CY(2.9, 2.2, 1.1, 11), '#2f5527', .4, 7.4, 0], [CY(2.3, 2.9, .7, 11), '#3a6330', .4, 8.2, 0], [IC(1.3), '#2c4f25', 2.2, 7.3, .8], [IC(1.3), '#36602d', -1.4, 7.4, -1], [IC(1.1), '#2c4f25', .5, 7.5, 2.2]]),
-  cedar: proto([[CY(.14, .42, 9.4, 8), '#4a3a2c', 0, 4.7, 0], ...[0, 1, 2, 3, 4, 5].flatMap(i => { const r = 4.3 - i * .68, y = 2.5 + i * 1.32, c = ['#2c4b44', '#335349', '#28463f'][i % 3]; return [[CY(r * .62, r, .5, 10), c, (i % 2 ? .18 : -.15), y, (i % 3 - 1) * .14], [CY(r * .2, r * .62, .34, 10), '#3a5c50', (i % 2 ? .18 : -.15), y + .42, (i % 3 - 1) * .14]]; }), [CO(.75, 1.5, 8), '#335349', 0, 10.4, 0]]), /* V-16 Atlas sediri: kısa gövde, yukarı doğru küçülen yatay düz katlar, mavi-yeşil */
+  ...Object.fromEntries([0, 1, 2].map(v => { const rnd = (k => () => (k = (k * 16807 + 11) % 2147483647) / 2147483647)(977 + v * 131), P = [[CY(.14, .46, 9.6, 8), '#4a3a2c', 0, 4.8, 0]]; let y = 2.1 + rnd() * .5; const n = 6 + (v % 2); /* V-16b Atlas sediri, 3 çeşit: kısa gövde; en alttaki katlar en geniş ve hafif sarkık, yukarı doğru düzensiz küçülen ince yatay katlar (yarıçap ±%25, aralık değişken, yana kaçık), üstü düze yakın */
+    for (let i = 0; i < n; i++) { const f = i / (n - 1), r = (3.9 - f * 3.0) * (.78 + rnd() * .44), ox = (rnd() - .5) * (1.5 - f), oz = (rnd() - .5) * (1.5 - f), c = ['#2a4a43', '#32544a', '#26443d', '#375a4f'][(i + v) % 4], dr = i < 2 ? .62 : .38; P.push([CY(r * (i < 2 ? .7 : .86), r, dr, 9), c, ox, y, oz], [CY(r * .25, r * (i < 2 ? .7 : .86), .12, 9), '#3b5f53', ox, y + dr / 2 + .06, oz]); if (rnd() < .5 && i < n - 2) { const a = rnd() * 6.28, r2 = r * .5; P.push([CY(r2 * .85, r2, .2, 7), c, ox + Math.cos(a) * r * .55, y + .45, oz + Math.sin(a) * r * .55]); } y += .95 + rnd() * .75; }
+    P.push([CO(.6, 1.1, 7), '#32544a', 0, Math.min(10.6, y + .2), 0]); return ['cedar' + (v || ''), proto(P)]; })),
   conifer: proto([[CY(.06, .26, 9.2, 7), '#4e3828', 0, 4.6, 0], [CO(1.5, 3, 8), '#1f3a22', 0, 3.6, 0], [CO(1.15, 2.8, 8), '#21402a', 0, 5.4, 0], [CO(.8, 2.6, 8), '#234329', 0, 7.2, 0], [CO(.42, 2, 7), '#27492d', 0, 8.9, 0]]), // gövde + koyu iç koniler (dallar kart)
   cypress: proto([[CY(.13, .2, 1.2, 6), '#5a3f2b', 0, .6, 0], [CY(.62, .5, 2.6, 9), '#1f3b22', 0, 2.3, 0], [CO(.62, 6.6, 9), '#223f24', 0, 6.9, 0]]),
   palm: proto([...[0, 1, 2, 3, 4, 5, 6].map(i => [CY(.2 - i * .008, .25 - i * .008 + (i ? 0 : .12), 1, 8), i % 2 ? '#7c6649' : '#8a7356', .012 * i * i, .5 + i, 0, 0, -.024 * i]), [SP(.42), '#6f5a3e', .5, 7.1, 0], [SP(.16), '#b9742c', .78, 6.85, .1], [SP(.15), '#a8662a', .3, 6.85, -.22],
@@ -1027,7 +1029,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     if (tile.cumB) for (let i = trees.length - 1; i >= 0; i--) if (tile.cumB.some(H => Math.hypot(H[0] - trees[i][0], H[1] - trees[i][1]) < 7.5)) trees.splice(i, 1); /* V-6: cumbalı sıranın içinde ağaç olmaz */
     const TL = {}; trees.forEach(t => { const h = hash(t[0] * 7 | 0, t[1] * 3 | 0); let k;
       if (t[3] == 'Y') k = 'palm'; else if (t[3] == 'Z') k = 'cypress';
-      else if (t[3] == 'A') k = 'cedar';
+      else if (t[3] == 'A') k = h < .34 ? 'cedar' : h < .67 ? 'cedar1' : 'cedar2';
       else if (t[3] == 'L') k = 'plane';
       else if (t[3] == 'C') k = h < .3 ? 'stonepine' : 'conifer';
       else if (t[3] == 'M') k = h < .45 ? 'conifer' : h < .6 ? 'stonepine' : 'broad';
