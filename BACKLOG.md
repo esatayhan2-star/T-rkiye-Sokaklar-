@@ -487,3 +487,5 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - v134: Heykel 2. geçiş: yükseltilmiş çim teraslar, dolu kırmızı-beyaz çiçek halıları (kenar kuşakları + kıvrımlı halka/göbek), sıcak bej taş, dar platform, 9 büyük sedir (1,7–2,3 kat); Heykel çevresi 300 m şehir merkezi dokusu (5–8 kat, düz gri çatı), Heykel eski mahalle bölgesinden çıkarıldı. Kalan: batıdaki cam ofis bloğu (hangi bina olduğu veride belli değil), Atatürk Cd batı.
 
 - v135: Atatürk Cd (Heykel batısı, 29.0625–29.0668) cadde cephesi dolgusu (V-15): bitişik nizam 6–8 kat, zemin dükkân, düz çatı, 19 bina (`nocad=1` kapatır). Kalan: kuzeydeki açık meydana ağaç/büfe/masa, tramvay şeridi korkuluğu.
+
+- v136: Atlas sediri türü (A: kısa gövde, 6 yatay düz kat, mavi-yeşil), Heykel sedirleri bu türe çevrildi; Uludağ etekleri (kırsal karoda 240–1350 m, kentte 420 m üstü) koyu orman yeşili (V-16).
