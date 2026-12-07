@@ -702,3 +702,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Türbe: yüz panelleri, üst pencereler ve kapı sivri kemerli; derin taç kapı nişi; çini açık turkuaz, mermer krem; parlak ön döşeme kalktı, basamaktan kuzeye 1,3 birimlik gri taş karo yol; bina çevresindeki parke maskesi inceltildi (çim).
 - Yeşil Cami: krem taş, mermer taç kapı + turkuaz çini kuşak, minarede turkuaz kuşak, kubbe arası çatı krem; taç kapının önündeki apartman kaldırıldı (clr).
 - Açık: türbenin kuzeyindeki gri oval OSM yaya yolu (duruyor); karo yol yolu geçip Akyokuş Sokak'a kadar devam ediyor; cami hâlâ kutu planlı (ters T değil); ev sırası başlamadı.
+
+## v180 (V-31 Yeşil ahşap ev sırası)
+- Türbe çevresinde ~130 m içindeki küçük yapılar: 2 kat, sarı/yeşil/kırmızı cephe, kahverengi köşe dikmesi ve kat kuşağı, geniş saçak, çiçeklikler.
+- Açık: hediyelik dükkânlar ve uydurma tabelalar yok, pişmiş toprak ön avlular yok; çiçeklikler pencerelere hizalı değil; evler OSM'de olmayan üretilmiş dolgu binalar (gerçek parsellere oturmuyor).
