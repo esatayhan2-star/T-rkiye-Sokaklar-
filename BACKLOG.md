@@ -750,3 +750,10 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Sketchfab CC-BY kedi/köpek/güvercin/martı (tools/hayvan_model.py → models/hayvan.json 59 KiB, atıf ATIF_hayvan.txt).
 - Kaldırımda kedi (≤6) ve köpek (≤2); Ulu Cami/Koza Han/Heykel/Yeşil'de güvercin sürüleri (gagalama, oyuncu yaklaşınca kaçış); 4 martı daire çiziyor. Saldırı ve zarar yok.
 - Arazi verisi geç gelirse hayvanlar 20 tikte bir yere yeniden oturtulur. QA: nohayvan=1, window.__hayvan().
+
+## v190 (yalnız Bursa ili)
+- Kullanıcı isteği: Bursa dışındaki tüm iller silindi. Son tüm-Türkiye hali: `pre-bursa-only` dalı (73c0962; etiket gönderimi 403 verdi, dal olarak saklandı).
+- Silinen: 637 bölge dosyası (data/p + data/g), 13 elle camii (İstanbul, Edirne, Ankara, Adana), şehir menüsü. Karo dizini 14142 → 342; genel yol ağı 145613 → 6122 yol.
+- data: 276.7 MB → 19.6 MB; paket (art): ~250 MiB → 24.7 MiB. index.json 233 KB → 6 KB, ov.txt 4.27 MB → 185 KB.
+- Menü artık Bursa ilçeleri: Osmangazi · Heykel (varsayılan), Yıldırım · Emir Sultan, Nilüfer, Mudanya, Gemlik, İnegöl. Harita açılışta Bursa'ya odaklı.
+- Not: fayton (Adalar) kodu ölü durumda kaldı; zararsız, sonra temizlenebilir.

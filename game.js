@@ -5,13 +5,9 @@ addEventListener('unhandledrejection', e => showErr(String(e.reason && (e.reason
 if (typeof DecompressionStream == 'undefined') showErr('Tarayıcın çok eski (iOS 16.4 veya üstü gerekli). Ayarlar → Genel → Yazılım Güncelleme.');
 {
 const $ = id => document.getElementById(id);
-const CITIES = {
-  'İstanbul · Taksim': [41.0369, 28.985], 'İstanbul · Kadıköy': [40.9905, 29.0287], 'İstanbul · Beşiktaş': [41.043, 29.006],
-  'Ankara · Kızılay': [39.9208, 32.8541], 'İzmir · Alsancak': [38.4365, 27.1428], 'Bursa': [40.1885, 29.061],
-  'Antalya': [36.8969, 30.7133], 'Adana': [37.0, 35.3213], 'Konya': [37.8746, 32.4932], 'Gaziantep': [37.0662, 37.3833],
-  'Kayseri': [38.7225, 35.4875], 'Eskişehir': [39.7767, 30.5206], 'Samsun': [41.2867, 36.33], 'Trabzon': [41.0027, 39.7168],
-  'Diyarbakır': [37.9144, 40.2306], 'Erzurum': [39.9043, 41.2679], 'Mersin': [36.8, 34.6333], 'Denizli': [37.7765, 29.0864],
-  'Van': [38.5012, 43.3729], 'Edirne': [41.6771, 26.5557]
+const CITIES = { // v190: oyun yalnız Bursa ili (öbür iller pre-bursa-only dalında)
+  'Osmangazi · Heykel': [40.1885, 29.061], 'Yıldırım · Emir Sultan': [40.1855, 29.0805], 'Nilüfer': [40.2135, 28.984],
+  'Mudanya': [40.3755, 28.884], 'Gemlik': [40.431, 29.158], 'İnegöl': [40.078, 29.513]
 };
 // sınıf: 1 otoyol 2 devlet yolu 3 ana 4 ikincil 5 üçüncül 6 sınıfsız 7 mahalle 8 yaşam 9 servis, 11-15 bağlantılar
 const WID = {1: 15, 2: 13, 3: 11, 4: 9.5, 5: 8, 6: 6.5, 7: 6.5, 8: 5, 9: 4.2, 11: 6, 12: 6, 13: 6, 14: 5.5, 15: 5.5};
@@ -42,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 189;
+window.__qaVersion = 190;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -234,7 +230,7 @@ fetch('data/rel.json').then(r => r.json()).then(j => { REL = j.map(e => ({x: MX(
 let INDEX = null; const bundles = new Map(), pending = new Map();
 { const ver = (/[?&]v=(\d+)/.exec((document.currentScript || {}).src || '') || [])[1] || '0'; // sürüm: bu betiğin adresindeki ?v=
   if ('serviceWorker' in navigator && (location.protocol == 'https:' || location.hostname == 'localhost')) { const reg = () => setTimeout(() => navigator.serviceWorker.register('sw.js?v=' + ver).catch(() => {}), 3000); document.readyState == 'complete' ? reg() : addEventListener('load', reg); } }
-fetch('data/index.json').then(r => { if (!r.ok) throw new Error('dizin ' + r.status); return r.json(); }).then(j => { INDEX = j; $('lst').textContent = 'Hazır: ' + Object.keys(j.sz).length + ' harita dosyası (' + Math.round(Object.values(j.sz).reduce((a, b) => a + b, 0) / 1e6) + ' MB). Türkiye\'nin tamamı.'; $('prog').firstChild.style.width = '100%'; })
+fetch('data/index.json').then(r => { if (!r.ok) throw new Error('dizin ' + r.status); return r.json(); }).then(j => { INDEX = j; $('lst').textContent = 'Hazır: ' + Object.keys(j.sz).length + ' harita dosyası (' + Math.round(Object.values(j.sz).reduce((a, b) => a + b, 0) / 1e6) + ' MB). Bursa ili.'; $('prog').firstChild.style.width = '100%'; })
   .catch(e => showErr('Veri dizini yüklenemedi: ' + e.message));
 async function downloadAll(btn) {
   if (!INDEX || !HAS_CACHE) { btn.textContent = 'Bu tarayıcı desteklemiyor'; return; }
@@ -244,7 +240,7 @@ async function downloadAll(btn) {
   const ids = Object.keys(INDEX.sz), tot = ids.reduce((a, f) => a + INDEX.sz[f], 0); let done = 0, i = 0, fail = 0;
   const work = async () => { while (i < ids.length) { const f = ids[i++]; try { await fetchFile(f, false); if (INDEX.g && INDEX.g[f] != null) await fetchFile('g' + f, false).catch(() => {}); } catch (e) { fail++; } done += INDEX.sz[f]; btn.textContent = '⬇ İndiriliyor… %' + Math.floor(done / tot * 100); } };
   await Promise.all([work(), work(), work()]);
-  btn.textContent = fail ? '⚠ ' + fail + ' dosya inemedi, tekrar dene' : '✔ Türkiye haritası cihazda — bölgeler artık anında açılır'; btn.disabled = !fail;
+  btn.textContent = fail ? '⚠ ' + fail + ' dosya inemedi, tekrar dene' : '✔ Bursa haritası cihazda — bölgeler artık anında açılır'; btn.disabled = !fail;
 }
 function getBundle(k) {
   if (bundles.has(k)) return bundles.get(k);
@@ -527,20 +523,7 @@ function instance(grp, geo, list, colors, part) { // list: [x,y,z,rotY,scale]
 
 // ---------- elle modellenmiş önemli camiler (ölçüler: Vikipedi/Wikidata ve genel mimari bilgiler; u = kıble ekseni, v = yan eksen, m)
 const HAND = [
-  {n: 'Sultanahmet Camii', lat: 41.00539, lon: 28.97682, q: 151, hall: [53, 51, 24], D: 23.5, H: 43, semi: 4, turrets: 4, court: [56, 53], pdomes: 30, mins: [[1, 1, 64, 3], [1, -1, 64, 3], [-1, 1, 64, 3], [-1, -1, 64, 3], [-3.1, 1, 64, 2], [-3.1, -1, 64, 2]]},
-  {n: 'Ayasofya', lat: 41.00833, lon: 28.98, q: 112, hall: [77, 71, 30], D: 31.87, H: 55.6, semi: 2, exedra: 1, buttress: 1, col: '#d9a77c', lead: '#8c949a', mins: [[1.05, 1.05, 60, 1], [1.05, -1.05, 60, 1], [-1.05, 1.05, 60, 1], [-1.05, -1.05, 60, 1]]},
-  {n: 'Selimiye Camii', lat: 41.67806, lon: 26.55944, q: 145, hall: [48, 60, 22], D: 31.2, H: 43.28, semi: 0, cornerSemi: 1, turrets: 8, court: [44, 60], pdomes: 18, mins: [[1, 1, 71, 3], [1, -1, 71, 3], [-1, 1, 71, 3], [-1, -1, 71, 3]]},
-  {n: 'Yeni Cami', lat: 41.01687, lon: 28.97214, q: 151, hall: [41, 41, 20], D: 17.5, H: 36, semi: 4, turrets: 4, court: [40, 40], pdomes: 24, mins: [[-1, 1, 64, 3], [-1, -1, 64, 3]]},
-  {n: 'Çamlıca Camii', lat: 41.0343, lon: 29.0704, q: 155, hall: [72, 72, 30], D: 34, H: 72, semi: 4, turrets: 4, court: [80, 72], pdomes: 30, mins: [[1, 1, 107, 3], [1, -1, 107, 3], [-1, 1, 107, 3], [-1, -1, 107, 3], [-3.2, 1, 90, 2], [-3.2, -1, 90, 2]]},
-  {n: 'Kocatepe Camii', lat: 39.91667, lon: 32.86056, q: 160, hall: [64, 64, 22], D: 25.5, H: 48.5, semi: 4, turrets: 4, court: [50, 64], pdomes: 20, mins: [[1, 1, 88, 3], [1, -1, 88, 3], [-1, 1, 88, 3], [-1, -1, 88, 3]]},
-  {n: 'Fatih Camii', lat: 41.01972, lon: 28.94972, q: 151, hall: [56, 64, 22], D: 26, H: 44, semi: 4, turrets: 4, court: [58, 64], pdomes: 18, mins: [[-1, 1, 60, 2], [-1, -1, 60, 2]]},
-  {n: 'Şehzade Camii', lat: 41.01379, lon: 28.95718, q: 151, hall: [38, 38, 18], D: 19, H: 37, semi: 4, turrets: 4, court: [38, 38], pdomes: 16, mins: [[-1, 1, 56, 2], [-1, -1, 56, 2]]},
-  {n: 'Mihrimah Sultan Camii', lat: 41.02917, lon: 28.93583, q: 151, hall: [26, 26, 27], D: 20, H: 37, semi: 0, turrets: 4, tallTurrets: 1, court: [32, 40], pdomes: 7, mins: [[-1, 1, 51, 1]]},
-  {n: 'Ortaköy Camii', lat: 41.04733, lon: 29.02681, q: 160, hall: [18, 18, 14], D: 12, H: 25, semi: 0, mins: [[-1, 1, 40, 1], [-1, -1, 40, 1]]},
   {n: 'Bursa Ulu Camii', lat: 40.183925, lon: 29.06188, q: 173.5, hall: [60.5, 70.5, 12], grid: [4, 5], gridD: 11.5, lead: '#8a8f94', ribs: 8, plaza: [13, 4.5, 16, 16], drumC: '#b0a898', lantern: [1, 2], park: [-92, -51, -3, 17], parkT: 1, mins: [], minsLL: [[40.1842366, 29.0622243, 45, 2], [40.1841671, 29.0614701, 39, 1]], pad: [125, 200, 40.18352, 29.0619]}, // N2: OSM yolu 26434413 (taban izi, yön 173.5°), minare düğümleri 11809341704/5,
-  {n: 'Sabancı Merkez Camii', lat: 36.99139, lon: 35.33417, q: 172, hall: [70, 70, 26], D: 32, H: 54, semi: 4, turrets: 4, court: [60, 70], pdomes: 26, mins: [[1, 1, 99, 3], [1, -1, 99, 3], [-1, 1, 99, 3], [-1, -1, 99, 3], [-3, 1, 75, 2], [-3, -1, 75, 2]]},
-  {n: 'Eyüp Sultan Camii', lat: 41.04795, lon: 28.93379, q: 151, hall: [32, 32, 18], D: 17.5, H: 31, semi: 0, turrets: 4, court: [35, 45], pdomes: 14, mins: [[-1, 1, 52, 2], [-1, -1, 52, 2]]},
-  {n: 'Üç Şerefeli Cami', lat: 41.67806, lon: 26.5535, q: 145, hall: [26, 64, 16], D: 24, H: 28, semi: 0, side: 1, court: [40, 64], pdomes: 22, mins: [[-2.5, 1, 67, 3], [-2.5, -1, 55, 2], [-1, 1, 45, 1], [-1, -1, 45, 1]]},
   {n: 'Yeşil Camii', lat: 40.18219, lon: 29.07461, q: 155, hall: [40, 30, 14], grid: [2, 1], gridD: 11, col: '#efe8d6', ys: 1, clr: 36, mins: [[-1, 1, 19, 1]]}, // V-30: tek, kısa minare
   {n: 'Yeşil Türbe', lat: 40.18153, lon: 29.07422, q: 155, hall: [21, 21, 14], oct: 10.5, D: 15, H: 25, semi: 0, col: '#3aa6a0', mins: []}, // sekizgen, turkuaz çinili gövde, kurşun kubbe
   {n: 'Emir Sultan Camii', lat: 40.18075, lon: 29.08225, q: 155, hall: [20, 20, 14], D: 16.5, H: 26, semi: 0, turrets: 4, court: [30, 34], pdomes: 12, mins: [[-1, 1, 38, 1], [-1, -1, 38, 1]]},
@@ -2672,7 +2655,7 @@ function mini() {
   g.fillStyle = onFoot ? '#2f7de1' : '#e30a17'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, w / 2 - 9); g.lineTo(w / 2 + 7, w / 2 + 7); g.lineTo(w / 2 - 7, w / 2 + 7); g.closePath(); g.fill(); g.stroke();
 }
 // ---------- büyük harita (genel bakış verisi)
-const OV = new Map(); let ovLoading = false, mapView = {cx: 35, cy: 39, s: 70};
+const OV = new Map(); let ovLoading = false, mapView = {cx: 29.06, cy: 40.19, s: 900};
 const mc = $('mapc');
 function loadOverview() {
   if (ovLoading || !INDEX) return; ovLoading = true;
@@ -2690,7 +2673,7 @@ function drawMap() {
   for (const cls of [3, 13, 2, 12, 1, 11]) { g.strokeStyle = cls % 10 == 1 ? '#ff8a3d' : cls % 10 == 2 ? '#ffd23f' : '#c9d6dc'; g.lineWidth = cls % 10 == 3 ? 0.8 : 1.6; g.beginPath();
     for (const roads of OV.values()) for (const r of roads) { if (r.cls != cls) continue; r.pts.forEach((p, i) => { const [x, y] = mproj(p[0], p[1], W, H); i ? g.lineTo(x, y) : g.moveTo(x, y); }); } g.stroke(); }
   g.font = '800 15px Saira Condensed'; g.textAlign = 'center';
-  for (const [n, [la, lo]] of Object.entries(CITIES)) { if (n.includes('·') && !n.endsWith('Taksim') && !n.endsWith('Kızılay') && !n.endsWith('Alsancak')) continue; const [x, y] = mproj(lo, la, W, H); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); g.fillText(n.split(' ·')[0], x, y - 8); }
+  for (const [n, [la, lo]] of Object.entries(CITIES)) { const [x, y] = mproj(lo, la, W, H); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); g.fillText(n.split(' ·')[0], x, y - 8); }
   if (mapView.s > 2500) { g.strokeStyle = '#8fa4ae'; g.lineWidth = 1.2; g.beginPath(); for (const t of tiles.values()) for (const sg of t.segs) { const [x0, y0] = mproj(iMX(sg[0]), iMZ(sg[1]), W, H), [x1, y1] = mproj(iMX(sg[2]), iMZ(sg[3]), W, H); g.moveTo(x0, y0); g.lineTo(x1, y1); } g.stroke(); }
   if (mapView.s > 1200) for (const [kk, col, lw] of [[7, '#b9a6ff', 1.6], [13, '#e30a17', 2.4], [8, '#e30a17', 2.4], [9, '#ff7b29', 2], [10, '#2fb54a', 2], [11, '#ffffff', 4], [12, '#d9c56a', 1.4]]) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(kk == 13 ? [6, 4] : []); g.beginPath();
     for (const t of tiles.values()) for (const [k, ps] of t.rails || []) { if (k != kk) continue; ps.forEach((p, i) => { const [x, y] = mproj(iMX(p[0]), iMZ(p[1]), W, H); i ? g.lineTo(x, y) : g.moveTo(x, y); }); } g.stroke(); } g.setLineDash([]);
