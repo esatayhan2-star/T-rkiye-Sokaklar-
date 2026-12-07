@@ -636,3 +636,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Hata: bina döngüsü iki geçişte çalışıyor, yuvarlatma yalnız ilkinde uygulanıp duvarlar keskin kalıyordu → yuvarlatılmış taban b._rp'de saklanıp her geçişte kullanılıyor. Artık gövde gerçekten yuvarlak.
 - R ≤ 7,2 birim (~5,5 m), 10 parçalı yay; yalnız Altıparmak Cd'ye bakan köşeler (14); yay üzerinde pencere doğramaları + duvar payeleri.
 - Açık: zemin kat köşe camı düz koyu (doğrama yok); tek karo / 29.0500–29.0568.
+
+## v167 (V-28b)
+- Yuvarlak köşe balkonları yaya kırpıldı (dilim geometri); köşelerin ~yarısında dolu parapet yerine siyah korkuluk; ~1/3 köşe pahlı + cumbalı; kapsam 29.0490–29.0580, karo kısıtı yok.
+- Koza Han park kapısı kamerayla doğrulandı (cam 40.18395,29.06361,0,2.2).
+- Açık: aynı karede meydan çerçeve bandı kesik kesik ve açık renkli parçalar halinde görünüyor; pahlı köşe hiçbir karede doğrulanmadı; komşu karolar çekilmedi.
