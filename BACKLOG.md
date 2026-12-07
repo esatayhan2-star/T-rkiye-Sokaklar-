@@ -687,3 +687,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v176
 - Altıparmak: eğri köşe balkonları iki cephede ~3,5 m düz balkon olarak devam ediyor (parapet/korkuluk türü köşeyle aynı).
 - Yeşil temel görüntü (kod değişmedi): cam=40.18200,29.07450,0,35 (snap'siz) ve cam=40.18250,29.07450,0,2.2. Yeşil Cami genel cami şablonu: düz gri çatı levhası, tek kubbe, iki ince minare; türbe ayırt edilmiyor; çevre 2–3 katlı kiremit çatılı evler.
+
+## v177 (V-30 Yeşil Türbe, ilk geçiş)
+- 40.18141,29.07488'deki sekizgen taban (tür 15, alan 309) artık el modeli: taş platform + mermer basamaklar, turkuaz çini gövde, mermer köşe payeleri ve saçak, her yüzde mermer çerçeveli pano + parmaklıklı alt pencere + üst pencere, kuzey yüzde mermer taç kapı (koyu niş, kapı), soluk turkuaz kasnak, kurşun külah, alem; çevrede servi/şimşir (prop), önde gri taş levha + drenaj şeridi + kısa aydınlatma babaları. `noyesil=1` kapatır.
+- Açık: sivri kemer biçimleri yok (dikdörtgen panolar); çini tonu referanstan koyu mavi; üst kısım (kasnak/külah) karede görülmedi; taç kapı yönü "kuzey" varsayımı; meydan levhası çimin üstünde düz bir dikdörtgen; Yeşil Cami ve evler sırası başlanmadı.
