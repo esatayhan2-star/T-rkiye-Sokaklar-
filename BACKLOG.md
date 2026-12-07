@@ -475,3 +475,5 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v104
 - G4b (ilk adım): Bursa merkezinde kamera çevresi 60 m içindeki düz cepheli binaların üst kat pencerelerine örneklenmiş (instanced) geometri — dışa taşan denizlik, iki söve, lento, orta kayıt ve girinti gölgesi; doku ızgarasıyla hizalı (3,5 m aks × 3 m kat). Havuz 2×900 (mobil 2×350), 350 ms'de bir güncellenir.
 - Kapsam dışı: balkonlu cephe tipi (1), zemin kat vitrinleri, cami/AVM/elle yapılmış binalar; cam gerçekten içeri girmiyor (duvar kesilmedi), girinti gölgeyle taklit ediliyor. fps gerçek cihazda ölçülmedi.
+
+- v130: Veled-i Saray Camii çevresi yollara ve tabliye kenarına kadar toprak/çim avlu (1.515 m²), dış kenarda alçak taş duvar + kapı babaları (`noavlu=1` kapatır, dbg: ZEB AVLU).
