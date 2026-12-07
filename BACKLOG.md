@@ -654,3 +654,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v170 (V-29 stadyum, ilk kabuk)
 - 40.21078,29.00947 delikli dev taban (yarı eksen 115×142 birim, delik 48×61) artık apartman değil: eğik oval kabuk (koyu yeşil/gri-beyaz çapraz bantlar, 42 birim), halka çatı, iki kademeli tribün + ara kat bandı, gerçek ölçülü çizgili saha + çizgiler + kaleler, gri meydan, 8 turnike kapısı (yazısız), 16 aydınlatma direği. `nostad=1` kapatır. Marka/logo/yazı yok.
 - Açık: iç (tribün/saha) hiçbir karede doğrulanmadı — QA kamerası en yakın yola yapışıyor; otopark eklenmedi (denenen yer yol ve binalarla çakıştı); meydan halkası komşu binaların ve yolların altına/üstüne taşabilir; kabuk bantları basamaklı, dalgalı değil.
+
+## v171 (V-29b)
+- Stadyum çanağı ve meydanındaki ağaçlar ağaç örgüsünden önce eleniyor (önceki eleme geç kalıyordu). İç görünüm doğrulandı: cam=40.21150,29.00947,180,34 (snap'siz).
+- Not: QA kamerası yalnız snap=1 ile yola yapışır; iç mekân/çanak kareleri snap'siz çekilmeli.
+- Açık: otopark yok; meydan halkası komşu yapı/yollarla çakışabilir; içeri yürünemiyor.

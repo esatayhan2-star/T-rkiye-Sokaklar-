@@ -42,7 +42,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 170;
+window.__qaVersion = 171;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -1227,6 +1227,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
         if (h3 < .3 && nw2 < 12) { trees.push([p[0], p[1], .9 + h1 * .35, h2 < .6 ? 'P' : 'C']); nw2++; } else if (ns < 30) { const r = .55 + h3 * .5, y = hl(p[0], p[1]); MQ0.push([SP(r), h1 < .5 ? '#3d5a2e' : '#4a6a34', p[0], y + r * .55, p[1]], [SP(r * .7), '#35502a', p[0] + r * .6, y + r * .4, p[1] + r * .3]); ns++; } }
       let nb = 0, acc = 6; for (const pl of PL) { const ps = densify(pl, 1); for (let i = 1; i < ps.length; i++) { acc += Math.hypot(ps[i][0] - ps[i - 1][0], ps[i][1] - ps[i - 1][1]); if (acc < 22 || !pip(PKP, ps[i][0], ps[i][1])) continue; acc = 0; const tx = ps[i][0] - ps[i - 1][0], tz = ps[i][1] - ps[i - 1][1], l = Math.hypot(tx, tz) || 1, sd = nb & 1 ? 1 : -1; KERB.push([ps[i][0] - tz / l * sd * 1.9, ps[i][1] + tx / l * sd * 1.9, tx / l * sd, tz / l * sd, 3]); nb++; } }
       if (QA.dbg) console.log('ZEB PARK patika', PL.length, 'merdiven', SL.length, 'ağaç', nt, '+', nw2, 'çalı', ns, 'bank', nb, 'üçgen', PI.length / 3); } }
+  if (QA.nostad != '1') { const sx = MX(29.00947) - ax, sz = MZ(40.21078) - az; if (Math.abs(sx) < 6000 && Math.abs(sz) < 6000) for (let i = trees.length - 1; i >= 0; i--) { const dx = (trees[i][0] - sx) / 140, dz = (trees[i][1] - sz) / 172; if (dx * dx + dz * dz < 1) trees.splice(i, 1); } } // V-29: stadyum çanağı ve meydanında ağaç yok
   if (trees.length) { // tür: S sokak, R sıra, P park, F yaprak orman, C iğne yapraklı, M karışık, Y palmiye, Z servi
     if (tile.cumB) for (let i = trees.length - 1; i >= 0; i--) if (tile.cumB.some(H => Math.hypot(H[0] - trees[i][0], H[1] - trees[i][1]) < 7.5)) trees.splice(i, 1); /* V-6: cumbalı sıranın içinde ağaç olmaz */
     const TL = {}; trees.forEach(t => { const h = hash(t[0] * 7 | 0, t[1] * 3 | 0); let k;
