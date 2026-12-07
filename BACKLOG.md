@@ -706,3 +706,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v180 (V-31 Yeşil ahşap ev sırası)
 - Türbe çevresinde ~130 m içindeki küçük yapılar: 2 kat, sarı/yeşil/kırmızı cephe, kahverengi köşe dikmesi ve kat kuşağı, geniş saçak, çiçeklikler.
 - Açık: hediyelik dükkânlar ve uydurma tabelalar yok, pişmiş toprak ön avlular yok; çiçeklikler pencerelere hizalı değil; evler OSM'de olmayan üretilmiş dolgu binalar (gerçek parsellere oturmuyor).
+
+## v181 (Yeşil takip düzeltmeleri)
+- Çeşme suyu koyu gri-yeşil (#3d5a58) (genel çeşme prototipi; Havuzlu Park zaten koyuydu).
+- Türbe: çini bir ton daha açık, kasnak üstünde kurşun kubbe; "gri oval" aslında yamaçta havada kalan platformun altıydı: platform zemine iner, merdiven zemine kadar uzar; çevrede gri taş levha halka.
+- Açık: merdiven kapı yüzünün normaline göre hafif batıya dönük, karo yol ise tam kuzeye gidiyor (hizasız).
