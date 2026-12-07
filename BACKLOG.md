@@ -645,3 +645,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v168
 - Köşe vitrin camında açık renkli doğramalar + ortada kapı; köşe testinde servis yolları (sınıf 9) da sayılıyor.
 - Açık: c2 (40.18962,29.05365,45) sağdaki bina hâlâ keskin olabilir — neden kesin bulunmadı (dbg 'yok' kaydı o bina için çıkmadı: muhtemelen ov/flat ya da komşuya bitişik sayıldı). Eğri balkonlar düz balkonlarla birleşmiyor. Altıparmak yükleme süresi yeniden ölçülmedi.
+
+## v169
+- Koza Han önü: çerçeve bandı han çevresinde (80 birim) kaldırıldı; yaya sokağı kenar/enine bantları açık meydanda (açıklık > 5,2) çizilmiyor, renk #7f7969, 2 cm.
+- Açık: han kapısı önünde iki küçük krem bant ucu kaldı.
+- Sıradaki: stadyum (nostad=1 anahtarı ile genel kabuk).
