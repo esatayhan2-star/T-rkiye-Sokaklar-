@@ -42,7 +42,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 141;
+window.__qaVersion = 142;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); im.visible = Math.hypot(_bv.x - cam.position.x, _bv.z - cam.position.z) < 520; } }, 350); // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 if (!MOBILE && !/[?&]noshadow=1/.test(location.search)) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -170; sc.right = sc.top = 170; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; S.add(sun.target);
@@ -1873,12 +1873,13 @@ function makeCar(color, type, o) { const g = Cars.make(type || 'atmaca', color, 
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(t.W + .6, t.L + .6), new THREE.MeshBasicMaterial({map: softShadow, transparent: true, opacity: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4})); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.06; g.add(sh); return g; }
 // G6: kaldırım kenarına park etmiş arabalar: oyuncunun çevresindeki en yakın yuvalar için küçük bir havuz (yuvalar karoda sabit, araba tipi yuvaya bağlı)
 const KP = new Map(), KP_MAX = MOBILE ? 6 : 14;
+const busCol = (x, z) => { const lo = iMX(x), la = iMZ(z); return lo > 28.75 && lo < 29.45 && la > 40.05 && la < 40.42 ? '#f2c21a' : null; }; /* V-20: Bursa'da belediye otobüsü sarı */
 function kerbCars() { if (!place || typeof P == 'undefined') return; const near = [];
   for (const t of tiles.values()) if (t.parkS) for (const s of t.parkS) { const d = Math.hypot(s[0] - P.x, s[1] - P.z); if (d < (s[4] ? 170 : 130)) near.push([s[4] ? d * .4 : d, s]); }
   near.sort((a, b) => a[0] - b[0]); const want = new Map(); for (const [d, s] of near.slice(0, KP_MAX)) want.set(Math.round(s[0]) + '_' + Math.round(s[1]), s);
   for (const [k, c] of KP) if (!want.has(k)) { S.remove(c.m); c.m.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); KP.delete(k); }
   let made = 0; for (const [k, s] of want) if (!KP.has(k) && made < 2) { made++; const W = CAR_W.reduce((a, c) => a + c[1], 0); let n = s[3] * 2 * W % W, type = 'atmaca'; for (const [t, w] of CAR_W) if ((n -= w) < 0) { type = t; break; } if (s[4]) type = s[4];
-    const m = makeCar(s[4] ? null : Cars.COLORS[Math.floor(s[3] * 977 % Cars.COLORS.length)], type); S.add(m); KP.set(k, {m, x: s[0], z: s[1], h: s[2], y: H(s[0], s[1]) + .2, bus: !!s[4]}); } }
+    const m = makeCar(s[4] ? (s[4] == 'otobus' ? busCol(s[0], s[1]) : null) : Cars.COLORS[Math.floor(s[3] * 977 % Cars.COLORS.length)], type); S.add(m); KP.set(k, {m, x: s[0], z: s[1], h: s[2], y: H(s[0], s[1]) + .2, bus: !!s[4]}); } }
 setInterval(kerbCars, 600);
 // G4b: yakın pencere geometrisi havuzu (LOD0, 60 m). Doku düz kalır; üstüne dışa taşan denizlik, söveler, lento ve girinti gölgesi örneklenir.
 const WING = [[1.64, 1.69], [1.64, 1.69], [2.52, 1.45]].map(([w, h]) => proto([[BX(w + .4, .08, .34), '#bdb8a9', 0, -h / 2 - .1, .17], [BX(w + .4, .04, .36), '#807c72', 0, -h / 2 - .16, .18], [BX(w + .3, .15, .2), '#c9c4b6', 0, h / 2 + .11, .1], [BX(w + .3, .03, .22), '#8a867b', 0, h / 2 + .02, .11], [BX(.12, h + .1, .16), '#d6d2c5', -(w / 2 + .06), 0, .08], [BX(.12, h + .1, .16), '#d6d2c5', w / 2 + .06, 0, .08], [BX(w, .16, .02), '#141b21', 0, h / 2 - .08, .012], [BX(.11, h - .16, .02), '#1c252d', -(w / 2 - .055), -.08, .012], [BX(.05, h, .05), '#f1efe8', 0, 0, .03]])); /* G4b: denizlik ve lento daha çıkıntılı ve koyu */
@@ -1890,7 +1891,7 @@ function winLOD() { if (typeof P == 'undefined' || !tiles.size) return; const cx
   window.__winN = near.map(L => L.length); }
 setInterval(winLOD, 350);
 function randomCar(cls) { { const q = Math.random(); // toplu taşıma: geniş yolda otobüs, her yolda dolmuş/minibüs/servis
-    if (q < .05 && cls <= 5) return [makeCar(null, 'otobus'), 0]; if (q < .11) return [makeCar(null, 'dolmus'), 0]; if (q < .15) return [makeCar(null, 'serce'), 0]; if (q < .18 && cls <= 6) return [makeCar(null, 'servis'), 0]; }
+    if (q < .05 && cls <= 5) return [makeCar(busCol(P.x, P.z), 'otobus'), 0]; if (q < .11) return [makeCar(null, 'dolmus'), 0]; if (q < .15) return [makeCar(null, 'serce'), 0]; if (q < .18 && cls <= 6) return [makeCar(null, 'servis'), 0]; }
   let n = Math.random() * CAR_W.reduce((s, c) => s + c[1], 0), type = 'atmaca'; for (const [t, w] of CAR_W) if ((n -= w) < 0) { type = t; break; }
   const r = Math.random(); if (r < .07) return [makeCar(null, Math.random() < .5 ? 'yaban' : 'dogu', {polis: 1}), 1]; if (r < .27) return [makeCar(null, ['yaban', 'turna', 'dogu', 'yaban'][Math.floor(Math.random() * 4)], {taksi: 1}), 0]; if (r < .39 && Cars.TYPES.panelvan) return [makeCar('#f4f4f0', 'panelvan'), 0]; if (r < .5) return [makeCar(['#1c1f24', '#2a2d33', '#3a3f47', '#20262e'][Math.floor(Math.random() * 4)], ['yaban', 'dogu', 'turna'][Math.floor(Math.random() * 3)]), 0]; // D3: çok taksi, beyaz hafif ticari, koyu sedan
   return [makeCar(null, type), 0]; }
