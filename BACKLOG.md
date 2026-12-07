@@ -791,3 +791,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 
 ## v198 (kaldırımsız sokakta park)
 - Kaldırımsız (rd.sw yok), sınıf 5–8, w ≥ 6, tramvaysız yollarda tek yanda taşıt yolunda park (%72 doluluk, kavşak ağzında yok). Not: kentsel karolarda 3–8 sınıf yolların hepsine kaldırım üretildiği için bu kural çoğunlukla kent dışı/seyrek karolarda devreye girer ve yalnız merkez donatı alanında (4,5 km) çalışır.
+
+## v199 (Teleferik — Teferrüç)
+- OSM'den (yerel turkey.osm.pbf; Overpass erişilemedi): istasyon "Bursa Teleferik - Teferrüç" 40.17115,29.08330; hat "Bursa Teferrüç-Kurbağakaya Uludağ Teleferiği" (cable_car) Teferrüç → Kadıyayla → Sarıalan, 23 nokta (60 birimden yakın ara noktalar birleştirildi).
+- Alt istasyon elle: cam duvarlı çelik salon, eğik çatı, giriş saçağı, bullwheel kulübesi, taş meydan, bırakma cebi babaları, küçük otopark, lambalar; OSM gri kutu bastırıldı; 60 birim içinde ağaç yok.
+- Hat: her ara noktada kafes görünümlü konik direk + travers (18 birim), iki halat (±2,5); 8 jenerik kabin (kırmızı-beyaz, yazısız) 5 birim/sn gidip gelir (çıkış bir halatta, iniş öbüründe). QA: notlf=1.
+- Sınır: sürüş yok; kabinler sadece oyuncu 2,6 km içindeyken; direkler kafes değil konik; istasyon çatısı sade.
