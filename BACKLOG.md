@@ -767,3 +767,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - afcm Tree_1/Tree_2 (palmiyeye benzeyen) "broad" varyantlarından çıkarıldı; broad artık 3 varyant (meşe, at kestanesi, polyone 01). afcm çam ve servi kaldı.
 - Sereib ağaçlarında yaprak kartlarının %55'i kalıyor (önce %30), büyütme 1,2 (önce 1,45): daha dolu, daha az "yelpaze".
 - agac.json ?v=3 (396 KiB).
+
+## v193 (park: her yerde taşıt yolunda)
+- Veride parking:lane etiketi yok (çıkarım betikleri okumuyor) → kaldırıma yarım çıkma kaldırıldı; park eden araç her yerde taşıt yolunda (rd.w/2-1.6). 7 birimden dar yollarda kenar parkı yok.
+- Not: Yeşil'deki dar sokakta artık park eden araç yok.

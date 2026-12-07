@@ -38,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 192;
+window.__qaVersion = 193;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -939,7 +939,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       const pkS = r[0] >= 5 && hash(ri, 7) < .8 ? (hash(ri, 9) < .5 ? 1 : -1) : 0; let seg = 1; for (let s = 9, n = 0; s < acc - 9; s += 7, n++) { if (jd.some(d => Math.abs(d - s) < 11)) continue; while (seg < pts.length - 1 && cum[seg] < s) seg++;
         const a = pts[seg - 1], b = pts[seg], L = cum[seg] - cum[seg - 1] || 1, t = (s - cum[seg - 1]) / L, cx = a[0] + (b[0] - a[0]) * t, cz = a[1] + (b[1] - a[1]) * t, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
         for (const sd of [1, -1]) { const h = hash(ri * 31 + n, sd + 2); let kind = -1, off = rd.w / 2 + .6;
-          if (sd == pkS) { if (h < .5) { const yz = Math.hypot(cx + ax - MX(29.0747), cz + az - MZ(40.1818)) < 260, ko = yz ? rd.w / 2 - 1.6 : rd.w / 2 + .1, x = cx + nx * sd * ko, z = cz + nz * sd * ko; /* v191: Yeşil'de dükkân önü: araç tamamen taşıt yolunda */ if (x >= tb[0] && x < tb[2] && z >= tb[1] && z < tb[3] && !inH(x, z)) (tile.parkS = tile.parkS || []).push([x + ax, z + az, Math.atan2((b[0] - a[0]) * sd, -(b[1] - a[1]) * sd), h]); } continue; } // G6: kaldırıma yarım çıkmış park etmiş araba yuvası (bu yanda donatı yok)
+          if (sd == pkS) { if (h < .5 && rd.w >= 7) { const ko = rd.w / 2 - 1.6, /* v193: araç her yerde tamamen taşıt yolunda (veride parking:lane yok); dar sokakta park yok */ x = cx + nx * sd * ko, z = cz + nz * sd * ko;  if (x >= tb[0] && x < tb[2] && z >= tb[1] && z < tb[3] && !inH(x, z)) (tile.parkS = tile.parkS || []).push([x + ax, z + az, Math.atan2((b[0] - a[0]) * sd, -(b[1] - a[1]) * sd), h]); } continue; } // G6: kaldırıma yarım çıkmış park etmiş araba yuvası (bu yanda donatı yok)
           if (n % 4 == 0) { if ((n / 4 & 1 ? 1 : -1) == sd) kind = 0; } else if (n % 4 == 2) { if (r[0] <= 6 || h < .4) kind = 1; } else if (n % 8 == 1) { if (h < .45) kind = 2; else if (h > .78) kind = 4; } else if (n % 8 == 5 && h < .4) { kind = 3; off = rd.w / 2 + rd.sw - .45; }
           if (kind < 0) continue; const x = cx + nx * sd * off, z = cz + nz * sd * off; if (x < tb[0] || x >= tb[2] || z < tb[1] || z >= tb[3] || inH(x, z) || inCep(x, z)) continue; KERB.push([x, z, -nx * sd, -nz * sd, kind, h, rd.w]); } } }
     { // v149: başka bir yolun taşıt yoluna (şerit çizgisine) düşen donatı atılır: yol kenarına 0,5 m'den yakın hiçbir şey kalmaz
