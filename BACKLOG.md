@@ -517,3 +517,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Setbaşı Köprüsü doğal kotta tabliye, taş kaldırım, siyah demir korkuluk, bayrak dizisi. Irgandı Köprüsü yaya yolu olarak eklendi: taş kemer, iki sıra kiremit çatılı dükkân, uçlarda taş kapı.
 - Vadi sık yapraklı ağaçla dolu; kenarda yeşil demir çit; çevre yollarda çınar; taksi durağı (3 taksi + ahşap kulübe); cumbalı ahşap yapı; iki kafe terası.
 - Eksik: katlı otopark (sarı-siyah bant) yok; 40.18183,29.07236 konumunda çınar/kulübe görüntüde doğrulanamadı; Irgandı girişindeki sahanlık basamak yapıyor; vadideki OSM binaları vadi tabanına oturabilir.
+
+## v145
+- Önbellek: v144 iki kez aynı ?v etiketiyle gönderilmişti; sürüm 145'e çıkarıldı.
+- Irgandı: yuvarlak kemerli taş kapı, basamaklı taş sahanlık, dükkânlar altta taş kemerli göz + üstte ahşap kat ve küçük pencereler.
+- Setbaşı Köprüsü çevresi (~300 m, Yeşil eski mahallesi hariç): şehir merkezi dokusu, 5–8 kat, düz gri çatı; yamaç/eski mahalle evi dolgusu yok.
