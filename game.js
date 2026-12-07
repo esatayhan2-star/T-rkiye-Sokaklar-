@@ -38,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 203;
+window.__qaVersion = 204;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -1324,19 +1324,22 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   if (QA.notlf != '1') { /* v199: teleferik — Teferrüç alt istasyonu (cam-çelik salon, eğik çatı, meydan, bırakma cebi, küçük otopark) + iki halat, kafes direkler */
     const P = TLF.P.map(p => [p[0] - ax, p[1] - az]), TOP = 18;
     const [sx, sz] = [TLF.st[0] - ax, TLF.st[1] - az]; if (HTin(sx, sz)) { const dx0 = P[1][0] - P[0][0], dz0 = P[1][1] - P[0][1], l0 = Math.hypot(dx0, dz0), ux = dx0 / l0, uz = dz0 / l0, ry = Math.atan2(ux, uz), gy = hl(sx, sz), W = (u, v) => [sx + ux * u + uz * v, sz + uz * u - ux * v], Q = (g, c, u, y, v, rx) => { const [x, z] = W(u, v); MQ0.push([g, c, x, gy + y, z, rx || 0, 0, ry]); };
-      Q(BX(30, .5, 46), '#d9d4c8', 0, .25, -6); /* taban + meydan */ Q(BX(34, .3, 30), '#c9c2b4', 0, .15, -34);
-      for (const [u, v] of [[-10, 0], [10, 0], [-10, -14], [10, -14], [-10, 14], [10, 14], [0, 14], [0, -14]]) Q(BX(.5, 10, .5), '#5b6168', u, 5.5, v); /* çelik dikmeler */
-      Q(BX(20, 8.6, .15), '#5d7f95', 0, 4.8, -14); Q(BX(20, 8.6, .15), '#5d7f95', 0, 4.8, 14); Q(BX(.15, 8.6, 28), '#6a8ca2', -10, 4.8, 0); Q(BX(.15, 8.6, 28), '#6a8ca2', 10, 4.8, 0); /* cam duvarlar */
-      for (let y = 2.6; y < 9; y += 3) { Q(BX(20.2, .18, .3), '#4b5157', 0, y, -14.05); Q(BX(.3, .18, 28.2), '#4b5157', -10.05, y, 0); Q(BX(.3, .18, 28.2), '#4b5157', 10.05, y, 0); }
-      Q(BX(23, .45, 34), '#8e959b', 0, 10.4, 1, -.14); Q(BX(23.4, .2, 34.4), '#c7ccd0', 0, 10.7, 1, -.14); /* eğik çatı */
+      Q(BX(30, .5, 46), '#d9d4c8', 0, .25, -6); /* taban + meydan */ for (let u = -30; u <= 30; u += 4) for (let v = -66; v <= -16; v += 4) { const [x, z] = W(u, v), [x1, z1] = W(u + 2, v), [x2, z2] = W(u, v + 2), y0 = hl(x, z), rx = -Math.atan2(hl(x1, z1) - y0, 2), rz = Math.atan2(hl(x2, z2) - y0, 2); MQ0.push([BX(4.06, .4, 4.06), (u / 4 & 3) == 0 ? '#98938a' : '#a29d94', x, y0 + .1, z, rx, rz, ry]); } /* geniş taş meydan: araziyi izleyen 8'lik levhalar */ Q(BX(21, 8, 29), '#b9b4aa', 0, -3.8, 0); /* eğimde beton kaide */
+      for (const [u, v] of [[-10, 0], [10, 0], [-10, -14], [10, -14], [-10, 14], [10, 14], [0, 14], [0, -14]]) Q(BX(.5, 16, .5), '#5b6168', u, 8.5, v); /* çelik dikmeler (iki katlı) */ Q(BX(20.4, .45, 28.4), '#9aa0a5', 0, 7.6, 0); /* ara kat döşemesi */
+      Q(BX(20, 14.6, .15), '#5d7f95', 0, 7.8, -14); Q(BX(20, 14.6, .15), '#5d7f95', 0, 7.8, 14); Q(BX(.15, 14.6, 28), '#6a8ca2', -10, 7.8, 0); Q(BX(.15, 14.6, 28), '#6a8ca2', 10, 7.8, 0); /* cam duvarlar */
+      for (let y = 2.6; y < 15; y += 3) { Q(BX(20.2, .18, .3), '#4b5157', 0, y, -14.05); Q(BX(.3, .18, 28.2), '#4b5157', -10.05, y, 0); Q(BX(.3, .18, 28.2), '#4b5157', 10.05, y, 0); }
+      Q(BX(23, .45, 34), '#8e959b', 0, 16.4, 1, -.14); Q(BX(23.4, .2, 34.4), '#c7ccd0', 0, 16.7, 1, -.14); /* eğik çatı */
       Q(BX(8, .3, 5), '#8e959b', 0, 4.2, -17, 0); Q(BX(.3, 4, .3), '#5b6168', -3.6, 2, -19.2); Q(BX(.3, 4, .3), '#5b6168', 3.6, 2, -19.2); /* giriş saçağı */
-      Q(BX(14, 6, 6), '#d6d9dc', 0, 3.5, 12.5); Q(CY(2.4, 2.4, 1, 16), '#3b4046', 0, 7.2, 13.5, Math.PI / 2); /* bullwheel kulübesi */
+      Q(BX(14, 5, 6), '#d6d9dc', 0, 10.5, 12.5); Q(CY(2.4, 2.4, 1, 16), '#3b4046', 0, 13.6, 13.5, Math.PI / 2); /* bullwheel kulübesi */
       for (let k = -2; k <= 2; k++) Q(BX(.5, .05, 5), '#f2f2f2', -14 + k * 3, .32, -36); Q(BX(16, .06, 12), '#4c4f53', -12, .31, -38); /* otopark */
       for (let k = 0; k < 6; k++) Q(CY(.15, .15, .9, 6), '#4a4f55', 6 + k * 1.6, .6, -26); /* bırakma cebi babaları */
       for (const u of [-12, 12]) for (const v of [-28, -40]) { Q(CY(.12, .12, 5, 6), '#3f4549', u, 2.5, v); Q(BX(1.2, .25, .4), '#3f4549', u, 5, v); } }
-    const tops = P.map((p, i) => (i == 0 ? 7.5 : TOP) + hl(p[0], p[1])), on = (x, z) => HTin(x, z);
+    const tops = P.map((p, i) => (i == 0 ? 13.5 : TOP) + hl(p[0], p[1])), on = (x, z) => HTin(x, z);
     for (let i = 1; i < P.length; i++) { const [x, z] = P[i], [x0, z0] = P[i - 1], dx = x - x0, dz = z - z0, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, ry = Math.atan2(ux, uz);
-      if (on(x, z) && i < P.length - 1) { const g = hl(x, z); MQ0.push([CY(.55, 1.5, TOP, 4), '#8c9399', x, g + TOP / 2, z, 0, 0, ry + Math.PI / 4], [BX(8, .5, .7), '#7d848a', x, g + TOP - .2, z, 0, 0, ry], [BX(.3, TOP * .9, .3), '#6f767c', x, g + TOP * .45, z, 0, .12, ry]); }
+      if (on(x, z) && i < P.length - 1) { const g = hl(x, z); const c = Math.cos(ry), sn = Math.sin(ry), at = (a, b2, y) => [x + a * c + b2 * sn, z - a * sn + b2 * c, g + y], B0 = 1.8, B1 = .45, w = y => B0 + (B1 - B0) * y / TOP, tl = Math.atan((B0 - B1) / TOP), K = '#7f878d'; /* v204: kafes direk: 4 eğik ayak + kuşaklar + çaprazlar */
+        for (const sa of [-1, 1]) for (const sb of [-1, 1]) { const [px, pz] = at(sa * (B0 + B1) / 2, sb * (B0 + B1) / 2, 0); MQ0.push([BX(.22, TOP / Math.cos(tl), .22), K, px, g + TOP / 2, pz, -sb * tl, sa * tl, ry]); }
+        for (let y = 2; y < TOP - .5; y += 2.6) { const h = w(y), h2 = w(Math.min(TOP, y + 2.6)), dl = Math.hypot(2 * (h + h2) / 2, 2.6); for (const [ea, eb] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const [px, pz] = at(ea * h, eb * h, y); MQ0.push([BX(ea ? .12 : 2 * h, .12, ea ? 2 * h : .12), K, px, g + y, pz, 0, 0, ry]); const [qx, qz] = at(ea * (h + h2) / 2, eb * (h + h2) / 2, y + 1.3); MQ0.push([BX(ea ? .08 : dl, .08, ea ? dl : .08), '#8a9297', qx, g + y + 1.3, qz, ea ? Math.atan2(2.6, 2 * h) * (y % 5.2 < 2.6 ? 1 : -1) : 0, ea ? 0 : Math.atan2(2.6, 2 * h) * (y % 5.2 < 2.6 ? 1 : -1), ry]); } }
+        MQ0.push([BX(8, .5, .7), '#6f777d', x, g + TOP - .2, z, 0, 0, ry], [BX(1.4, .6, 1.4), '#6f777d', x, g + TOP - .6, z, 0, 0, ry]); }
       if (!on(x0, z0) && !on(x, z)) continue; const dy = tops[i] - tops[i - 1], pitch = Math.atan2(dy, L), len = Math.hypot(L, dy);
       for (const o of [-2.5, 2.5]) MQ0.push([BX(.1, .1, len), '#2a2c2e', (x + x0) / 2 + uz * o, (tops[i] + tops[i - 1]) / 2 - .4, (z + z0) / 2 - ux * o, -pitch, 0, ry]); } }
   const CWm = new Map(), OVB = new Map(), OVU = [], PHQ = [], PHB = []; { const CT = CEPHE.filter(o => HTin(o.x - ax, o.z - az)); // fotoğraf cepheleri: her fotoğraf için en yakın (≤45 m, ≥5 m uzunlukta) duvar
