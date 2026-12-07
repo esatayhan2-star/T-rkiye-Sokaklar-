@@ -650,3 +650,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Koza Han önü: çerçeve bandı han çevresinde (80 birim) kaldırıldı; yaya sokağı kenar/enine bantları açık meydanda (açıklık > 5,2) çizilmiyor, renk #7f7969, 2 cm.
 - Açık: han kapısı önünde iki küçük krem bant ucu kaldı.
 - Sıradaki: stadyum (nostad=1 anahtarı ile genel kabuk).
+
+## v170 (V-29 stadyum, ilk kabuk)
+- 40.21078,29.00947 delikli dev taban (yarı eksen 115×142 birim, delik 48×61) artık apartman değil: eğik oval kabuk (koyu yeşil/gri-beyaz çapraz bantlar, 42 birim), halka çatı, iki kademeli tribün + ara kat bandı, gerçek ölçülü çizgili saha + çizgiler + kaleler, gri meydan, 8 turnike kapısı (yazısız), 16 aydınlatma direği. `nostad=1` kapatır. Marka/logo/yazı yok.
+- Açık: iç (tribün/saha) hiçbir karede doğrulanmadı — QA kamerası en yakın yola yapışıyor; otopark eklenmedi (denenen yer yol ve binalarla çakıştı); meydan halkası komşu binaların ve yolların altına/üstüne taşabilir; kabuk bantları basamaklı, dalgalı değil.
