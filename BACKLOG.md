@@ -725,3 +725,6 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Kaynak: (1) Heykel meydanında elle konmuş 2 palmiye (V-13 listesi, 'Y') → çınar; (2) OSM ağaç noktalarında taxon/species palm/phoenix/washingtonia/trachycarpus/chamaerops/hurma ise 'Y' → Bursa (~±23 km) içinde küçük ıhlamur (ölçek ≤ .5). Rastgele havuzda palmiye yok. Bursa dışında (Antalya vb.) palmiye kalır.
 - QA: &yolara=<regex> yüklenen karolardaki yol uçlarını ve OSM palmiye noktalarını konsola yazar.
 - Sırada: dar konut sokaklarında 3–5 m genç ağaç (genel kural), Sketchfab ağaç/hayvan modelleri.
+
+## v185 (dar sokak ağaçları)
+- Kaldırım ağacı yuvası yol genişliğini taşır; genişlik < 10 birim (~7,6 m) olan sokaklarda 'G' genç ağaç: ıhlamur/yaprak döken, ölçek .55–.85 (≈3–5 m), yuva aralığı 28 birim (~21 m; istenen 8–10 m'den seyrek). Geniş caddeler, meydan ve parklarda büyük çınar kalır.
