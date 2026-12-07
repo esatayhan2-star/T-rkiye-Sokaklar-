@@ -602,3 +602,10 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Çarşı kaplaması: küp taşlar ~3,5 kat küçük; genel ızgara yerine sokak yönünde iki kenar bandı + ~8 m'de bir enine bant (donuk krem). Meydanlarda bant yok.
 - Çatılar: düz çatılar koyu bitüm + parapet + su deposu/klima/çanak; ticaret yapılarının yarısı kırmızı kiremit.
 - Sırada: tabela adları, Atatürk Cd kaldırımında kiremit bantlar + alçak siyah korkuluk, Koza Han taç kapı yönü, pano 2 sokağında kullanılabilir kamera.
+
+## v160 (V-27)
+- Çarşı tabelalarında uydurma esnaf adları (16 ad, 8 renk; marka yok) — tek doku atlası, tek mesh.
+- Atatürk Cd kaldırımında kiremit rengi enine bantlar (66) + Koza Parkı kenarında alçak siyah korkuluk (20 parça).
+- Açık meydanda cephelerden ~4 m içeride tek çerçeve bandı (479 hücre).
+- Koza Han taç kapı: kodda kuzey cephede (portal z=-34, z güneye artar). Parka (güneye) bakmıyor; tarihî taç kapı kuzeyde bilindiği için değiştirilmedi, yönetici kararı bekleniyor.
+- Açık: p3 karesinde meydanda bej bir levha (kaynağı araştırılmadı); korkuluk direkleri seyrek (6 birimde bir).
