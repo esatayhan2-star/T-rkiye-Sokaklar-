@@ -569,3 +569,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v153
 - Genel: yol refüjlerindeki düz parlak yeşil çim, ada/kenar çimiyle aynı fotoğraf dokusuna ve doğal koyu yeşile geçti (medGrass).
 - Sırada: tarihî merkez (Ulu Cami / Koza Han / Kapalıçarşı) sokak seviyesi turu; referans bekleniyor.
+
+## v154 (V-25 Ulu Cami / Atatürk Cd, ilk sürüm)
+- Atatürk Cd üstündeki büyük eski oturumlar: taş kaplı erken cumhuriyet yapısı (3–4 kat, rustik zemin kat, pencere söveleri, saçak, caddeye bakan cephede girinti balkonlu giriş). Ulu Cami karşısındaki üretilmiş yapı da buna döndü.
+- Cemal Nadir / Cumhuriyet kavşağı doğusundaki büyük çarşı bloğu ve Ulu Cami batısındaki küçük dükkânlar: 2 katlı kemerli taş çarşı cephesi. Kapatma: `noata=1`.
+- Açık: meydan babaları ve siyah lamba direkleri yok; kemer sırası tek büyük blokta; taş tonu sarımsı; banka cephesi kavisli değil; durak eklenmedi.
