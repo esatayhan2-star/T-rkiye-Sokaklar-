@@ -495,3 +495,5 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - v138: (V-18) durakta bekleyen otobüs tramvay şeridine konmaz (taşıt şeridine kaydırılır; bu karoda 12 otobüs düzeldi); tramvay hattıyla çakışan yol trafik ağından çıkarılır (NPC doğmaz, dönmez) (dbg: ZEB TRAMYOL).
 
 - v139: Atlas sediri 3 çeşit (V-16b): düzensiz kat yarıçapı/aralığı, yana kaçık ince yatay katlar, alt katlar geniş ve sarkık, ara dal öbekleri.
+
+- v140: Altıparmak Cd koridoru (V-19, 29.0500–29.0568): cadde boyunca yüksekliği bilinmeyen yapılar 7–10 kat, zemin dükkân, düz çatı; yazısız gelinlikçi vitrini dokusu (dükkân akslarının ~%60ı); cadde cephesi dolgusu (bitişik 7–10 kat); tramvay kaldırım kenarında siyah süslü korkuluk; bordür dibinde yuvarlak taş babalar (`noalt=1` kapatır). Kalan: çatı korkulukları, köşe pahları/kavisli cam cephe, sarı belediye otobüsü, şeridin ortada olması (veride kenarda).
