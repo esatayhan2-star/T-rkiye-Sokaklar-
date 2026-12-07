@@ -668,3 +668,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Stadyum: tribünlerde sıra çizgileri (24 sıra, iki ton), iç çatı kenarında projektör şeritleri, yazısız skor ekranı.
 - Yükleme ölçümü (yazılım işleyici, betik toplam süresi, tek koşu): stadyum açık 50,7 s, nostad=1 ile 47,3 s.
 - Açık: projektör şeritleri karede görülmedi; otopark OSM çokgeninde değil (veride yok).
+
+## c2 sağ bina teşhisi (kod değişmedi)
+- 40.18970,29.05402 (9 kat, 7 köşe, 171 alan) kurala giriyor ama eleniyor: 2 köşe kısa kenar, 2 köşe açı dışı, 3 köşe "iki farklı yönde yol" testinden kalıyor. O aralıkta yan sokak yok (binalar arası çimli boşluk), yani kavşak köşesi değil.
+- Denenen gevşetme (yan yol yoksa açık boşluğa bakan köşe de sayılır) hedef binayı düzeltmedi, köşe sayısını 14 → 41 yaptı; geri alındı.
