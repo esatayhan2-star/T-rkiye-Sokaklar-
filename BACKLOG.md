@@ -771,3 +771,6 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v193 (park: her yerde taşıt yolunda)
 - Veride parking:lane etiketi yok (çıkarım betikleri okumuyor) → kaldırıma yarım çıkma kaldırıldı; park eden araç her yerde taşıt yolunda (rd.w/2-1.6). 7 birimden dar yollarda kenar parkı yok.
 - Not: Yeşil'deki dar sokakta artık park eden araç yok.
+
+## v194 (Kazım Baykal fidanları)
+- Sketchfab ıhlamur varyantları (polyone 05/06/07, Sereib) seyrek/eğri, palmiye ya da kuru fidan gibi duruyordu → 'linden' türü yeniden yerleşik dolu taçlı ıhlamura döndü (AGV linden kullanılmıyor). Sereib ağaçları yalnız çınar ('plane') varyantı. agac.json ?v=4.

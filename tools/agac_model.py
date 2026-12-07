@@ -119,7 +119,7 @@ for t in range(len(TR)):
     F = F[keep[lab[F[:, 0]]]]; u, inv = np.unique(F.ravel(), return_inverse=True); V, U, F = V[u], U[u], inv.reshape(-1, 3)
     G = [('l', V, F, U, np.full((len(V), 3), 255.0))]
     if barks[t]: bm = trimesh.util.concatenate(barks[t]); Vb, Fb, Cb = solid(bm, bark[1]); G.append(('s', Vb, Fb, Cb * [.95, .9, .85]))
-    add('plane' if t % 2 == 0 else 'linden', SB, G, 300)
+    add('plane', SB, G, 300)  # v194: Sereib ıhlamur olarak seyrek ve eğri duruyordu; yalnız çınar
 # Google Poly: çınar ailesinden sycamore (çınar), at kestanesi (yaprak döken); polyone: 8 dokulu katı ağaç
 import glob
 for key, uid, bud in [('plane', '05a52474ceee4680b608af74dc05ed8d', 650), ('broad', 'd6c243007449450aa778cf057a7ddd8d', 900)]:
