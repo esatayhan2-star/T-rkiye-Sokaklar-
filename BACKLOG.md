@@ -479,3 +479,5 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - v130: Veled-i Saray Camii çevresi yollara ve tabliye kenarına kadar toprak/çim avlu (1.515 m²), dış kenarda alçak taş duvar + kapı babaları (`noavlu=1` kapatır, dbg: ZEB AVLU).
 
 - v131: Heykel meydanı elle (V-13): kiremit kenarlı taş zemin, 4 çim teras (kırmızı-beyaz çiçek sırası, siyah parmaklık), basamaklı platform, yüksek kaide + atlı heykel (1,55 kat), 2 bayrak direği, sedir/palmiye; varsayılan anıt bu noktada atlanır; dolgu bina yasak (`noheykel=1` kapatır, dbg: ZEB HEYKEL). Kalan: çevre binaları (valilik vb.) ve Atatürk Cd batı kesimi.
+
+- v132: Veled-i Saray Camii yapıya özel (V-14): almaşık tuğla-taş duvar, tuğla kemerli pencereler, kırma kiremit çatı, kısa tuğla minare (21 m, tek şerefe); avlu duvarı eskimiş gri taş (`novs=1` kapatır, dbg: ZEB VS).
