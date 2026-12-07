@@ -524,3 +524,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Setbaşı Köprüsü çevresi (~300 m, Yeşil eski mahallesi hariç): şehir merkezi dokusu, 5–8 kat, düz gri çatı; yamaç/eski mahalle evi dolgusu yok.
 - v145 yayında (1796619636-0b9b). Kural: her gönderimde ?v= etiketi artırılır.
 - Sonraya: Irgandı basamak ve kapısında taş dokusu. Sıradaki alan: Çekirge Caddesi (Kültürpark → Çekirge, 40.1960–40.1990, 29.0300–29.0450); yönetici referans gönderecek.
+
+## v146 — Çekirge Caddesi (V-22)
+- Kuşak (29.028–29.0455, 40.193–40.1998): yüksekliği bilinmeyen yapılar 2–3 kat villa; oturumu 1500'den büyük yapı 7–8 kat (otel); dolgu yapılar 2–3 kat.
+- Büyük park alanları (Kültürpark): yol kenarında alçak taş duvar + budanmış çit, kenar boyunca 3 sıra ve içeride sık ağaç.
+- Cadde boyunca çim yataklar ve genç ağaçlar; bölünmüş yolda geniş refüj taş döşeli (beyaz/kırmızı çizgi), kot farkı olan refüjde taş etek + çalı.
+- Eksik: kavisli kaplıca oteli ve mavi cam kule modeli yok; refüj döşemesi 40.19442,29.04089'da görünmedi; villa bahçe duvarları yok.
