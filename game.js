@@ -38,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 205;
+window.__qaVersion = 206;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -711,12 +711,12 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   const structure = (r, pts, w, bh, z, id) => { const VY = r.vy || r.vyn, n = pts.length, tun = (r[4] & 2) && (z[0] & 1), brg = ((z[0] & 1) || VY) && !tun, hw = w / 2 + 0.3, E = [], flag = [], cu = [0];
     for (let i = 1; i < n; i++) cu.push(cu[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) / 4);
     for (let i = 0; i < n; i++) { const p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]; let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-      let sc = 1; if (i > 0 && i < n - 1) { const d1x = p[0] - a[0], d1z = p[1] - a[1], l1 = Math.hypot(d1x, d1z) || 1; sc = 1 / Math.max(0.5, Math.sqrt((1 + (d1x / l1) * dx + (d1z / l1) * dz) / 2)); }
+      let sc = 1; if (i > 0 && i < n - 1) { const d1x = p[0] - a[0], d1z = p[1] - a[1], l1 = Math.hypot(d1x, d1z) || 1; sc = 1 / Math.max(0.5, Math.sqrt((1 + (d1x / l1) * dx + (d1z / l1) * dz) / 2)); } if (VY) sc = Math.min(sc, 1.08); /* v206: viyadük rampasında gönye uzaması yok — korkuluk komşu yola taşmaz */
       const nx = -dz * hw * sc, nz = dx * hw * sc, L = [p[0] + nx, p[1] + nz], R = [p[0] - nx, p[1] - nz];
       E.push([L, R, hl(L[0], L[1]), hl(R[0], R[1]), hl(p[0], p[1]), -dz, dx]); }
     for (let i = 1; i < n; i++) { const A = E[i - 1], B = E[i], ya = bh[i - 1], yb = bh[i], da = ya - A[4], db = yb - B[4], hi = Math.max(da, db), lo = Math.min(da, db);
       // 1 açık köprü (altı boş), 2 dolu (dolgu/rampa), 3 yarma (üstü açık), 4 tünel
-      const kind = tun ? 4 : lo < -0.25 ? 3 : VY && hi < .6 ? 0 /* V-6: zemindeki yaklaşımda korkuluk/bordür yok, düz kavşak */ : hi > 0.3 ? (brg && lo > (VY ? 2.5 : 4.2) ? 1 : 2) : brg ? (r.gk ? 0 : 5) : 0; flag.push(kind);
+      const kind = tun ? 4 : lo < -0.25 ? 3 : VY && (hi < 1.2 || (i > 1 && Math.abs(Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]) - Math.atan2(pts[i - 1][1] - pts[i - 2][1], pts[i - 1][0] - pts[i - 2][0])) % (2 * Math.PI) > .45 && hi < 3)) ? 0 /* v206: rampa zemine inerken ve kavşağa kıvrılırken korkuluk biter */ /* V-6: zemindeki yaklaşımda korkuluk/bordür yok, düz kavşak */ : hi > 0.3 ? (brg && lo > (VY ? 2.5 : 4.2) ? 1 : 2) : brg ? (r.gk ? 0 : 5) : 0; flag.push(kind);
       for (const sd of [0, 1]) { const a = A[sd], b = B[sd], ga = A[2 + sd], gb = B[2 + sd];
         if (kind) { const s = sd ? -1 : 1, pdx = pts[i][0] - pts[i - 1][0], pdz = pts[i][1] - pts[i - 1][1], nb = pgNear(id, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (ya + yb) / 2, (A[5] + B[5]) * s, (A[6] + B[6]) * s, pdx, pdz);
           if (nb && (nb[0] <= 0.05 || kind == 1 || kind == 2 || kind == 5)) { // komşu yolun içinde ya da hemen yanında: duvar yok; aradaki boşluk dolgu
@@ -2087,9 +2087,9 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
   for (const c of CEMT.get(key) || []) { if (cemDone.has(c)) continue; const e = toEdge(c.x - ax, c.z - az, 1.5), nm = /cem\s*-?\s*ev/i.test(c.n || '') ? c.n : (c.n ? c.n + ' Cemevi' : 'Cemevi');
     add('msign', e[0], e[1], e[2] + Math.PI / 2); for (const sd of [0.07, -0.07]) { const pl = new THREE.Mesh(signGeo, cemSign(nm)); pl.scale.set(3.5, .82, 1); pl.position.set(e[0], hl(e[0], e[1]) + 2.6, e[1]); pl.rotation.y = e[2] + Math.PI / 2 + (sd < 0 ? Math.PI : 0); pl.translateZ(.07); grp.add(pl); } }
   // yaya geçitleri: yola dik beyaz şeritler
-  const zebra = {p: [], u: [], i: []};
+  const zebra = {p: [], u: [], i: []}; const VYQ = []; roadsPts.forEach((q, ri) => { if (q && T.r[ri] && (T.r[ri].vy || T.r[ri].vyn)) for (const p of densify(q, 3)) VYQ.push(p); }); const nearVY = (x, z) => VYQ.some(p => Math.hypot(p[0] - x, p[1] - z) < 9); /* v206: viyadük rampası ağzında yaya geçidi yok */
   if (btOver()) { yield; curAx = ax; curAz = az; }
-  for (const q of PTS[25] || []) { const n = nearRoad(q[0], q[1]); if (!n || n[1] > 8) continue; const a = n[0], w = n[2].w, ux = Math.sin(a), uz = Math.cos(a), vx = uz, vz = -ux;
+  for (const q of PTS[25] || []) { const n = nearRoad(q[0], q[1]); if (!n || n[1] > 8 || nearVY(q[0], q[1])) continue; const a = n[0], w = n[2].w, ux = Math.sin(a), uz = Math.cos(a), vx = uz, vz = -ux;
     for (let k = -w / 2 + 0.4; k < w / 2 - 0.3; k += 1) { const cx = q[0] + vx * k, cz = q[1] + vz * k, y = 0.25 + surf(cx, cz), o = zebra.p.length / 3;
       for (const [s1, s2] of [[-1.5, 0], [1.5, 0], [1.5, 0.5], [-1.5, 0.5]]) zebra.p.push(cx + ux * s1 + vx * s2, y, cz + uz * s1 + vz * s2);
       zebra.u.push(0, 0, 0, 0, 0, 0, 0, 0); zebra.i.push(o, o + 2, o + 1, o, o + 3, o + 2); } }
@@ -2108,7 +2108,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       if (!hits.length) continue; hits.sort((p1, p2) => p1[0] - p2[0]); const J = []; for (const h of hits) { const l = J[J.length - 1]; if (l && h[0] - l[0] < 7) l[1] = Math.max(l[1], h[1]); else J.push(h.slice()); }
       for (const [sj, wo] of J) for (const sgn of [-1, 1]) { const d0 = wo / 2 + 4.2, s0 = sj + sgn * d0; if (s0 < 2 || s0 > L - 2 || J.some(o => o[0] != sj && Math.abs(o[0] - s0) < o[1] / 2 + 5)) continue;
         let i = 1; while (i < pts.length - 1 && cum[i] < s0) i++; const sl = cum[i] - cum[i - 1] || 1, t = (s0 - cum[i - 1]) / sl, zx = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, zz = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t, ux = sgn * (pts[i][0] - pts[i - 1][0]) / sl, uz = sgn * (pts[i][1] - pts[i - 1][1]) / sl, vx = uz, vz = -ux;
-        if (have.some(h => Math.hypot(h[0] - zx, h[1] - zz) < 6)) continue; have.push([zx, zz]); nz++;
+        if (have.some(h => Math.hypot(h[0] - zx, h[1] - zz) < 6) || nearVY(zx, zz)) continue; have.push([zx, zz]); nz++;
         for (let k = -w / 2 + 0.4; k < w / 2 - 0.3; k += 1) quad(zx + vx * k, zz + vz * k, ux, uz, vx, vz, -1.5, 1.5, 0, 0.5);
         if (s0 + sgn * 3 > 1 && s0 + sgn * 3 < L - 1) quad(zx + ux * 2.6, zz + uz * 2.6, ux, uz, vx, vz, 0, .4, -w / 2 + .3, w / 2 - .3); } } }
   if (QA.dbg) { const c = {}; roadsPts.forEach((pts, ri) => { const k = T.r[ri][0]; c[k] = (c[k] || 0) + 1; }); console.log('ZEB', JSON.stringify(c), zebra.p.length / 12); }
@@ -2123,9 +2123,10 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
     for (const [k0, ps0] of LNS) { li++; if (k0 < 7 || (k0 >= 14 && k0 <= 17)) continue; const br = k0 > 20, k = br ? k0 - 20 : k0; const ps = densify(ps0, 10);
       const zl = LZ && LZ[li], [m, w, y] = k == 11 ? ['runway', 45, 0.14] : k == 12 ? ['taxi', 18, 0.13] : k == 10 ? (depOK ? ['tramR', 3.4, 0.215] : ['tram', 3, 0.215]) : ['track', 4.2, 0.12];
       let bh = RLH[li]; if (bh && k == 10 && depOK) { /* V-6: viyadükte ray yok (2026 sokak görüntüsü); tramvay bu kesimde baştan sona hemzemin — OSM köprü etiketi yoldan kopya */ bh = bh.map((h, i) => { const lo = iMX(ps[i][0] + ax), la = iMZ(ps[i][1] + az); return la < 40.18775 || la > 40.18895 || lo < 29.0568 || lo > 29.0601 ? h : hl(ps[i][0], ps[i][1]); }); }
+      if (k == 10 && !(bh && zl && (zl[0] & 1) && br && Math.max(...bh.map((h, i) => h - hl(ps[i][0], ps[i][1]))) > 4)) bh = null; /* v206: tramvay raylari asfalta gomulu (yol hizasi, duvar/yatak yok); yalniz gercek yuksek kopru korunur */
       if (bh) structure([0, 0, 0, 0, 0], ps, w + 1.2, bh, zl, 1e6 + li);
       tile.rails.push([k, ps.map(p => [p[0] + ax, p[1] + az]), bh]); if (k == 13) continue; // yer altı metro: yalnızca haritada
-      if (!bh && br) { const e0 = hl(ps[0][0], ps[0][1]), e1 = hl(ps[ps.length - 1][0], ps[ps.length - 1][1]); let L = 0; const cum = ps.map((q, i) => i ? (L += Math.hypot(q[0] - ps[i - 1][0], q[1] - ps[i - 1][1])) : 0); bh = cum.map(c => e0 + (e1 - e0) * (L ? c / L : 0) + y); }
+      if (!bh && br && k != 10) { const e0 = hl(ps[0][0], ps[0][1]), e1 = hl(ps[ps.length - 1][0], ps[ps.length - 1][1]); let L = 0; const cum = ps.map((q, i) => i ? (L += Math.hypot(q[0] - ps[i - 1][0], q[1] - ps[i - 1][1])) : 0); bh = cum.map(c => e0 + (e1 - e0) * (L ? c / L : 0) + y); }
       if (m == 'tramR' && QA.dbg) { const la = ps.map(p => iMZ(p[1] + az)), lo = ps.map(p => iMX(p[0] + ax)); if (Math.max(...lo) > 29.0568 && Math.min(...lo) < 29.0601 && Math.max(...la) > 40.18775 && Math.min(...la) < 40.18895) console.log('ZEB TRAM', li, 'bh', !!bh, 'br', br, 'n', ps.length, ps.map((p, i) => iMX(p[0] + ax) > 29.0568 && iMX(p[0] + ax) < 29.0601 ? iMX(p[0] + ax).toFixed(4).slice(4) + ':' + ((bh ? bh[i] : 0) - hl(p[0], p[1])).toFixed(1) : '').filter(Boolean).join(' ').slice(0, 600)); }
       if (m == 'tramR') { /* V-5b: kırmızı şerit yalnız tramvay sokakta giderken; yol dışında balastlı ray yatağı */
         const on = ps.map(p => { for (let ri = 0; ri < roadsPts.length; ri++) { const q = roadsPts[ri], r0 = T.r[ri]; if (!q || r0[0] > 8) continue; const hw2 = roadW(r0) / 2 + .8; for (let i = 1; i < q.length; i++) { const a = q[i - 1], c = q[i]; if (Math.min(a[0], c[0]) > p[0] + 20 || Math.max(a[0], c[0]) < p[0] - 20) continue; const dx = c[0] - a[0], dz = c[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t) < hw2) return 1; } } return 0; });
