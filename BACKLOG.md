@@ -597,3 +597,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Çarşı bölgesi (40.1837–40.1857, 29.0612–29.0650): balkonlu konutlar yerine krem sıvalı ticaret yapısı (taş köşe, saçak, turkuaz/kiremit şerit, kırmızı tente, boş tabela); büyük avlulu bloklar taş han; büyük dolu oturumlar küçük kubbe sıralı taş bedesten.
 - Sokaklar: koyu gri-yeşil küp taş + krem mermer bant; yaya sokaklarında kumaş tezgâhı, askılık, 3 el arabası; park etmiş araç yok. Kapatma: `nobz=1`.
 - Açık: tabelalarda ad yok (boş); Koza Han elle modeli değişmedi; pano 2 konumunda kamera dar sokakta duvara sıkışıyor; araç trafiği yaya sokaklarından ayrıca engellenmedi.
+
+## v159 (v158 NO-GO düzeltmeleri)
+- Çarşı kaplaması: küp taşlar ~3,5 kat küçük; genel ızgara yerine sokak yönünde iki kenar bandı + ~8 m'de bir enine bant (donuk krem). Meydanlarda bant yok.
+- Çatılar: düz çatılar koyu bitüm + parapet + su deposu/klima/çanak; ticaret yapılarının yarısı kırmızı kiremit.
+- Sırada: tabela adları, Atatürk Cd kaldırımında kiremit bantlar + alçak siyah korkuluk, Koza Han taç kapı yönü, pano 2 sokağında kullanılabilir kamera.
