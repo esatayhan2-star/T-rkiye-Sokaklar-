@@ -788,3 +788,6 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v197 (sokak ağaç havuzu, kaldırım-bina arası çim)
 - Sokak/sıra ağacı (S, R ve diğer): yalnız ıhlamur (%60) ya da çınar; 'G' kerb fidanı yalnız ıhlamur. Sokakta iğne yapraklı, fıstık çamı ve meşe yok. afcm 'conifer' AGV'den çıktı (iğne yapraklı yalnız park/orman/mezarlıkta, yerleşik koni modeliyle).
 - Zemin maskesi: kentte yol şeridi en az w+22 (11 birim/yan) kaplama: kaldırımla bina cephesi arasındaki çim şeridi kalktı. Ortalama genişliği ~2 m'den dar OSM çim/park poligonları kentte çizilmez.
+
+## v198 (kaldırımsız sokakta park)
+- Kaldırımsız (rd.sw yok), sınıf 5–8, w ≥ 6, tramvaysız yollarda tek yanda taşıt yolunda park (%72 doluluk, kavşak ağzında yok). Not: kentsel karolarda 3–8 sınıf yolların hepsine kaldırım üretildiği için bu kural çoğunlukla kent dışı/seyrek karolarda devreye girer ve yalnız merkez donatı alanında (4,5 km) çalışır.
