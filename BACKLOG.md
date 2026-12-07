@@ -530,3 +530,10 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Büyük park alanları (Kültürpark): yol kenarında alçak taş duvar + budanmış çit, kenar boyunca 3 sıra ve içeride sık ağaç.
 - Cadde boyunca çim yataklar ve genç ağaçlar; bölünmüş yolda geniş refüj taş döşeli (beyaz/kırmızı çizgi), kot farkı olan refüjde taş etek + çalı.
 - Eksik: kavisli kaplıca oteli ve mavi cam kule modeli yok; refüj döşemesi 40.19442,29.04089'da görünmedi; villa bahçe duvarları yok.
+- v146 yayında (1796620480-669f).
+
+## v147 — Çekirge ikinci geçiş
+- Kesintisiz çim şerit, iki kenarı bordürlü; villa bahçe duvarı + demir parmaklık (cadde boyunca, kavşak ve yapı önü hariç).
+- 40.19676,29.03862 çevresinde en büyük oturum: 7 kat krem otel, her katta kesintisiz balkon bandı, camlı zemin kat; ikinci büyük: 8 kat mavi cam giydirme kule. Ad/tabela yok.
+- Yükleme (yazılım işleyici): 40.19442,29.04089 → 44,4 s; 40.19676,29.03862 → 63,1 s.
+- Eksik: otel kavisli değil (OSM oturumunu izliyor); bahçe duvarı paralel yollarda çift sıra çıkabiliyor.
