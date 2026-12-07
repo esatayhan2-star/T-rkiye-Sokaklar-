@@ -631,3 +631,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v165 (V-28 Altıparmak yuvarlak köşeler)
 - Köşe açısı 60–120°, R ≤ 5 birim (~3,8 m); zemin katta köşeyi dönen koyu vitrin camı + kat silmesi, üst katlarda yuvarlak balkon yığını (döşeme + dolu parapet + cam), çatı parapeti yayı izliyor.
 - Açık: koridor hâlâ 29.0500–29.0568 ve tek karo (9514_6191); bazı köşelerde zemin kat camı yerine vitrin dokusu görünüyor; balkon diski teğet noktalarında düz cepheye saplanıyor.
+
+## v166 (V-28 düzeltme)
+- Hata: bina döngüsü iki geçişte çalışıyor, yuvarlatma yalnız ilkinde uygulanıp duvarlar keskin kalıyordu → yuvarlatılmış taban b._rp'de saklanıp her geçişte kullanılıyor. Artık gövde gerçekten yuvarlak.
+- R ≤ 7,2 birim (~5,5 m), 10 parçalı yay; yalnız Altıparmak Cd'ye bakan köşeler (14); yay üzerinde pencere doğramaları + duvar payeleri.
+- Açık: zemin kat köşe camı düz koyu (doğrama yok); tek karo / 29.0500–29.0568.
