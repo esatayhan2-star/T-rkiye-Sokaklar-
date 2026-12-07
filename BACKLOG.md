@@ -641,3 +641,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Yuvarlak köşe balkonları yaya kırpıldı (dilim geometri); köşelerin ~yarısında dolu parapet yerine siyah korkuluk; ~1/3 köşe pahlı + cumbalı; kapsam 29.0490–29.0580, karo kısıtı yok.
 - Koza Han park kapısı kamerayla doğrulandı (cam 40.18395,29.06361,0,2.2).
 - Açık: aynı karede meydan çerçeve bandı kesik kesik ve açık renkli parçalar halinde görünüyor; pahlı köşe hiçbir karede doğrulanmadı; komşu karolar çekilmedi.
+
+## v168
+- Köşe vitrin camında açık renkli doğramalar + ortada kapı; köşe testinde servis yolları (sınıf 9) da sayılıyor.
+- Açık: c2 (40.18962,29.05365,45) sağdaki bina hâlâ keskin olabilir — neden kesin bulunmadı (dbg 'yok' kaydı o bina için çıkmadı: muhtemelen ov/flat ya da komşuya bitişik sayıldı). Eğri balkonlar düz balkonlarla birleşmiyor. Altıparmak yükleme süresi yeniden ölçülmedi.
