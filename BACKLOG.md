@@ -615,3 +615,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Atatürk Cd: kiremit bantlar bordürden binaya/parka kadar tam genişlikte, ~2,5 m'de bir; bordür boyunca taş babalar; korkuluk uç uca bağlanıyor.
 - Koza Han: taç kapı kuzeyde kaldı, park cephesine sade ikinci kapı (kamerayla doğrulanmadı).
 - Açık: kiremit bantlar korkuluğun ötesine, park zeminine taşıyor; babalar biraz iri.
+
+## v162 (V-27 p1 düzeltme)
+- Kiremit bantlar zeminle aynı düzlemde (1 cm), park tarafında korkulukta bitiyor; babalar Ulu Cami meydanı modeli (yuvarlak taş), ~5 m'de bir; korkuluk incesi.
+- Açık: bantların bir kısmı kaldırım yüzeyinin altında kalıp görünmüyor; yaya geçidi ağzındaki babalar yalnız yol uçlarına 9 birim kuralıyla eleniyor, yol ortasındaki geçitte hâlâ var.
