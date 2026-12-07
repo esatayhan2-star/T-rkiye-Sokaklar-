@@ -21,7 +21,9 @@ def parts_of(uid, pick):
 def solid(m, mat, tint=None):
     V = np.asarray(m.vertices, np.float64); F = np.asarray(m.faces)
     tex = getattr(mat, 'baseColorTexture', None)
-    if tex is not None:
+    if getattr(m.visual, 'kind', None) == 'vertex' or (hasattr(m.visual, 'vertex_attributes') and 'color' in getattr(m.visual, 'vertex_attributes', {})):
+        col = np.asarray(m.visual.vertex_colors)[:, :3].astype(np.float64)
+    elif tex is not None:
         try: col = m.visual.to_color().vertex_colors[:, :3].astype(np.float64)
         except Exception: col = np.full((len(V), 3), 110.0)
     else:
@@ -118,6 +120,15 @@ for t in range(len(TR)):
     G = [('l', V, F, U, np.full((len(V), 3), 255.0))]
     if barks[t]: bm = trimesh.util.concatenate(barks[t]); Vb, Fb, Cb = solid(bm, bark[1]); G.append(('s', Vb, Fb, Cb * [.95, .9, .85]))
     add('plane' if t % 2 == 0 else 'linden', SB, G, 300)
+# Google Poly: çınar ailesinden sycamore (çınar), at kestanesi (yaprak döken); polyone: 8 dokulu katı ağaç
+import glob
+for key, uid, bud in [('plane', '05a52474ceee4680b608af74dc05ed8d', 650), ('broad', 'd6c243007449450aa778cf057a7ddd8d', 900)]:
+    ob = trimesh.load(glob.glob(f'{SRC}/{uid}/src/x/*.[oO][bB][jJ]')[0], force='mesh'); im = np.asarray(Image.open(max(glob.glob(f'{SRC}/{uid}/src/x/unnamed*.png'), key=lambda f: Image.open(f).size[0])).convert('RGB')).astype(np.float64)
+    uv = np.asarray(ob.visual.uv); px = np.clip((uv[:, 0] % 1) * (im.shape[1] - 1), 0, im.shape[1] - 1).astype(int); py = np.clip((1 - uv[:, 1] % 1) * (im.shape[0] - 1), 0, im.shape[0] - 1).astype(int)
+    add(key, uid, [('s', np.asarray(ob.vertices, np.float64), np.asarray(ob.faces), im[py, px])], bud)
+PO = '196525a9936a40c1ba7e74ce5c071d59'
+for key, nm in [('plane', 'SM_FreeTree_02'), ('plane', 'SM_FreeTree_04'), ('linden', 'SM_FreeTree_05'), ('linden', 'SM_FreeTree_06'), ('linden', 'SM_FreeTree_07'), ('broad', 'SM_FreeTree_01')]:
+    add(key, PO, [('s',) + solid(m, mat) for _, m, mat in parts_of(PO, lambda n, mn, m, nm=nm: n.startswith(nm))], 800)
 json.dump(RES, open(f'{OUT}/agac.json', 'w'), separators=(',', ':'))
 print('agac.json KiB', os.path.getsize(f'{OUT}/agac.json') // 1024, 'yaprak png KiB', os.path.getsize(f'{OUT}/agac_yaprak.png') // 1024)
 open(f'{OUT}/ATIF_agac.txt', 'w').write('Ağaç modelleri — Sketchfab, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Değişiklik: sadeleştirildi, köşe rengine çevrildi, ölçeklendi; yaprak dokusu küçültülüp yeniden renklendirildi.\n\n' + '\n'.join(ATIF) + '\n')

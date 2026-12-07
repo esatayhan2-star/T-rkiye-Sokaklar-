@@ -741,3 +741,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Yüklenince TREE/FOL'a 'tür#n' eklenir, ağaç seçiminde varyant karışık; &noagac=1 eski prosedürel ağaçlar.
 - Yükleme: Heykel kamerasında 60,6 s (yeni) / 73,5 s (eski, noagac) — iki çalıştırma eşzamanlıydı, fark gürültü içinde; ek indirme 256 KiB.
 - Açık: çınar/ıhlamur tek varyant (istenen 3-4), fıstık çamı ve kavak yok (prosedürel), hayvanlar yok.
+
+## v188 (ağaç varyantları)
+- Ek: ie-niels Sycamore (çınar ailesi, kaynak arşivdeki palet dokusundan renk), ie-niels Chestnut (at kestanesi → broad), polyone Free Pack (çınar 2, ıhlamur 3, yaprak döken 1). Şimdi: plane 4, linden 4, broad 5, conifer 2, cypress 3. agac.json 390 KiB.
+- Açık: low-poly katı taçlar (sycamore, polyone) Sereib kartlarından daha "oyuncak"; fıstık çamı, kavak ve hayvanlar sırada.
