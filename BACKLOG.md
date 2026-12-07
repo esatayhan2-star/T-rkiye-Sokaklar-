@@ -697,3 +697,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Havadan doğrulama: cam=40.18090,29.07480,0,45 (snap'siz) — türbe + kasnak, arkada iki kubbeli cami.
 - Not: cami türbenin KUZEYİNDE (40.18219), güneyinde değil.
 - Açık: cami hâlâ düz çatılı kutu + iki kubbe (revak, taç kapı yok); kısa minare karede seçilmiyor; evler sırası başlanmadı.
+
+## v179 (V-30 Yeşil Türbe düzeltmeleri + Yeşil Cami)
+- Türbe: yüz panelleri, üst pencereler ve kapı sivri kemerli; derin taç kapı nişi; çini açık turkuaz, mermer krem; parlak ön döşeme kalktı, basamaktan kuzeye 1,3 birimlik gri taş karo yol; bina çevresindeki parke maskesi inceltildi (çim).
+- Yeşil Cami: krem taş, mermer taç kapı + turkuaz çini kuşak, minarede turkuaz kuşak, kubbe arası çatı krem; taç kapının önündeki apartman kaldırıldı (clr).
+- Açık: türbenin kuzeyindeki gri oval OSM yaya yolu (duruyor); karo yol yolu geçip Akyokuş Sokak'a kadar devam ediyor; cami hâlâ kutu planlı (ters T değil); ev sırası başlamadı.
