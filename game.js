@@ -38,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 210;
+window.__qaVersion = 211;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -2403,7 +2403,7 @@ let onFoot = false; const PK = {x: 0, z: 0, h: 0, y: 0, pitch: 0}; // inilen (pa
 const parked = []; // daha önce bırakılan arabalar {m, x, z, h, y}
 const peds = [], PED_MAX = MOBILE ? 16 : 48;
 function toast(t) { const e = $('st'); e.style.display = 'block'; e.textContent = t; clearTimeout(toast.k); toast.k = setTimeout(() => { e.style.display = 'none'; }, 2200); }
-function walkY(x, z) { const g = GH(x, z, P.y - .2); if (LV) return g + .2; const [d, sg] = nearRoad(x, z, 1); if (sg && sg[10] && d > .02 && d < sg[10] + .3) return g + .37; if (sg && d <= .02) return g + .2; return g + .1; }
+function walkY(x, z, yr) { const g = GH(x, z, yr == null ? P.y - .2 : yr); if (LV) return g + .2; const [d, sg] = nearRoad(x, z, 1); if (sg && sg[10] && d > .02 && d < sg[10] + .3) return g + .37; if (sg && d <= .02) return g + .2; return g + .1; }
 function freeHuman(h) { S.remove(h.g); h.g.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); }
 // yaya üret: fotoğraf insan (varsa) ya da fotoğraf yüzlü / çizim insan
 function mkPed(o = {}) { // yalnız fotoğraf kişileri; aynı kişi aynı sahnede iki kez bulunmaz; uygun kişi yoksa yaya üretilmez
@@ -2439,6 +2439,7 @@ function toggleFoot() {
   }
   P.x = PK.x; P.z = PK.z; P.h = PK.h; P.v = 0; onFoot = false; ME.g.visible = false; $('bg').textContent = '🚶 Arabadan in (G)';
 }
+function carPush(x, z, pad, any) { /* v211: araba kutusu (uzunluk 5.9, genişlik 2.5 birim) + pad; içerideyse dışarı itme vektörü */ const cs = [{x: PK.x, z: PK.z, h: PK.h, own: 1}, ...parked, ...KP.values(), ...traffic]; for (const c of cs) { if (c.own && !onFoot) continue; const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz > 40) continue; const fx = Math.sin(c.h), fz = -Math.cos(c.h), fw = dx * fx + dz * fz, sd = dx * Math.cos(c.h) + dz * Math.sin(c.h), L = (c.bus ? 7.5 : 2.95) + pad, W = (c.bus ? 1.65 : 1.25) + pad; if (Math.abs(fw) < L && Math.abs(sd) < W) { if (any) return [0, 0]; const s = sd < 0 ? -1 : 1, k = W - Math.abs(sd); return [Math.cos(c.h) * s * k, Math.sin(c.h) * s * k]; } } return null; }
 function stepFoot(dt) {
   const f = K.w || K.arrowup || K.tf, b = K.s || K.arrowdown || K.tb, l = K.a || K.arrowleft || K.tl, r = K.d || K.arrowright || K.tr, run = K.shift || K.n || K.tn;
   const ana = Math.abs(K.ts || 0) > .05 ? K.ts : 0;
@@ -2447,7 +2448,7 @@ function stepFoot(dt) {
   const nx = P.x + Math.sin(P.h) * P.v * dt, nz = P.z - Math.cos(P.h) * P.v * dt;
   const gy = GH(nx, nz, P.y - .2), inTun = LV && (LV[11] & 2);
   let blocked = (!inTun && (inBuilding(nx, nz) || H(nx, nz) < -0.5 && !LV)) || Math.abs(gy - (P.y - .2)) > 1.3; // yüksek duvar / boşluk: yürünerek geçilmez
-  if (!blocked) { const cs = [{x: PK.x, z: PK.z, h: PK.h}, ...parked, ...KP.values()]; for (const c of cs) { const dx = nx - c.x, dz = nz - c.z, fw = Math.abs(dx * Math.sin(c.h) - dz * Math.cos(c.h)), sd = Math.abs(dx * Math.cos(c.h) + dz * Math.sin(c.h)); if (fw < 2.3 && sd < 1.15) blocked = true; } }
+  if (!blocked && carPush(nx, nz, .45, 1)) blocked = true; /* v211: araba gövdesine girilmez (park, bırakılan, trafikteki) */
   if (!blocked) { P.x = nx; P.z = nz; } else P.v *= .2;
   const [od, seg] = nearRoad(P.x, P.z); P.off = od > 3; if (seg && od < 4) { curName = seg[5]; curCls = seg[6]; } else { curName = ''; curCls = 0; }
   return false;
@@ -2532,7 +2533,7 @@ function stepPeds(dt) {
     if (dp > 170) { freeHuman(p.h); peds.splice(k, 1); continue; }
     if (p.follow) { const q = p.follow; if (!peds.includes(q)) { freeHuman(p.h); peds.splice(k, 1); continue; } // çocuk, ebeveyninin yanında yürür
       p.hd = q.hd; const tx = q.x + Math.cos(q.hd) * .75, tz = q.z + Math.sin(q.hd) * .75; p.x += (tx - p.x) * Math.min(1, dt * 5); p.z += (tz - p.z) * Math.min(1, dt * 5);
-      const vis = dp < 110; p.h.g.visible = vis; if (vis) { p.h.g.position.set(p.x - OX, walkY(p.x, p.z), p.z - OZ); p.h.g.rotation.y = -p.hd; Human.pose(p.h, dt, (q.cur || 0) * 1.15); } continue; }
+      const vis = dp < 110; p.h.g.visible = vis; if (vis) { p.h.g.position.set(p.x - OX, walkY(p.x, p.z, H(p.x, p.z) + .6), p.z - OZ); p.h.g.rotation.y = -p.hd; Human.pose(p.h, dt, (q.cur || 0) * 1.15); } continue; }
     let v = p.v;
     if (p.wait > 0) { p.wait -= dt; v = 0; }
     else if (p.free > 0) { p.free -= dt; const a = p.r.pts[p.i]; p.x += Math.sin(p.hd) * v * dt; p.z -= Math.cos(p.hd) * v * dt; if (p.free <= 0) { p.t = 0; p.i = Math.max(0, Math.min(p.r.pts.length - 1, p.i)); } }
@@ -2553,8 +2554,9 @@ function stepPeds(dt) {
     // arabadan kaçınma: yaklaşan araba varsa kenara çekil
     if (!onFoot && dp < 4.5 && Math.abs(P.v) > 1.5) { const ux = (p.x - P.x) / (dp || 1), uz = (p.z - P.z) / (dp || 1); p.ox += ux * (4.5 - dp) * dt * 4; p.oz += uz * (4.5 - dp) * dt * 4; }
     p.ox *= 1 - Math.min(1, dt * .8); p.oz *= 1 - Math.min(1, dt * .8);
+    { const q = carPush(p.x + p.ox, p.z + p.oz, .3); if (q) { p.ox += q[0]; p.oz += q[1]; } } /* v211: yaya araba üstüne/içine girmez: yana çekilir */
     p.px = p.qx; p.pz = p.qz; p.qx = p.x; p.qz = p.z; p.cur = v; const wx = p.x + p.ox, wz = p.z + p.oz, vis = dp < 110; p.h.g.visible = vis;
-    if (vis) { p.h.g.position.set(wx - OX, walkY(wx, wz), wz - OZ); p.h.g.rotation.y = -p.hd; Human.pose(p.h, dt, v); }
+    if (vis) { p.h.g.position.set(wx - OX, walkY(wx, wz, H(wx, wz) + .6), wz - OZ); p.h.g.rotation.y = -p.hd; Human.pose(p.h, dt, v); }
     if (onFoot && dp < .7) { const ux = (P.x - p.x) / (dp || 1), uz = (P.z - p.z) / (dp || 1); P.x += ux * (.7 - dp); P.z += uz * (.7 - dp); }
   }
 }
@@ -2698,6 +2700,7 @@ if (QA.auto == '1') { const iv = setInterval(() => { if (!INDEX || !document.que
         let bd = 25, bx = null, bz = 0; for (const t of tiles.values()) for (const q of t.segs) { const dx = q[2] - q[0], dz = q[3] - q[1], l2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((P.x - q[0]) * dx + (P.z - q[1]) * dz) / l2)), fx = q[0] + dx * u, fz = q[1] + dz * u, d = Math.hypot(fx - P.x, fz - P.z); if (d < bd) { bd = d; bx = fx; bz = fz; } }
         if (bx != null) { P.x = bx; P.z = bz; window.__cam[0] = iMZ(P.z); window.__cam[1] = iMX(P.x); } }
       if (QA.lookat && window.__cam) { const t = QA.lookat.split(',').map(Number), c = window.__cam; if (t.length == 2 && t.every(isFinite)) c[2] = Math.atan2(MX(t[1]) - MX(c[1]), -(MZ(t[0]) - MZ(c[0]))) * 180 / Math.PI; }
+      if (QA.foot == '1' && window.__cam) { P.h = window.__cam[2] * Math.PI / 180; P.cam = 0; window.__cam = null; toggleFoot(); meReady(); } /* v211 QA: yaya üçüncü şahıs */
       window.__qaReady = true; clearInterval(rv); } }, 500); }, 200); } // snap: kamera en yakın yolun eksenine oturur
 function teleport(lat, lon, name) {
   btAbort(); for (const k of [...tiles.keys()]) dropTile(k); for (const c of traffic) S.remove(c.m); traffic.length = 0; for (const p of peds) freeHuman(p.h); peds.length = 0; for (const c of parked) S.remove(c.m); parked.length = 0; if (onFoot) { onFoot = false; ME.g.visible = false; $('bg').textContent = '🚶 Arabadan in (G)'; } if (wanted) { wanted = null; $('wanted').style.display = 'none'; }
