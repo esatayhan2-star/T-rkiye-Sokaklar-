@@ -609,3 +609,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Açık meydanda cephelerden ~4 m içeride tek çerçeve bandı (479 hücre).
 - Koza Han taç kapı: kodda kuzey cephede (portal z=-34, z güneye artar). Parka (güneye) bakmıyor; tarihî taç kapı kuzeyde bilindiği için değiştirilmedi, yönetici kararı bekleniyor.
 - Açık: p3 karesinde meydanda bej bir levha (kaynağı araştırılmadı); korkuluk direkleri seyrek (6 birimde bir).
+
+## v161 (V-27 düzeltme)
+- Meydandaki bej levha = çerçeve bandı hücreleriydi; artık zeminle aynı düzlemde ~0,6 m'lik ince bant, daha koyu ton.
+- Atatürk Cd: kiremit bantlar bordürden binaya/parka kadar tam genişlikte, ~2,5 m'de bir; bordür boyunca taş babalar; korkuluk uç uca bağlanıyor.
+- Koza Han: taç kapı kuzeyde kaldı, park cephesine sade ikinci kapı (kamerayla doğrulanmadı).
+- Açık: kiremit bantlar korkuluğun ötesine, park zeminine taşıyor; babalar biraz iri.
