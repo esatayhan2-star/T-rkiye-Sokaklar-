@@ -71,7 +71,7 @@ def add(key, uid, groups, budget=600):
 
 # afcm: katı stilize ağaçlar (yaprak döken 2, çam 2, servi 2)
 AF = 'cfd430981fcb4670bf113ff6f863f664'
-for key, pre in [('broad', 'Tree_1_'), ('broad', 'Tree_2_'), ('conifer', 'Pine_Tree_1_'), ('conifer', 'Pine_Tree_2_'), ('cypress', 'Cypress_1_'), ('cypress', 'Cypress_2_')]:
+for key, pre in [('conifer', 'Pine_Tree_1_'), ('conifer', 'Pine_Tree_2_'), ('cypress', 'Cypress_1_'), ('cypress', 'Cypress_2_')]:
     G = [('s',) + solid(m, mat, [1.0, 1.0, 1.0] if 'Bark' in mat.name or 'Bank' in mat.name else [1.05, 1.15, 1.0]) for _, m, mat in parts_of(AF, lambda n, mn, m: mn.startswith(pre))]
     add(key, AF, G, 500)
 # Aroy-Art meşe: yaprak döken
@@ -110,12 +110,12 @@ for t in range(len(TR)):
     vs, fs, us, o = [], [], [], 0
     for V, F, U in zip(*LV[t]): vs.append(V); fs.append(F + o); us.append(U); o += len(V)
     V = np.vstack(vs); F = np.vstack(fs); U = np.vstack(us)
-    # kart azaltma: bağlı bileşen = kart; ~%30 kart kalır, kalanlar merkezleri etrafında 1,45 kat büyür
+    # kart azaltma: bağlı bileşen = kart; ~%30 kart kalır (v192: %55), kalanlar merkezleri etrafında 1,2 kat büyür
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     e = np.vstack([F[:, [0, 1]], F[:, [1, 2]]]); nc, lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(V), len(V))), directed=False)
-    rng = np.random.default_rng(7 + t); keep = rng.random(nc) < .3; V = V.copy()
+    rng = np.random.default_rng(7 + t); keep = rng.random(nc) < .55; V = V.copy()
     for k in np.where(keep)[0]:
-        vi = np.where(lab == k)[0]; c = V[vi].mean(0); V[vi] = c + (V[vi] - c) * 1.45
+        vi = np.where(lab == k)[0]; c = V[vi].mean(0); V[vi] = c + (V[vi] - c) * 1.2
     F = F[keep[lab[F[:, 0]]]]; u, inv = np.unique(F.ravel(), return_inverse=True); V, U, F = V[u], U[u], inv.reshape(-1, 3)
     G = [('l', V, F, U, np.full((len(V), 3), 255.0))]
     if barks[t]: bm = trimesh.util.concatenate(barks[t]); Vb, Fb, Cb = solid(bm, bark[1]); G.append(('s', Vb, Fb, Cb * [.95, .9, .85]))

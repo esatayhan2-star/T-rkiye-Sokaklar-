@@ -38,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 191;
+window.__qaVersion = 192;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -401,7 +401,7 @@ const FOL = {broad: foliage(5.4, 2.6, 2.1, 46, 2.3, ['#4a7f33', '#5a9140', '#3f6
   conifer: coneFol(2.0, 9.4, 2.3, .3, 120, 2.1, ['#22452a', '#2b5231', '#1d3b24', '#315a36'], 51, .75), cypress: coneFol(1.8, 9.4, .62, .1, 60, .8, ['#1f3d23', '#27482a', '#1b351f'], 67, .2),
   stonepine: (() => { const g = foliage(7.9, 3.1, .95, 64, 2.1, ['#2f5527', '#3a6330', '#2c4f25', '#44703a'], 83); g.translate(.4, 0, 0); return g; })()};
 // v187: Sketchfab ağaçları (models/agac.json, CC BY; atıf jenerikte): tür başına 2-3 varyant; yüklenince TREE/FOL'a 'tür#n' olarak eklenir
-const AGV = {}; if (!/[?&]noagac=1/.test(location.search)) fetch('models/agac.json?v=2').then(r => r.json()).then(J => { const b64 = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
+const AGV = {}; if (!/[?&]noagac=1/.test(location.search)) fetch('models/agac.json?v=3').then(r => r.json()).then(J => { const b64 = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
   const lt = new THREE.TextureLoader().load('models/agac_yaprak.png'); lt.anisotropy = 4; const sfLeaf = new THREE.MeshLambertMaterial({map: lt, alphaTest: .45, side: THREE.DoubleSide, vertexColors: true}), sfDepth = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, map: lt, alphaTest: .45}); sfLeaf.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  if (1.0 / gl_FragCoord.w < 8.0) discard;'); };
   const geo = (d, leaf) => { const p = b64(d.p, Int16Array), c = b64(d.c, Uint8Array), ix = b64(d.i, Uint16Array), P = [], C = [], U = []; const uv = d.u ? b64(d.u, Uint16Array) : null; let cy = 0; for (let i = 0; i < p.length; i += 3) cy += p[i + 1]; cy = cy / (p.length / 3) / 256;
     for (const i of ix) { P.push(p[i * 3] / 256, p[i * 3 + 1] / 256, p[i * 3 + 2] / 256); C.push(c[i * 3] / 255, c[i * 3 + 1] / 255, c[i * 3 + 2] / 255); if (uv) U.push(uv[i * 2] / 65535, uv[i * 2 + 1] / 65535); }

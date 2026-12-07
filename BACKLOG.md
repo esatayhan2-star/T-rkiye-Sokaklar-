@@ -762,3 +762,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Ön döşeme: 30 cm (0,39 birim) pişmiş toprak #a0553c/#97503a karolar, krem derz, kaldırım düzleminde (+.405), her karo zemin eğimini izler; eski 70 cm kabarık levhalar kalktı.
 - Park eden araç: Yeşil çevresinde (260 birim) kaldırıma yarım çıkma yok, araç taşıt yolunda (rd.w/2-1.6); taksi durağı da yola alındı. Şehrin geri kalanında G6 yarım-kaldırım parkı aynı.
 - Tabela: cumba altındaki alın tahtasına indi (b1+2.42), vitrin camı kısaltıldı; ters (ayna) görünen tabela düzeltildi.
+
+## v192 (ağaç: afcm geniş yapraklı çıktı)
+- afcm Tree_1/Tree_2 (palmiyeye benzeyen) "broad" varyantlarından çıkarıldı; broad artık 3 varyant (meşe, at kestanesi, polyone 01). afcm çam ve servi kaldı.
+- Sereib ağaçlarında yaprak kartlarının %55'i kalıyor (önce %30), büyütme 1,2 (önce 1,45): daha dolu, daha az "yelpaze".
+- agac.json ?v=3 (396 KiB).
