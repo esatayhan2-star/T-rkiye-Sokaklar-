@@ -672,3 +672,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## c2 sağ bina teşhisi (kod değişmedi)
 - 40.18970,29.05402 (9 kat, 7 köşe, 171 alan) kurala giriyor ama eleniyor: 2 köşe kısa kenar, 2 köşe açı dışı, 3 köşe "iki farklı yönde yol" testinden kalıyor. O aralıkta yan sokak yok (binalar arası çimli boşluk), yani kavşak köşesi değil.
 - Denenen gevşetme (yan yol yoksa açık boşluğa bakan köşe de sayılır) hedef binayı düzeltmedi, köşe sayısını 14 → 41 yaptı; geri alındı.
+
+## v174 (stadyum çatı girişim çizgileri — ÇÖZÜLMEDİ)
+- Denenenler (her biri havadan karede çekildi, çizgiler aynı kaldı): örgü kendi gölgesini almıyor; Phong+düz gölgeleme yerine mat Lambert; gölge düşürme kapalı. Ayrıca "çift örgü" şüphesi çürütüldü (ikinci geçişi atlayınca stadyum tümden kayboluyor: görünen tek örgü var).
+- Kalan şüpheler: derinlik hassasiyeti (yakın düzlem çok küçük) ya da yazılım işleyicinin örnekleme deseni; gerçek GPU'da doğrulanmalı.
+- Kodda kalan: mat malzeme, receiveShadow=false.
