@@ -42,7 +42,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 177;
+window.__qaVersion = 178;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -532,10 +532,10 @@ const HAND = [
   {n: 'Sabancı Merkez Camii', lat: 36.99139, lon: 35.33417, q: 172, hall: [70, 70, 26], D: 32, H: 54, semi: 4, turrets: 4, court: [60, 70], pdomes: 26, mins: [[1, 1, 99, 3], [1, -1, 99, 3], [-1, 1, 99, 3], [-1, -1, 99, 3], [-3, 1, 75, 2], [-3, -1, 75, 2]]},
   {n: 'Eyüp Sultan Camii', lat: 41.04795, lon: 28.93379, q: 151, hall: [32, 32, 18], D: 17.5, H: 31, semi: 0, turrets: 4, court: [35, 45], pdomes: 14, mins: [[-1, 1, 52, 2], [-1, -1, 52, 2]]},
   {n: 'Üç Şerefeli Cami', lat: 41.67806, lon: 26.5535, q: 145, hall: [26, 64, 16], D: 24, H: 28, semi: 0, side: 1, court: [40, 64], pdomes: 22, mins: [[-2.5, 1, 67, 3], [-2.5, -1, 55, 2], [-1, 1, 45, 1], [-1, -1, 45, 1]]},
-  {n: 'Yeşil Camii', lat: 40.18219, lon: 29.07461, q: 155, hall: [40, 30, 14], grid: [2, 1], gridD: 11, col: '#e9e4d6', mins: [[-1, 1, 30, 1], [-1, -1, 30, 1]]},
+  {n: 'Yeşil Camii', lat: 40.18219, lon: 29.07461, q: 155, hall: [40, 30, 14], grid: [2, 1], gridD: 11, col: '#e9e4d6', mins: [[-1, 1, 19, 1]]}, // V-30: tek, kısa minare
   {n: 'Yeşil Türbe', lat: 40.18153, lon: 29.07422, q: 155, hall: [21, 21, 14], oct: 10.5, D: 15, H: 25, semi: 0, col: '#3aa6a0', mins: []}, // sekizgen, turkuaz çinili gövde, kurşun kubbe
   {n: 'Emir Sultan Camii', lat: 40.18075, lon: 29.08225, q: 155, hall: [20, 20, 14], D: 16.5, H: 26, semi: 0, turrets: 4, court: [30, 34], pdomes: 12, mins: [[-1, 1, 38, 1], [-1, -1, 38, 1]]},
-].map(m => ({...m, x: MX(m.lon), z: MZ(m.lat)}));
+].filter(m => m.n != 'Yeşil Türbe' || /[?&]noyesil=1/.test(location.search)).map(m => ({...m, x: MX(m.lon), z: MZ(m.lat)})); // V-30: Yeşil Türbe artık OSM sekizgeni üzerinde el modeli (eski kayıt 48 m batıdaydı)
 for (const m of HAND) if (m.pad) PADS.push({x: m.x, z: m.z, r0: m.pad[0], r1: m.pad[1], sx: MX(m.pad[3]), sz: MZ(m.pad[2]), y: null});
 const ashlarTex = ctex(512, 512, (g, w, h) => { g.fillStyle = '#a89c84'; g.fillRect(0, 0, w, h); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; // kesme taş (küfeki / açık bej kireçtaşı): sıra sıra, şaşırtmalı bloklar
   for (let y = 0, r = 0; y < h; y += 32, r++) { let x = -(r % 2) * 46 - rnd() * 30; while (x < w) { const bw = 62 + rnd() * 58, v = 222 + rnd() * 22, t = rnd() * 10; g.fillStyle = `rgb(${v | 0},${v - 9 - t | 0},${v - 30 - t * 1.6 | 0})`; g.fillRect(x + 1, y + 1, bw - 2, 30);

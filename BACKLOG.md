@@ -691,3 +691,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v177 (V-30 Yeşil Türbe, ilk geçiş)
 - 40.18141,29.07488'deki sekizgen taban (tür 15, alan 309) artık el modeli: taş platform + mermer basamaklar, turkuaz çini gövde, mermer köşe payeleri ve saçak, her yüzde mermer çerçeveli pano + parmaklıklı alt pencere + üst pencere, kuzey yüzde mermer taç kapı (koyu niş, kapı), soluk turkuaz kasnak, kurşun külah, alem; çevrede servi/şimşir (prop), önde gri taş levha + drenaj şeridi + kısa aydınlatma babaları. `noyesil=1` kapatır.
 - Açık: sivri kemer biçimleri yok (dikdörtgen panolar); çini tonu referanstan koyu mavi; üst kısım (kasnak/külah) karede görülmedi; taç kapı yönü "kuzey" varsayımı; meydan levhası çimin üstünde düz bir dikdörtgen; Yeşil Cami ve evler sırası başlanmadı.
+
+## v178 (V-30b)
+- Eski HAND 'Yeşil Türbe' kaydı (40.18153,29.07422 — gerçek sekizgenin 48 m batısında ikinci bir türbe çiziyordu) kaldırıldı (noyesil=1 ile geri gelir). Yeşil Camii: tek kısa minare.
+- Havadan doğrulama: cam=40.18090,29.07480,0,45 (snap'siz) — türbe + kasnak, arkada iki kubbeli cami.
+- Not: cami türbenin KUZEYİNDE (40.18219), güneyinde değil.
+- Açık: cami hâlâ düz çatılı kutu + iki kubbe (revak, taç kapı yok); kısa minare karede seçilmiyor; evler sırası başlanmadı.
