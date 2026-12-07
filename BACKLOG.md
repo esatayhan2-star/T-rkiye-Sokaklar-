@@ -745,3 +745,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v188 (ağaç varyantları)
 - Ek: ie-niels Sycamore (çınar ailesi, kaynak arşivdeki palet dokusundan renk), ie-niels Chestnut (at kestanesi → broad), polyone Free Pack (çınar 2, ıhlamur 3, yaprak döken 1). Şimdi: plane 4, linden 4, broad 5, conifer 2, cypress 3. agac.json 390 KiB.
 - Açık: low-poly katı taçlar (sycamore, polyone) Sereib kartlarından daha "oyuncak"; fıstık çamı, kavak ve hayvanlar sırada.
+
+## v189 (ortam hayvanları)
+- Sketchfab CC-BY kedi/köpek/güvercin/martı (tools/hayvan_model.py → models/hayvan.json 59 KiB, atıf ATIF_hayvan.txt).
+- Kaldırımda kedi (≤6) ve köpek (≤2); Ulu Cami/Koza Han/Heykel/Yeşil'de güvercin sürüleri (gagalama, oyuncu yaklaşınca kaçış); 4 martı daire çiziyor. Saldırı ve zarar yok.
+- Arazi verisi geç gelirse hayvanlar 20 tikte bir yere yeniden oturtulur. QA: nohayvan=1, window.__hayvan().

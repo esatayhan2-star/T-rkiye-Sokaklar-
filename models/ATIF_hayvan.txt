@@ -1,0 +1,6 @@
+Hayvan modelleri — Sketchfab, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Değişiklik: sadeleştirildi, köşe rengine çevrildi, ölçeklendi.
+
+kedi: "Low Poly Cat" — volkanongun — https://sketchfab.com/3d-models/low-poly-cat-1e7143dfafd04ff4891efcb06949a0b4
+kopek: "Low poly doggy" — joboto — https://sketchfab.com/3d-models/low-poly-doggy-1c8c763518ab4751bfcddf0b6a34011a
+guvercin: "Low-poly pigeon" — salvation188 — https://sketchfab.com/3d-models/low-poly-pigeon-1707cf074a7e45fbbf621a886b4fb74e
+marti: "Low-poly Seagull" — anadaren — https://sketchfab.com/3d-models/low-poly-seagull-7f16c26621d4475a8ae4e2603286a3e1

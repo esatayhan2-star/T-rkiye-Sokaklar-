@@ -42,7 +42,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 188;
+window.__qaVersion = 189;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -406,7 +406,7 @@ const FOL = {broad: foliage(5.4, 2.6, 2.1, 46, 2.3, ['#4a7f33', '#5a9140', '#3f6
   stonepine: (() => { const g = foliage(7.9, 3.1, .95, 64, 2.1, ['#2f5527', '#3a6330', '#2c4f25', '#44703a'], 83); g.translate(.4, 0, 0); return g; })()};
 // v187: Sketchfab ağaçları (models/agac.json, CC BY; atıf jenerikte): tür başına 2-3 varyant; yüklenince TREE/FOL'a 'tür#n' olarak eklenir
 const AGV = {}; if (!/[?&]noagac=1/.test(location.search)) fetch('models/agac.json?v=2').then(r => r.json()).then(J => { const b64 = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
-  const lt = new THREE.TextureLoader().load('models/agac_yaprak.png'); lt.anisotropy = 4; const sfLeaf = new THREE.MeshLambertMaterial({map: lt, alphaTest: .45, side: THREE.DoubleSide, vertexColors: true}), sfDepth = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, map: lt, alphaTest: .45});
+  const lt = new THREE.TextureLoader().load('models/agac_yaprak.png'); lt.anisotropy = 4; const sfLeaf = new THREE.MeshLambertMaterial({map: lt, alphaTest: .45, side: THREE.DoubleSide, vertexColors: true}), sfDepth = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, map: lt, alphaTest: .45}); sfLeaf.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  if (1.0 / gl_FragCoord.w < 8.0) discard;'); };
   const geo = (d, leaf) => { const p = b64(d.p, Int16Array), c = b64(d.c, Uint8Array), ix = b64(d.i, Uint16Array), P = [], C = [], U = []; const uv = d.u ? b64(d.u, Uint16Array) : null; let cy = 0; for (let i = 0; i < p.length; i += 3) cy += p[i + 1]; cy = cy / (p.length / 3) / 256;
     for (const i of ix) { P.push(p[i * 3] / 256, p[i * 3 + 1] / 256, p[i * 3 + 2] / 256); C.push(c[i * 3] / 255, c[i * 3 + 1] / 255, c[i * 3 + 2] / 255); if (uv) U.push(uv[i * 2] / 65535, uv[i * 2 + 1] / 65535); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
@@ -2360,6 +2360,30 @@ function stepFoot(dt) {
   const [od, seg] = nearRoad(P.x, P.z); P.off = od > 3; if (seg && od < 4) { curName = seg[5]; curCls = seg[6]; } else { curName = ''; curCls = 0; }
   return false;
 }
+// v189: ortam hayvanları (models/hayvan.json, Sketchfab CC BY): kaldırımda kediler ve köpekler, meydanlarda güvercin sürüleri (yaklaşınca havalanır), merkezde süzülen martılar. Etkileşim/zarar yok.
+const HYV = {g: {}, list: [], gulls: [], fl: {}, mats: {}};
+if (!/[?&]nohayvan=1/.test(location.search)) fetch('models/hayvan.json?v=1').then(r => r.json()).then(J => { const b64 = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
+  for (const k in J) { const d = J[k], p = b64(d.p, Int16Array), c = b64(d.c, Uint8Array), ix = b64(d.i, Uint16Array), P_ = [], C = []; for (const i of ix) { P_.push(p[i * 3] / 1024, p[i * 3 + 1] / 1024, p[i * 3 + 2] / 1024); C.push(c[i * 3] / 255, c[i * 3 + 1] / 255, c[i * 3 + 2] / 255); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P_, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); HYV.g[k] = g; } HYV.ok = 1; }).catch(() => {});
+const hyMat = c => HYV.mats[c] || (HYV.mats[c] = new THREE.MeshLambertMaterial({vertexColors: true, color: c}));
+const KEDI = ['#9a8a74', '#c98a4a', '#2a2826', '#efece6', '#7b7268', '#d6b48a'], KOPEK = ['#ffffff', '#d9c7a6', '#a88d6a'];
+const GUV = [[40.18416, 29.05968], [40.18440, 29.06372], [40.18275, 29.06688], [40.18185, 29.07470]].map(q => [MX(q[1]), MZ(q[0])]); // Ulu Cami meydanı, Koza Han önü, Heykel, Yeşil
+function hyAdd(k, x, z, col, extra) { const m = new THREE.Mesh(HYV.g[k], hyMat(col)); m.castShadow = true; m.userData.sh = 1; const y = Math.max(walkY(x, z), H(x, z) + .14); m.position.set(x - OX, y, z - OZ); m.rotation.y = Math.random() * 6.283; S.add(m); const a = Object.assign({k, m, x, z, y, ph: Math.random() * 6.283}, extra || {}); HYV.list.push(a); return a; }
+function hayvanUpd(dt) { if (!HYV.ok || QA.nohayvan == '1') return; HYV.t = (HYV.t || 0) + dt;
+  for (let i = HYV.list.length - 1; i >= 0; i--) { const a = HYV.list[i]; if (Math.hypot(a.x - P.x, a.z - P.z) > 180 || a.gone) { S.remove(a.m); HYV.list.splice(i, 1); if (a.fl != null) HYV.fl[a.fl] = (HYV.fl[a.fl] || 1) - 1; } }
+  if (tick % 15 == 0) { const nk = HYV.list.filter(a => a.k == 'kedi').length, nd = HYV.list.filter(a => a.k == 'kopek').length;
+    if (nk < 6 || nd < 2) { const cands = []; for (const t of tiles.values()) for (const r of t.roads) if (r.sw > 1.2 && r.pts.length > 1) { const p = r.pts[r.pts.length >> 1], d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > 12 && d < 110) cands.push(r); }
+      if (cands.length) { const r = cands[Math.floor(Math.random() * cands.length)], i = Math.floor(Math.random() * (r.pts.length - 1)), t = Math.random(), sd = Math.random() < .5 ? 1 : -1, a = r.pts[i], b = r.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, off = sd * (r.w / 2 + r.sw - .35), x = a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * off, z = a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * off;
+        if (!inBuilding(x, z)) { if (nk < 6) hyAdd('kedi', x, z, KEDI[Math.floor(Math.random() * KEDI.length)]); else hyAdd('kopek', x, z, KOPEK[Math.floor(Math.random() * KOPEK.length)]); } } }
+    GUV.forEach((q, fi) => { if ((HYV.fl[fi] || 0) > 0 || Math.hypot(q[0] - P.x, q[1] - P.z) > 150) return; let n = 0; for (let j = 0; j < 30 && n < 10; j++) { const an = Math.random() * 6.283, rr = 1.5 + Math.random() * 6, x = q[0] + Math.cos(an) * rr, z = q[1] + Math.sin(an) * rr; if (inBuilding(x, z)) continue; hyAdd('guvercin', x, z, '#ffffff', {fl: fi}); n++; } HYV.fl[fi] = n || 1; }); }
+  if (tick % 20 == 0) for (const a of HYV.list) if (!a.fly) { a.y = Math.max(walkY(a.x, a.z), H(a.x, a.z) + .14); a.m.position.y = a.y; } /* arazi verisi sonradan gelirse yere otur */
+  for (const a of HYV.list) { if (a.k != 'guvercin') continue; const d = Math.hypot(a.x - P.x, a.z - P.z);
+    if (!a.fly && d < 5.5) { a.fly = 1; a.vx = (a.x - P.x) / (d || 1) * 6; a.vz = (a.z - P.z) / (d || 1) * 6; a.m.rotation.y = Math.atan2(-a.vx, -a.vz); }
+    if (a.fly) { a.x += a.vx * dt; a.z += a.vz * dt; a.y += 4 * dt; a.m.position.set(a.x - OX, a.y, a.z - OZ); a.m.rotation.z = Math.sin(HYV.t * 30 + a.ph) * .35; if (a.y > H(a.x, a.z) + 30) a.gone = 1; }
+    else { a.ph += dt * (1.5 + (a.ph % 1)); a.m.rotation.x = Math.max(0, Math.sin(a.ph * 2.2)) * .55; if (Math.sin(a.ph * .37) > .995) { a.x += Math.sin(a.m.rotation.y) * -.05; a.z += Math.cos(a.m.rotation.y) * -.05; a.m.position.set(a.x - OX, a.y, a.z - OZ); } } }
+  if (HYV.gulls.length < 4 && Math.hypot(P.x - MX(29.063), P.z - MZ(40.185)) < 6000) { const m = new THREE.Mesh(HYV.g.marti, hyMat('#ffffff')); m.userData.sh = 1; S.add(m); HYV.gulls.push({m, r: 40 + Math.random() * 50, h: 30 + Math.random() * 25, w: (.12 + Math.random() * .1) * (Math.random() < .5 ? 1 : -1), a: Math.random() * 6.283, cx: P.x, cz: P.z}); }
+  for (const g of HYV.gulls) { g.a += g.w * dt; g.cx += (P.x - g.cx) * dt * .05; g.cz += (P.z - g.cz) * dt * .05; const x = g.cx + Math.cos(g.a) * g.r, z = g.cz + Math.sin(g.a) * g.r; g.m.position.set(x - OX, H(g.cx, g.cz) + g.h, z - OZ); g.m.rotation.y = -g.a + (g.w > 0 ? Math.PI : 0); g.m.rotation.z = (g.w > 0 ? -.25 : .25) + Math.sin(HYV.t * 1.3 + g.r) * .08; } }
+window.__hayvan = () => Object.assign(HYV.list.map(a => a.k).reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {gull: HYV.gulls.length}), {dbg: HYV.list.slice(0, 2).map(a => [a.m.position.x.toFixed(1), a.m.position.y.toFixed(2), a.m.position.z.toFixed(1), !!a.m.parent, a.m.visible, a.m.geometry.attributes.position.count, JSON.stringify(a.m.geometry.boundingSphere && a.m.geometry.boundingSphere.radius)].join(',')).join(' ; ') + ' cam ' + [cam.position.x.toFixed(1), cam.position.y.toFixed(2), cam.position.z.toFixed(1)].join(','), yer: HYV.list.slice(0, 14).map(a => a.k[0] + (a.fly ? '^' : '') + ' ' + iMZ(a.z).toFixed(5) + ',' + iMX(a.x).toFixed(5)).join(' | ')});
 function spawnPed() {
   if (QA.nonpc == '1') return;
   if (peds.length >= PED_MAX) return;
@@ -2764,6 +2788,7 @@ function loop(now) {
     mini();
     if (!INGAME_PHOTO && tick % 30 == 0) $('bph').href = 'https://www.mapillary.com/app/?lat=' + iMZ(P.z).toFixed(6) + '&lng=' + iMX(P.x).toFixed(6) + '&z=18';
   }
+  if (place) hayvanUpd(Math.min(dt, .1));
   if (place && window.Ezan) Ezan.update(dt, {lat: iMZ(P.z), lon: iMX(P.x), cam, OX, OZ, tiles});
   if (!(chkN++ % 2)) chunkVis();
   R.render(S, cam); requestAnimationFrame(loop);
