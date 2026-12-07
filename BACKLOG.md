@@ -728,3 +728,9 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 
 ## v185 (dar sokak ağaçları)
 - Kaldırım ağacı yuvası yol genişliğini taşır; genişlik < 10 birim (~7,6 m) olan sokaklarda 'G' genç ağaç: ıhlamur/yaprak döken, ölçek .55–.85 (≈3–5 m), yuva aralığı 28 birim (~21 m; istenen 8–10 m'den seyrek). Geniş caddeler, meydan ve parklarda büyük çınar kalır.
+
+## v186 (Yeşil hediyelik dükkânlar + cumba)
+- Yola bakan yüzlerde (türbeye ≤95 birim, ev başına ≤2 yüz): ahşap vitrin çerçevesi, koyu cam, uydurma tabela atlası (HEDİYELİK, İPEK EVİ, ÇİNİCİ, KESTANE ŞEKERİ, KAHVECİ, ÇARŞI HEDİYELİK, BAKIR EVİ, LOKUM), pişmiş toprak saksı + ahşap çiçeklik, krem derzli pişmiş toprak ön döşeme.
+- ~%45 yola bakan yüzde cumba: üst kat 0,8 birim (~0,6 m) taşar, ahşap konsollar.
+- Açık: eğimli sokakta ön döşeme karoları basamaklı; çiçeklikler hâlâ pencereye hizalı değil (pencereler dokuda); vitrin önündeki gri yatay bantlar genel dükkân sistemi.
+- tools/sf_indir.py: Sketchfab indirici (CC0/CC-BY, ham dosya depo dışında). 16 aday indi (ağaç 8, kedi 2, köpek 2, güvercin 2, martı 2).
