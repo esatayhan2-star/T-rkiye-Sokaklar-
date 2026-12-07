@@ -623,3 +623,7 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 ## v163
 - Kiremit bantlar tuğla kırmızısına çekildi; yükseklik çarşı parke hücresine göre seçiliyor (gizli bant kalmasın).
 - Babalar: başka bir yolun ekseni (genişlik/2 + 8,2) veya OSM geçit noktası (4,5) yakınında konmuyor → yaya geçidi ağızları boş.
+
+## v164 (V-28 başlangıç: Altıparmak yuvarlak köşeler)
+- Altıparmak koridorunda (altC) iki farklı yöndeki yola bakan, komşu binaya bitişik olmayan ~90° dışbükey köşeler taban çokgeninde 6 noktalı yayla yuvarlatılıyor (R ≤ 4,2). İlk karoda 15 köşe. `noyuv=1` kapatır.
+- Açık: yakın kamerayla doğrulanmadı; yuvarlak balkon/parapet yok; yay kenarlarında pencere/dükkân yerleşimi kontrol edilmedi.
