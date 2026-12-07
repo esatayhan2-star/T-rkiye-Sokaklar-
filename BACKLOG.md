@@ -757,3 +757,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - data: 276.7 MB → 19.6 MB; paket (art): ~250 MiB → 24.7 MiB. index.json 233 KB → 6 KB, ov.txt 4.27 MB → 185 KB.
 - Menü artık Bursa ilçeleri: Osmangazi · Heykel (varsayılan), Yıldırım · Emir Sultan, Nilüfer, Mudanya, Gemlik, İnegöl. Harita açılışta Bursa'ya odaklı.
 - Not: fayton (Adalar) kodu ölü durumda kaldı; zararsız, sonra temizlenebilir.
+
+## v191 (v186 engelleri)
+- Ön döşeme: 30 cm (0,39 birim) pişmiş toprak #a0553c/#97503a karolar, krem derz, kaldırım düzleminde (+.405), her karo zemin eğimini izler; eski 70 cm kabarık levhalar kalktı.
+- Park eden araç: Yeşil çevresinde (260 birim) kaldırıma yarım çıkma yok, araç taşıt yolunda (rd.w/2-1.6); taksi durağı da yola alındı. Şehrin geri kalanında G6 yarım-kaldırım parkı aynı.
+- Tabela: cumba altındaki alın tahtasına indi (b1+2.42), vitrin camı kısaltıldı; ters (ayna) görünen tabela düzeltildi.
