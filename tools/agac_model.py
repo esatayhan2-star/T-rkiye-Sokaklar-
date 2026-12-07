@@ -152,7 +152,7 @@ for key, uid, bud in [('plane', '05a52474ceee4680b608af74dc05ed8d', 650), ('broa
     uv = np.asarray(ob.visual.uv); px = np.clip((uv[:, 0] % 1) * (im.shape[1] - 1), 0, im.shape[1] - 1).astype(int); py = np.clip((1 - uv[:, 1] % 1) * (im.shape[0] - 1), 0, im.shape[0] - 1).astype(int)
     add(key, uid, [('s', np.asarray(ob.vertices, np.float64), np.asarray(ob.faces), im[py, px])], bud)
 PO = '196525a9936a40c1ba7e74ce5c071d59'
-for key, nm in [('plane', 'SM_FreeTree_02'), ('plane', 'SM_FreeTree_04'), ('linden', 'SM_FreeTree_05'), ('linden', 'SM_FreeTree_06'), ('linden', 'SM_FreeTree_07'), ('broad', 'SM_FreeTree_01')]:
+for key, nm in []:  # v196: polyone ağaçları (seyrek, zikzak gövde, palmiye/kuru fidan görünümü) tüm havuzlardan çıktı
     add(key, PO, [('s',) + solid(m, mat) for _, m, mat in parts_of(PO, lambda n, mn, m, nm=nm: n.startswith(nm))], 800)
 json.dump(RES, open(f'{OUT}/agac.json', 'w'), separators=(',', ':'))
 print('agac.json KiB', os.path.getsize(f'{OUT}/agac.json') // 1024, 'yaprak png KiB', os.path.getsize(f'{OUT}/agac_yaprak.png') // 1024)

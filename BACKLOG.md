@@ -779,3 +779,8 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Üst üste diskli prosedürel sedir yerine Sketchfab "Cedar Of Lebanon" (Valery.Li, CC BY): iğne kartlarının %6'sı ×1,8, gövde + en uzun kollar; 2 varyant (~10k üçgen). 'A' türü (cedar/cedar1/cedar2) bunu kullanır.
 - Yaprak atlası 512×256: sol Sereib yaprağı, sağ sedir iğnesi; Sereib UV u×0,5.
 - agac.json 396 → 909 KiB (?v=5), agac_yaprak.png 82 → 196 KiB. Jenerikte Valery.Li.
+
+## v196 (park yoğunluğu + polyone ağaçları çıktı)
+- Park: kaldırımlı yollarda (sınıf ≥4) %92 tek yan park, yuva doluluğu %82, 5 birimden geniş her yol; ko = max(1,3, w/2-1,35). Geniş yolda (w ≥ 10, tramvay yok) öbür yanda donatı olmayan yuvalarda da park (%70). Yakında gösterilen araç sınırı 14 → 26 (mobil 6 → 10).
+- Sınır: kaldırımsız sokaklarda (rd.sw yok) hâlâ kenar parkı yok; tramvaylı Altıparmak'ta park yok.
+- polyone (SM_FreeTree_01/02/04/05/06/07) tüm havuzlardan çıktı: zikzak gövdeli seyrek "palmiye/kuru fidan" görünümü bunlardandı (Altıparmak sağdaki ağaç = broad#polyone01). broad: meşe + at kestanesi; plane: Sereib ×2 + sycamore. agac.json 751 KiB (?v=6). Jenerikten polyone çıktı.
