@@ -807,3 +807,4 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - Sınır: AKKM (kongre merkezi) hâlâ jenerik gri kutu; müze gerçek taban izine göre değil; göletin suyu oyunun mevcut su çizimi.
 
 - v202: Kent Meydanı AVM — cam giydirme bantları (2 kat), dikmeler, korniş; giriş saçağı + markasız tabela şeridi; site sınırı bina olmaktan çıkarıldı → desenli taş meydan, havuzlu çeşme, 8 bank, 6 lamba; meydan ağaçsız. QA: nokmy=1.
+- v203: Kent Meydanı QA — kendi meydan döşemesi kaldırıldı (oyunun gri döşeme dokusu site çokgenine temiz kırpılı) + 6 birimde bir gri granit bant; çeşme suyu ortak #3d5a58, çeşme halkası; AVM çatıları gri (#6f7275) + parapet + çatı üniteleri. flatG(): düz çokgen (MQ0 girişi merkezde olmalı; 0,0 konumu HTin ile eleniyor). Kenar: bantlar eğimde hafif kırık.
