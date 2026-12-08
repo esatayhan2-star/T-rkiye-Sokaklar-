@@ -836,3 +836,4 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - v219: viyadük rampa ucu kesiti (norf=1 kapatır): sol kaldırım | 3 şerit | T1 (asfalta gömülü ray) | rampa şeridi | 1,5 m kaldırım | büfe sırası; birleşmeden sonra 4 şerit, T1 S kıvrımıyla sağ kaldırıma. Kesik/düz çizgi ve birleşme çizgisi. Sınır: büfe derinliği 2,2 m (güney yola sığması için).
 - v218 YAYINDA (1796756440-7b19).
 - v220: yaya oyuncu viyadük altında gömülmüyordu düzeltmesi (walkY referansı max(P.y-.2, H+.6)).
+- v221: kesit QA: eski çizgiler/kavşak kapakları kesit asfaltı altında (13 cm), görünür T1 rayları (çelik baş + oluk, ayrı kutu), rampa tabliyesi kesitte zemin altına, eski saksı/donatı kesitte yok.
