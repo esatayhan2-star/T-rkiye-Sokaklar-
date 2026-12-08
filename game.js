@@ -38,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 214;
+window.__qaVersion = 215;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -781,6 +781,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       bh = cum.map(c => { const t = L ? c / L : 0, h = y0 + (y1 - y0) * t; return Math.max(h, hl(pts[0][0], pts[0][1]) < 1 && t > 0 && t < 1 ? 8 : -1e9); });
       for (let i = 0; i < pts.length; i += 4) { const g = hl(pts[i][0], pts[i][1]); if (bh[i] - g > 4) bridgeP.push([pts[i][0], pts[i][1], g, bh[i]]); }
     }
+    if (bh && (r.vy || r.vyn)) bh = bh.map((h, i) => h - hl(pts[i][0], pts[i][1]) < .45 ? Math.min(h, hl(pts[i][0], pts[i][1]) - .3) : h); /* v215: rampa zemin kotuna inince tabliye sokak asfaltının altına iner: kavşakta ek yeri/eğri kenar görünmez, sokak çizgileri kesilmez */
     ribbon((zp ? geoP : geo)[mi], pts, w, y, w * 1.6, bh);
     if (bh && !zp) { const side = {p: [], u: [], i: []}; ribbon(side, pts, w + 0.6, -0.9, 10, bh); addMesh(grp, side, bridgeMat); }
     if (sideW && !bh) walkJobs.push([ri, pts, w, y, sideW]);
