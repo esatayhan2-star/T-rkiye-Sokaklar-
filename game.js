@@ -38,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 218;
+window.__qaVersion = 219;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -1355,6 +1355,38 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       for (let k = 0; k < 10; k++) { const t = k / 10 * 2 * Math.PI + .3; MQ0.push([SP(.85), '#2c4a26', fx + Math.cos(t) * 5.2, g + 1.1, fz + Math.sin(t) * 5.2]); }
       MQ0.push([BX(6.4, .5, 4.6), '#3d4043', fx, g + .85, fz], [BX(5.2, 3.4, 3.4), '#4a4d51', fx, g + 2.8, fz], [BX(5.8, .45, 4), '#3d4043', fx, g + 4.7, fz], [BX(5.4, .3, 3.6), '#45484c', fx, g + 5.05, fz], [BX(2.2, 1.1, .06), '#6b5536', fx, g + 2.9, fz + 1.73], [BX(2.2, 1.1, .06), '#6b5536', fx, g + 2.9, fz - 1.73]);
       for (let k = 0; k < 3; k++) { const t = k / 3 * 2 * Math.PI + .5, x = fx + Math.cos(t) * 8.4, z = fz + Math.sin(t) * 8.4; MQ0.push([CY(.13, .2, 11, 8), '#e9ebec', x, g + 5.5, z], [BX(1.1, .3, .5), '#f4f6f6', x - Math.cos(t) * .4, g + 11, z - Math.sin(t) * .4, 0, 0, -t + Math.PI / 2], [BX(.9, .12, .4), '#fffbe8', x - Math.cos(t) * .4, g + 10.8, z - Math.sin(t) * .4, 0, 0, -t + Math.PI / 2]); } } }
+  if (QA.norf != '1') { /* v219: Çatalfırın viyadük rampası ucu — kesit (doğuya bakarak soldan sağa): sol kaldırım | 3 genel şerit | T1 (3 m, asfalta gömülü ray) | rampa şeridi (cadde ile tek asfalt) | 1,5 m kaldırım | 3×2,6×3 m büfe sırası. Rampa katıldıktan ~1 m sonra: 4 şerit | T1 sağ kaldırıma yaslanır (S kıvrımı) | sağ kaldırım */
+    const A = [MX(29.06021) - ax, MZ(40.188638) - az], B = [MX(29.06058) - ax, MZ(40.188728) - az];
+    if (HTin((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)) {
+      const dx = B[0] - A[0], dz = B[1] - A[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, rx = -uz, rz = ux; /* r: yön sağı (güney) */
+      const um = Math.hypot(MX(29.06037) - ax - A[0], MZ(40.188665) - az - A[1]) + .8, TP = 11, V0 = -9, V1 = 10.2, PX = 8;
+      const sm = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), tc = u => 2 + (4.85 - 2) * sm((u - um) / TP); /* T1 ekseni */
+      const W = Math.round((V1 - V0) * PX), Hh = Math.ceil(L * PX), cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; const g = cv.getContext('2d'); asph(g, W, Hh);
+      const vx = v => (v - V0) * PX;
+      for (let y = 0; y < Hh; y++) { const u = y / PX, c = tc(u), dsh = Math.floor(u / 1.5) % 4 < 2;
+        g.fillStyle = 'rgba(70,72,76,.55)'; g.fillRect(vx(c - 1.4), y, 2.8 * PX, 1);
+        for (const rr of [-.72, .72]) { g.fillStyle = '#242526'; g.fillRect(vx(c + rr) - 2, y, 4, 1); g.fillStyle = '#a7abb0'; g.fillRect(vx(c + rr) - 1, y, 2, 1); }
+        g.fillStyle = '#e9e9e4'; for (const e of [c - 1.4, c + 1.4]) if (e < 6.2) g.fillRect(vx(e) - 1, y, 2, 1); /* tramvay şeridi düz çizgi */
+        if (dsh) { for (const d of [-5, -2.2]) g.fillRect(vx(d) - 1, y, 2, 1); if (u > um + 1) g.fillRect(vx(.6) - 1, y, 2, 1); }
+        if (u < um + TP) { const tv = u < um ? 6.3 : 6.3 - 2.9 * sm((u - um) / TP); if (Math.floor(u / .8) % 2 == 0 && u > um - 4) g.fillRect(vx(tv - .3) - 1, y, 2, 1); } }
+      const tx = new THREE.CanvasTexture(cv); tx.anisotropy = 4; const mt = new THREE.MeshLambertMaterial({map: tx, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4});
+      const P = [], U = [], I = [], NU = Math.ceil(L / 1.5), NV = Math.ceil((6.3 - V0) / 1);
+      for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const u = L * i / NU, v = V0 + (6.3 - V0) * j / NV, x = A[0] + ux * u + rx * v, z = A[1] + uz * u + rz * v; P.push(x, hl(x, z) + .18, z); U.push((v - V0) / (V1 - V0), 1 - u / L); }
+      for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
+      const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); ge.setIndex(I); ge.computeVertexNormals(); const sm2 = new THREE.Mesh(ge, mt); sm2.receiveShadow = true; grp.add(sm2);
+      const RL = [], at = (u, v) => [A[0] + ux * u + rx * v, A[1] + uz * u + rz * v], ry = Math.atan2(-uz, ux);
+      for (let u = 0; u < L; u += 2) { const l = Math.min(2, L - u), m = u + l / 2;
+        for (const [v0, v1] of [[V0, -7.8], [6.3, 7.85]]) { const [x, z] = at(m, (v0 + v1) / 2); RL.push([BX(l + .02, .17, v1 - v0), '#a9a49a', x, hl(x, z) + .3, z, 0, 0, ry]); }
+        for (const v of [-7.8, 6.3]) { const [x, z] = at(m, v); RL.push([BX(l + .02, .2, .16), '#8f8d88', x, hl(x, z) + .31, z, 0, 0, ry]); } }
+      const SG = ['BÜFE', 'GAZETE', 'ÇİÇEKÇİ', 'KIRTASİYE', 'TUHAFİYE', 'ANAHTARCI', 'LOTO', 'SİMİT', 'TERZİ'], KC = ['#d8d2c4', '#c9c2b0', '#e2ddd0', '#bfc5c2'];
+      for (let k = 0, u = 5.3; u < L - 1.4; k++, u += 3.4) { const [x, z] = at(u, 9.0), y = hl(x, z) + .3, sh = (k * 7) % 3;
+        RL.push([BX(3, 3, 2.2), KC[k % 4], x, y + 1.5, z, 0, 0, ry], [BX(3.1, .12, 2.3), '#7c7f82', x, y + 3.06, z, 0, 0, ry]);
+        const [fx, fz] = at(u, 7.88); RL.push([BX(2.4, 2.1, .05), sh == 0 ? '#9ea3a6' : '#4a4e52', fx, y + 1.08, fz, 0, 0, ry]);
+        if (sh) RL.push([BX(2.2, 1.5, .03), '#2f3a40', fx, y + 1.2, fz, 0, 0, ry], [BX(3, .06, .9), sh == 1 ? '#b8442f' : '#2f6e8c', ...at(u, 7.5).flatMap((q, i) => i ? [y + 2.45, q] : [q]), 0, -.25, ry]);
+        const sc = document.createElement('canvas'); sc.width = 256; sc.height = 48; const s2 = sc.getContext('2d'); s2.fillStyle = ['#1f4e79', '#7a1f1f', '#20603a', '#5a3c7a'][k % 4]; s2.fillRect(0, 0, 256, 48); s2.fillStyle = '#fff'; s2.font = 'bold 30px sans-serif'; s2.textAlign = 'center'; s2.fillText(SG[k % SG.length], 128, 35);
+        const sgm = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .48), new THREE.MeshLambertMaterial({map: new THREE.CanvasTexture(sc)})); const [gx, gz] = at(u, 7.85); sgm.position.set(gx, y + 2.72, gz); sgm.rotation.y = ry + Math.PI; grp.add(sgm); }
+      const rm = new THREE.Mesh(proto(RL), propMat); rm.castShadow = rm.receiveShadow = true; grp.add(rm);
+      if (QA.dbg) console.log('ZEB RAMPAUCU L', L.toFixed(1), 'um', um.toFixed(1)); } }
   if (QA.nopalm != '1') { /* v213: Fevzi Çakmak orta refüjü Fomara geçidine kadar uzar (yalnız palmiye), uçta 4,5 m kaldırım kotunda yaya adası */ const A0 = [MX(29.06077) - ax, MZ(40.18916) - az], B0 = [MX(29.06058) - ax, MZ(40.19020) - az], dx = B0[0] - A0[0], dz = B0[1] - A0[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
     const seg = (t0, t1, hw, col, th) => { for (let t = t0; t < t1; t += 3) { const t2 = Math.min(t1, t + 3), mx = A0[0] + ux * (t + t2) / 2, mz = A0[1] + uz * (t + t2) / 2; if (!HTin(mx, mz)) continue; const y = hl(mx, mz) + .17, ry = Math.atan2(-uz, ux); MQ0.push([BX(t2 - t + .02, th, hw * 2), col, mx, y + th / 2, mz, 0, 0, ry]); } };
     const NOSE = 8; seg(0, NOSE, 2.6, '#8f8d88', .15); { /* v217: kilit taşı yaya adası: desenli doku (derzli dikdörtgen taş, balıksırtı dizim), bordür içinde */ if (!window.__kilit) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#5d5d5a'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const v = 128 + ((x * 7 + y * 13) % 5) * 9; g.fillStyle = `rgb(${v},${v - 2},${v - 6})`; if ((x + y) % 2) g.fillRect(x * 32 + 2, y * 32 + 2, 28, 12), g.fillRect(x * 32 + 2, y * 32 + 18, 28, 12); else g.fillRect(x * 32 + 2, y * 32 + 2, 12, 28), g.fillRect(x * 32 + 18, y * 32 + 2, 12, 28); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; window.__kilit = new THREE.MeshLambertMaterial({map: t}); }
@@ -2172,7 +2204,8 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
             KAT.push([BX(L + .05, .035, .035), '#2a2d30', mx, my + 5.5, mz, 0, pit, ry], [BX(L + .05, .03, .03), '#2a2d30', mx, my + 6.35, mz, 0, pit, ry]);
             acc += L; if (acc < 30) continue; for (const sd of [1, -1]) { const px = b[0] - dz * sd * 2.35, pz = b[1] + dx * sd * 2.35; if (inRd(px, pz)) continue; acc = 0; const py = Math.min(yb, hl(px, pz) + .2);
               KAT.push([CY(.07, .1, yb + 7 - py, 8), '#3a3f44', px, (py + yb + 7) / 2, pz, 0, 0, 0], [BX(.07, .07, 2.9), '#3a3f44', b[0] - dz * sd * 1.0, yb + 6.6, b[1] + dx * sd * 1.0, 0, 0, ry], [BX(.04, .9, .04), '#3a3f44', b[0], yb + 6.0, b[1], 0, 0, 0], [CY(.13, .16, .3, 8), '#55595d', px, py + .15, pz, 0, 0, 0]); break; } }  if (KAT.length) grp.add(new THREE.Mesh(proto(KAT), propMat)); }
-        for (let i = 0; i < ps.length - 1;) { let j = i + 1; while (j < ps.length - 1 && on[j] == on[i]) j++; const run = ps.slice(i, j + 1); const bs = bh ? bh.slice(i, j + 1) : null; if (on[i]) ribbon(RG.tramR, run, w, y, w * 2, bs); else ribbon(RG.track, run, 3, 0.12, 6, bs); i = j; } }
+        if (QA.norf != '1') ps.forEach((p, q) => { const lo = iMX(p[0] + ax), la = iMZ(p[1] + az); if (lo > 29.06020 && lo < 29.06060 && la > 40.18852 && la < 40.18886) on[q] = 2; }); /* v219: rampa ucu kesitinde T1 ayrıca çizilir */
+        for (let i = 0; i < ps.length - 1;) { let j = i + 1; while (j < ps.length - 1 && on[j] == on[i]) j++; const run = ps.slice(i, j + 1); const bs = bh ? bh.slice(i, j + 1) : null; if (on[i] == 2) {} else if (on[i]) ribbon(RG.tramR, run, w, y, w * 2, bs); else ribbon(RG.track, run, 3, 0.12, 6, bs); i = j; } }
       else ribbon(RG[m], ps, w, y, w * (m == 'runway' || m == 'taxi' ? 1.6 : 2), bh);
       if (k >= 7 && k <= 10) { let acc = 0; for (let i = 1; i < ps.length; i++) { const a = ps[i - 1], b = ps[i], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); acc += l; if (acc > 45) { acc = 0; const r = Math.atan2(dx, dz) + Math.PI / 2; poles.push([b[0] - dz / l * 2.6, (bh ? bh[i] : hl(b[0], b[1])), b[1] + dx / l * 2.6, r + Math.PI / 2, 1]); } } }
     }
