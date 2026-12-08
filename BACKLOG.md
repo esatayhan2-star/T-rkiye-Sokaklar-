@@ -834,3 +834,5 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - v218: Fevzi Çakmak orta refüjü gerçek orta çizgiye taşındı (ayrı mesh, artık görünür); heykel adasından X korkuluk kaldırıldı (kırmızı-beyaz bordür geri); viyadük altı toprak şeritleri yeşil-beyaz bordür + X korkuluk; çıplak toprak rengi.
 - SIRADA (ÖNCELİK): viyadük rampa ucu kesiti (3 şerit + T1 + rampa şeridi + dar kaldırım + büfe sırası; birleşme sonrası 4 şerit + sağda T1).
 - v219: viyadük rampa ucu kesiti (norf=1 kapatır): sol kaldırım | 3 şerit | T1 (asfalta gömülü ray) | rampa şeridi | 1,5 m kaldırım | büfe sırası; birleşmeden sonra 4 şerit, T1 S kıvrımıyla sağ kaldırıma. Kesik/düz çizgi ve birleşme çizgisi. Sınır: büfe derinliği 2,2 m (güney yola sığması için).
+- v218 YAYINDA (1796756440-7b19).
+- v220: yaya oyuncu viyadük altında gömülmüyordu düzeltmesi (walkY referansı max(P.y-.2, H+.6)).

@@ -38,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 219;
+window.__qaVersion = 220;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -2944,7 +2944,7 @@ function loop(now) {
     else if (missing && !tiles.has(wantKeys[0][0] + '_' + wantKeys[0][1])) { $('st').style.display = 'block'; $('st').textContent = 'Bölge yükleniyor…'; } else $('st').style.display = 'none';
     if (!spawnPending && !peopleLoaded && missing == 0) { peopleLoaded = true; setTimeout(loadPeople, 1500); }
     if (running) { n = onFoot ? stepFoot(dt) : step(dt); checkRedLight(dt); earn(dt); if (tick % 6 == 0) updateSignals(); if (!onFoot) spin(car, P.v * dt); if (tick % (QA.cam ? 2 : peds.length < PED_MAX / 2 ? 8 : 25) == 0) spawnPed(); stepPeds(dt); if (tick % 20 == 0) { updateTiles(); rebase(); } if (tick % (QA.cam ? 3 : 40) == 0) spawnTraffic(); stepTraffic(dt); tick++; }
-    if (onFoot) { P.y += (walkY(P.x, P.z) - P.y) * Math.min(1, dt * 12); P.lv = LV; P.pitch = 0; lastH = H(P.x, P.z);
+    if (onFoot) { P.y += (walkY(P.x, P.z, Math.max(P.y - .2, H(P.x, P.z) + .6)) - P.y) * Math.min(1, dt * 12); /* v220: yayalardaki gibi en az arazi+0,6 referansı — viyadük altında yol yüzeyinin altına gömülmez */ P.lv = LV; P.pitch = 0; lastH = H(P.x, P.z);
       car.position.set(PK.x - OX, PK.y, PK.z - OZ); car.rotation.order = 'YXZ'; car.rotation.x = PK.pitch; car.rotation.y = -PK.h; car.rotation.z = 0;
       ME.g.position.set(P.x - OX, P.y, P.z - OZ); ME.g.rotation.y = -P.h; ME.g.visible = P.cam != 2; meReady(); if (ME.photo) People.pose(ME, dt, Math.abs(P.v)); }
     else { const yr = P.y - 0.15, gf = GH(P.x + Math.sin(P.h) * 2, P.z - Math.cos(P.h) * 2, yr), gb = GH(P.x - Math.sin(P.h) * 2, P.z + Math.cos(P.h) * 2, yr); P.y = GH(P.x, P.z, yr) + 0.15; P.lv = LV; lastH = H(P.x, P.z); P.pitch += (Math.atan2(gf - gb, 4) - P.pitch) * 0.3; P.pitch = Math.max(-.42, Math.min(.42, P.pitch));
