@@ -837,3 +837,5 @@ Yayın kanalı: Claude bağlantısı (https://claude.ai/artifact/F5SWC5RcQ4g8KGa
 - v218 YAYINDA (1796756440-7b19).
 - v220: yaya oyuncu viyadük altında gömülmüyordu düzeltmesi (walkY referansı max(P.y-.2, H+.6)).
 - v221: kesit QA: eski çizgiler/kavşak kapakları kesit asfaltı altında (13 cm), görünür T1 rayları (çelik baş + oluk, ayrı kutu), rampa tabliyesi kesitte zemin altına, eski saksı/donatı kesitte yok.
+- v221 YAYINDA (1796757245-4e8a).
+- v222: kesit asfaltı uçlarda 4 m boyunca komşu yol kotuna iner; raylar daha parlak, iki yanda koyu oluk.

@@ -38,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 221;
+window.__qaVersion = 222;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -1369,12 +1369,13 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
         if (dsh) { for (const d of [-5, -2.2]) g.fillRect(vx(d) - 1, y, 2, 1); if (u > um + 1) g.fillRect(vx(.6) - 1, y, 2, 1); }
         if (u < um + TP) { const tv = u < um ? 6.3 : 6.3 - 2.9 * sm((u - um) / TP); if (Math.floor(u / .8) % 2 == 0 && u > um - 4) g.fillRect(vx(tv - .3) - 1, y, 2, 1); } }
       const tx = new THREE.CanvasTexture(cv); tx.anisotropy = 4; const mt = new THREE.MeshLambertMaterial({map: tx, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6}); /* v221: 13 cm yüksek: eski şerit çizgileri ve kavşak kapakları altında kalır */
+      const yo = u => .175 + .125 * Math.min(1, u / 4, (L - u) / 4); /* v222: uçlarda komşu yol kotuna 4 m'de iner — basamak/dikiş yok */
       const P = [], U = [], I = [], NU = Math.ceil(L / 1.5), NV = Math.ceil((6.3 - V0) / 1);
-      for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const u = L * i / NU, v = V0 + (6.3 - V0) * j / NV, x = A[0] + ux * u + rx * v, z = A[1] + uz * u + rz * v; P.push(x, hl(x, z) + .3, z); U.push((v - V0) / (V1 - V0), 1 - u / L); }
+      for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const u = L * i / NU, v = V0 + (6.3 - V0) * j / NV, x = A[0] + ux * u + rx * v, z = A[1] + uz * u + rz * v; P.push(x, hl(x, z) + yo(u), z); U.push((v - V0) / (V1 - V0), 1 - u / L); }
       for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
       const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); ge.setIndex(I); ge.computeVertexNormals(); const sm2 = new THREE.Mesh(ge, mt); sm2.receiveShadow = true; grp.add(sm2);
       const RL = [], at = (u, v) => [A[0] + ux * u + rx * v, A[1] + uz * u + rz * v], ry = Math.atan2(-uz, ux);
-      for (let u = 0; u < L; u += 1) { const u2 = Math.min(L, u + 1), c0 = tc(u), c1 = tc(u2), ang = Math.atan2(c1 - c0, u2 - u), ln = Math.hypot(u2 - u, c1 - c0) + .02; for (const rr of [-.72, .72]) for (const [w, dv, col, th] of [[.09, 0, '#c6cbd0', .03], [.05, -.075 * Math.sign(rr), '#121314', .014]]) { const [x, z] = at((u + u2) / 2, (c0 + c1) / 2 + rr + dv); RL.push([BX(ln, th, w), col, x, hl(x, z) + .3 + th / 2, z, 0, 0, ry - ang]); } } /* v221: T1 rayları: 7 cm açık çelik baş + yanında koyu oluk */
+      for (let u = 0; u < L; u += 1) { const u2 = Math.min(L, u + 1), c0 = tc(u), c1 = tc(u2), ang = Math.atan2(c1 - c0, u2 - u), ln = Math.hypot(u2 - u, c1 - c0) + .02; for (const rr of [-.72, .72]) for (const [w, dv, col, th] of [[.09, 0, '#e2e6ea', .03], [.07, -.08 * Math.sign(rr), '#0b0b0c', .016], [.07, .08 * Math.sign(rr), '#1a1b1c', .014]]) { const [x, z] = at((u + u2) / 2, (c0 + c1) / 2 + rr + dv); RL.push([BX(ln, th, w), col, x, hl(x, z) + yo((u + u2) / 2) + th / 2, z, 0, 0, ry - ang]); } } /* v221: T1 rayları: 7 cm açık çelik baş + yanında koyu oluk */
       for (let u = 0; u < L; u += 2) { const l = Math.min(2, L - u), m = u + l / 2;
         for (const [v0, v1] of [[V0, -7.8], [6.3, 7.85]]) { const [x, z] = at(m, (v0 + v1) / 2); RL.push([BX(l + .02, .17, v1 - v0), '#a9a49a', x, hl(x, z) + .3, z, 0, 0, ry]); }
         for (const v of [-7.8, 6.3]) { const [x, z] = at(m, v); RL.push([BX(l + .02, .2, .16), '#8f8d88', x, hl(x, z) + .31, z, 0, 0, ry]); } }
