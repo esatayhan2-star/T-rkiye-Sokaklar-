@@ -38,7 +38,7 @@ skyDome.frustumCulled = false; skyDome.renderOrder = -10; S.add(skyDome); setInt
 const cam = new THREE.PerspectiveCamera(62, 1, 0.5, 4000);
 S.add(new THREE.HemisphereLight('#e8f4ff', '#6b6150', MOBILE ? 0.8 : 0.62));
 const sun = new THREE.DirectionalLight('#fff1d6', MOBILE ? 0.8 : 1.0); sun.position.set(300, 500, 150); S.add(sun);
-window.__qaVersion = 215;
+window.__qaVersion = 216;
 const BCH = [], _bv = new THREE.Vector3(); setInterval(() => { for (let i = BCH.length - 1; i >= 0; i--) { const im = BCH[i]; if (!im.parent || !im.parent.parent) { if (im.userData.att || !im.parent) BCH.splice(i, 1); continue; } im.userData.att = 1; /* karo hâlâ kuruluyorken (sahneye eklenmeden) listeden düşmesin: balkonlar kalıcı kayboluyordu */ _bv.set(im.userData.bc[0], 0, im.userData.bc[1]); im.parent.localToWorld(_bv); } }, 350); /* v143: görünürlük artık chunkVis'te (yakın tam model, uzak sade model, görüş dışı gizli) */ // balkon parçaları: uzaktakiler gizli // QA: denenen yapının sürümü
 // güneş gölgesi: oyuncuyu izleyen tek gölge haritası (mobilde kapalı); ACES ton eşleme
 const SHADOWS = !MOBILE && !/[?&]noshadow=1/.test(location.search);
@@ -781,8 +781,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       bh = cum.map(c => { const t = L ? c / L : 0, h = y0 + (y1 - y0) * t; return Math.max(h, hl(pts[0][0], pts[0][1]) < 1 && t > 0 && t < 1 ? 8 : -1e9); });
       for (let i = 0; i < pts.length; i += 4) { const g = hl(pts[i][0], pts[i][1]); if (bh[i] - g > 4) bridgeP.push([pts[i][0], pts[i][1], g, bh[i]]); }
     }
-    { let Ls = 0; for (let i = 1; i < pts.length; i++) Ls += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); const m = pts[pts.length >> 1]; if (Ls < 40 && !(r.vy || r.vyn) && Math.hypot(m[0] + ax - MX(29.05866), m[1] + az - MZ(40.18814)) < 18) r.noRib = 1; } /* v215: mescit önünde üst üste binen kısa yol parçası çizilmez */
-    if (bh && (r.vy || r.vyn)) bh = bh.map((h, i) => h - hl(pts[i][0], pts[i][1]) < .45 ? Math.min(h, hl(pts[i][0], pts[i][1]) - .3) : h); /* v215: rampa zemin kotuna inince tabliye sokak asfaltının altına iner: kavşakta ek yeri/eğri kenar görünmez, sokak çizgileri kesilmez */
+    if (bh && (r.vy || r.vyn)) bh = bh.map((h, i) => (i < 2 || i > bh.length - 3) && h - hl(pts[i][0], pts[i][1]) < .45 ? Math.min(h, hl(pts[i][0], pts[i][1]) - .3) : h); /* v216: yalnız kavşaktaki uç noktalar; zemindeki sokak gövdesi gömülmez */ /* v215: rampa zemin kotuna inince tabliye sokak asfaltının altına iner: kavşakta ek yeri/eğri kenar görünmez, sokak çizgileri kesilmez */
     if (!r.noRib) ribbon((zp ? geoP : geo)[mi], pts, w, y, w * 1.6, bh);
     if (bh && !zp) { const side = {p: [], u: [], i: []}; ribbon(side, pts, w + 0.6, -0.9, 10, bh); addMesh(grp, side, bridgeMat); }
     if (sideW && !bh) walkJobs.push([ri, pts, w, y, sideW]);
@@ -897,7 +896,7 @@ function* buildTileG(key, T) { // üreteç: iş karelere bölünür (btOver() s�
       const inV4 = pts => pts.some(q => { const la = iMZ(q[1] + az), lo = iMX(q[0] + ax); return la > 40.1879 && la < 40.18955 && lo > 29.0569 && lo < 29.0601; }); /* V-4: viyadük koridorunda taş döşeme yalnız kaldırımda */
       const path = pts => { c2.beginPath(); pts.forEach((q, i) => i ? c2.lineTo(q[0] * kx, q[1] * kz) : c2.moveTo(q[0] * kx, q[1] * kz)); };
       roadsPts.forEach((pts, ri) => { if (!pts || pts.length < 2 || !tile.roads[ri]) return; c2.lineWidth = (tile.roads[ri].w + (inV4(pts) ? -1 : Math.max(22, 9 + 2 * (tile.roads[ri].sw || 0)))) * kx; /* v197: geniş kaldırımla bina arası da kaplama */ path(pts); c2.stroke(); });
-      if (QA.nomsc != '1') { const mx = MX(29.05870) - ax, mz = MZ(40.18805) - az; c2.beginPath(); c2.ellipse(mx * kx, mz * kz, 24 * kx, 24 * kz, 0, 0, Math.PI * 2); c2.fill(); } /* v215: Veled-i Saray Camii çevresi tek tip taş kaplama (eski avlunun lekeli toprak/çim zemini kalktı) */
+      if (QA.nomsc != '1') { const mx = MX(29.05870) - ax, mz = MZ(40.18805) - az; c2.beginPath(); c2.ellipse(mx * kx, mz * kz, 15 * kx, 15 * kz, 0, 0, Math.PI * 2); c2.fill(); } /* v215: Veled-i Saray Camii çevresi tek tip taş kaplama (eski avlunun lekeli toprak/çim zemini kalktı) */
       for (const m of HAND) if (m.pad) { c2.beginPath(); c2.ellipse((m.x - ax) * kx, (m.z - az) * kz, 165 * kx, 165 * kz, 0, 0, Math.PI * 2); c2.fill(); } // P3/P5: tarihî çarşı alanı baştan sona taş döşeli (çim adacık kalmaz)
       c2.lineWidth = 17 * kx; let nb = 0; for (const b of T.b || []) { const pts = decode(b, 1, ox, oy).map(p => [p[0] - ax, p[1] - az]); if (pts.length < 3) continue; const v4 = inV4(pts) || (QA.noyesil != '1' && Math.hypot(pts[0][0] + ax - MX(29.07488), pts[0][1] + az - MZ(40.18141)) < 22); /* V-30: Yeşil Türbe çevresi çim */ if (v4) c2.lineWidth = 3 * kx; path(pts); c2.closePath(); c2.fill(); c2.stroke(); if (v4) c2.lineWidth = 13 * kx; if ((++nb & 255) == 255 && btOver()) { yield; curAx = ax; curAz = az; } }
       const cb = document.createElement('canvas'); cb.width = cb.height = GN; const c3 = cb.getContext('2d'); c3.filter = 'blur(1.2px)'; c3.drawImage(cv, 0, 0);
@@ -2716,7 +2715,7 @@ if (QA.auto == '1') { const iv = setInterval(() => { if (!INDEX || !document.que
       if (QA.lookat && window.__cam) { const t = QA.lookat.split(',').map(Number), c = window.__cam; if (t.length == 2 && t.every(isFinite)) c[2] = Math.atan2(MX(t[1]) - MX(c[1]), -(MZ(t[0]) - MZ(c[0]))) * 180 / Math.PI; }
       if (QA.foot == '1' && window.__cam) { P.h = window.__cam[2] * Math.PI / 180; P.cam = 0; window.__cam = null; toggleFoot(); meReady(); } /* v211 QA: yaya üçüncü şahıs */
       window.__qaReady = true; clearInterval(rv); } }, 500); }, 200); } // snap: kamera en yakın yolun eksenine oturur
-window.__D = () => ({cam, S, OX, OZ, iMX, iMZ}); /* QA: ışın testi */
+window.__D = () => ({cam, S, OX, OZ, iMX, iMZ, tiles, MX, MZ, H}); /* QA: ışın testi */
 function teleport(lat, lon, name) {
   btAbort(); for (const k of [...tiles.keys()]) dropTile(k); for (const c of traffic) S.remove(c.m); traffic.length = 0; for (const p of peds) freeHuman(p.h); peds.length = 0; for (const c of parked) S.remove(c.m); parked.length = 0; if (onFoot) { onFoot = false; ME.g.visible = false; $('bg').textContent = '🚶 Arabadan in (G)'; } if (wanted) { wanted = null; $('wanted').style.display = 'none'; }
   OX = MX(lon); OZ = MZ(lat); P.x = OX; P.z = OZ; P.v = 0; P.h = 0; place = name || (lat.toFixed(3) + '°K ' + lon.toFixed(3) + '°D');
